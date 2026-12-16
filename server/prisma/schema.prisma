@@ -88,6 +88,16 @@ model Problem {
   @@map("problems")
 }
 
+model CatalogueImport {
+  id           String    @id @default(uuid()) @db.Uuid
+  startedAt    DateTime  @map("started_at") @db.Timestamptz(3)
+  finishedAt   DateTime? @map("finished_at") @db.Timestamptz(3)
+  problemCount Int       @default(0) @map("problem_count")
+
+  @@index([startedAt])
+  @@map("catalogue_imports")
+}
+
 model Submission {
   id             String   @id @default(uuid()) @db.Uuid
   userId         String   @map("user_id") @db.Uuid

@@ -11,6 +11,7 @@
 export type * from './models/User.js'
 export type * from './models/HandleVerification.js'
 export type * from './models/Problem.js'
+export type * from './models/CatalogueImport.js'
 export type * from './models/Submission.js'
 export type * from './models/Session.js'
 export type * from './models/TrainingGroup.js'

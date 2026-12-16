@@ -400,6 +400,7 @@ export const ModelName = {
   User: 'User',
   HandleVerification: 'HandleVerification',
   Problem: 'Problem',
+  CatalogueImport: 'CatalogueImport',
   Submission: 'Submission',
   Session: 'Session',
   TrainingGroup: 'TrainingGroup',
@@ -422,7 +423,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "handleVerification" | "problem" | "submission" | "session" | "trainingGroup" | "groupMember" | "trainingPlan" | "trainingTask" | "syncJob"
+    modelProps: "user" | "handleVerification" | "problem" | "catalogueImport" | "submission" | "session" | "trainingGroup" | "groupMember" | "trainingPlan" | "trainingTask" | "syncJob"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -645,6 +646,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.ProblemCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.ProblemCountAggregateOutputType> | number
+        }
+      }
+    }
+    CatalogueImport: {
+      payload: Prisma.$CatalogueImportPayload<ExtArgs>
+      fields: Prisma.CatalogueImportFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CatalogueImportFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CatalogueImportPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CatalogueImportFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CatalogueImportPayload>
+        }
+        findFirst: {
+          args: Prisma.CatalogueImportFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CatalogueImportPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CatalogueImportFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CatalogueImportPayload>
+        }
+        findMany: {
+          args: Prisma.CatalogueImportFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CatalogueImportPayload>[]
+        }
+        create: {
+          args: Prisma.CatalogueImportCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CatalogueImportPayload>
+        }
+        createMany: {
+          args: Prisma.CatalogueImportCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CatalogueImportCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CatalogueImportPayload>[]
+        }
+        delete: {
+          args: Prisma.CatalogueImportDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CatalogueImportPayload>
+        }
+        update: {
+          args: Prisma.CatalogueImportUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CatalogueImportPayload>
+        }
+        deleteMany: {
+          args: Prisma.CatalogueImportDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CatalogueImportUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CatalogueImportUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CatalogueImportPayload>[]
+        }
+        upsert: {
+          args: Prisma.CatalogueImportUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CatalogueImportPayload>
+        }
+        aggregate: {
+          args: Prisma.CatalogueImportAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCatalogueImport>
+        }
+        groupBy: {
+          args: Prisma.CatalogueImportGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CatalogueImportGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CatalogueImportCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CatalogueImportCountAggregateOutputType> | number
         }
       }
     }
@@ -1254,6 +1329,16 @@ export const ProblemScalarFieldEnum = {
 export type ProblemScalarFieldEnum = (typeof ProblemScalarFieldEnum)[keyof typeof ProblemScalarFieldEnum]
 
 
+export const CatalogueImportScalarFieldEnum = {
+  id: 'id',
+  startedAt: 'startedAt',
+  finishedAt: 'finishedAt',
+  problemCount: 'problemCount'
+} as const
+
+export type CatalogueImportScalarFieldEnum = (typeof CatalogueImportScalarFieldEnum)[keyof typeof CatalogueImportScalarFieldEnum]
+
+
 export const SubmissionScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -1627,6 +1712,7 @@ export type GlobalOmitConfig = {
   user?: Prisma.UserOmit
   handleVerification?: Prisma.HandleVerificationOmit
   problem?: Prisma.ProblemOmit
+  catalogueImport?: Prisma.CatalogueImportOmit
   submission?: Prisma.SubmissionOmit
   session?: Prisma.SessionOmit
   trainingGroup?: Prisma.TrainingGroupOmit

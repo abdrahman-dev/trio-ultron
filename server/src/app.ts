@@ -10,6 +10,7 @@ import { createAuthRouter } from "./modules/auth/routes.js";
 import type { AuthRateLimitOptions } from "./modules/auth/rateLimit.js";
 import { analyticsRouter } from "./modules/analytics/routes.js";
 import { groupsRouter, plansRouter } from "./modules/coaching/routes.js";
+import { problemsRouter } from "./modules/problems/routes.js";
 import { usersRouter } from "./modules/users/routes.js";
 
 interface BodyParserError {
@@ -59,6 +60,7 @@ export function createApp(options: AppOptions = {}) {
   apiRouter.use("/auth", createAuthRouter(options.authRateLimits));
   apiRouter.use("/users", usersRouter);
   apiRouter.use("/analytics", analyticsRouter);
+  apiRouter.use("/problems", problemsRouter);
   apiRouter.use("/groups", groupsRouter);
   apiRouter.use("/plans", plansRouter);
 

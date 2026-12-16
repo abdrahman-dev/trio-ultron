@@ -57,6 +57,11 @@ export type HandleVerification = Prisma.HandleVerificationModel
  */
 export type Problem = Prisma.ProblemModel
 /**
+ * Model CatalogueImport
+ *
+ */
+export type CatalogueImport = Prisma.CatalogueImportModel
+/**
  * Model Submission
  * 
  */

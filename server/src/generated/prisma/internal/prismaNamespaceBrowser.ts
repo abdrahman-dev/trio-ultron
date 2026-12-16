@@ -54,6 +54,7 @@ export const ModelName = {
   User: 'User',
   HandleVerification: 'HandleVerification',
   Problem: 'Problem',
+  CatalogueImport: 'CatalogueImport',
   Submission: 'Submission',
   Session: 'Session',
   TrainingGroup: 'TrainingGroup',
@@ -126,6 +127,16 @@ export const ProblemScalarFieldEnum = {
 } as const
 
 export type ProblemScalarFieldEnum = (typeof ProblemScalarFieldEnum)[keyof typeof ProblemScalarFieldEnum]
+
+
+export const CatalogueImportScalarFieldEnum = {
+  id: 'id',
+  startedAt: 'startedAt',
+  finishedAt: 'finishedAt',
+  problemCount: 'problemCount'
+} as const
+
+export type CatalogueImportScalarFieldEnum = (typeof CatalogueImportScalarFieldEnum)[keyof typeof CatalogueImportScalarFieldEnum]
 
 
 export const SubmissionScalarFieldEnum = {
