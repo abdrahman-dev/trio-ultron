@@ -41,8 +41,17 @@ export function DashboardPage() {
         </p>
       ) : null}
       <div className="mt-6 flex flex-wrap gap-2">
+        <Link to="/analytics" className={SECONDARY_LINK_CLASS}>
+          Analytics
+        </Link>
+        <Link to="/problems" className={SECONDARY_LINK_CLASS}>
+          Problem Hub
+        </Link>
         <Link to="/groups" className={SECONDARY_LINK_CLASS}>
           My groups
+        </Link>
+        <Link to="/team-builder" className={SECONDARY_LINK_CLASS}>
+          Team Builder
         </Link>
         <Link to="/codeforces" className={SECONDARY_LINK_CLASS}>
           Codeforces account
