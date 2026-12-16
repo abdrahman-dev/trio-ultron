@@ -518,6 +518,37 @@ describe("POST /api/v1/auth/change-password", () => {
     const newPasswordLogin = await loginTestUser(email, NEW_PASSWORD);
     expect(newPasswordLogin.status).toBe(200);
   });
+
+  it("locks a temporary-password account to the password-change routes", async () => {
+    const email = testEmail("temp-lock");
+    await registerTestUser(email);
+    const user = await prisma.user.findUniqueOrThrow({ where: { email } });
+    await prisma.user.update({
+      where: { id: user.id },
+      data: {
+        mustChangePassword: true,
+        tempPasswordExpiresAt: new Date(Date.now() + 60 * 60 * 1000),
+      },
+    });
+
+    const login = await loginTestUser(email);
+    const cookie = sessionCookie(login);
+
+    const blocked = await request(app).get("/api/v1/groups").set("Cookie", cookie);
+    expect(blocked.status).toBe(403);
+    expect(blocked.body.error.code).toBe("PASSWORD_CHANGE_REQUIRED");
+
+    const me = await request(app).get("/api/v1/auth/me").set("Cookie", cookie);
+    expect(me.status).toBe(200);
+    expect(me.body.data.mustChangePassword).toBe(true);
+
+    const changed = await request(app)
+      .post("/api/v1/auth/change-password")
+      .set(mutationHeaders())
+      .set("Cookie", cookie)
+      .send({ currentPassword: PASSWORD, newPassword: NEW_PASSWORD });
+    expect(changed.status).toBe(200);
+  });
 });
 
 describe("CSRF and CORS middleware", () => {
