@@ -1,0 +1,109 @@
+:root {
+  color-scheme: light;
+
+  --surface: #ffffff;
+  --raised: #f8fafc;
+  --ink: #0f172a;
+  --muted: #475569;
+  --edge: #e2e8f0;
+  --control-edge: #64748b;
+  --brand: #004eeb;
+  --on-brand: #ffffff;
+  --brand-hover: #003dba;
+  --soft: #edf4ff;
+  --secondary: #855600;
+  --success: #08704b;
+  --success-bg: #e5f8f0;
+  --info: #6240b2;
+  --warning: #a44400;
+  --neutral-500: #64748b;
+  --danger: #b11b41;
+  --danger-hover: #8e1535;
+  --on-danger: #ffffff;
+  --focus: #004eeb;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --surface: #0b1322;
+  --raised: #121e30;
+  --ink: #f1f5f9;
+  --muted: #aebed1;
+  --edge: #33445c;
+  --control-edge: #879ab2;
+  --brand: #579eff;
+  --on-brand: #0b1322;
+  --brand-hover: #80b8ff;
+  --soft: #172b48;
+  --secondary: #ffc247;
+  --success: #65dba5;
+  --success-bg: #12352a;
+  --info: #c6b3ff;
+  --warning: #ffaa69;
+  --neutral-500: #637891;
+  --danger: #ff8299;
+  --danger-hover: #ffa3b4;
+  --on-danger: #0b1322;
+  --focus: #579eff;
+}
+
+@theme inline {
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-edge: var(--edge);
+  --color-control-edge: var(--control-edge);
+  --color-brand: var(--brand);
+  --color-on-brand: var(--on-brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-soft: var(--soft);
+  --color-secondary: var(--secondary);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-info: var(--info);
+  --color-warning: var(--warning);
+  --color-neutral-500: var(--neutral-500);
+  --color-danger: var(--danger);
+  --color-danger-hover: var(--danger-hover);
+  --color-on-danger: var(--on-danger);
+  --color-focus: var(--focus);
+
+  --spacing-1: var(--space-1);
+  --spacing-2: var(--space-2);
+  --spacing-3: var(--space-3);
+  --spacing-4: var(--space-4);
+  --spacing-6: var(--space-6);
+  --spacing-8: var(--space-8);
+  --spacing-12: var(--space-12);
+  --spacing-16: var(--space-16);
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Manrope", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@theme {
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-pill: 999px;
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--focus, #004eeb);
+    outline-offset: 2px;
+  }
+}

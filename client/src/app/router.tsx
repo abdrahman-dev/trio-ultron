@@ -1,0 +1,21 @@
+import { createBrowserRouter } from "react-router-dom";
+import { AppLayout } from "../components/layout/AppLayout";
+import { DashboardPage } from "./pages/DashboardPage";
+import { LandingPage } from "./pages/LandingPage";
+import { LoginPage } from "./pages/LoginPage";
+import { NotFoundPage } from "./pages/NotFoundPage";
+import { RegisterPage } from "./pages/RegisterPage";
+
+export const router = createBrowserRouter([
+  {
+    path: "/",
+    element: <AppLayout />,
+    children: [
+      { index: true, element: <LandingPage /> },
+      { path: "login", element: <LoginPage /> },
+      { path: "register", element: <RegisterPage /> },
+      { path: "dashboard", element: <DashboardPage /> },
+      { path: "*", element: <NotFoundPage /> },
+    ],
+  },
+]);
