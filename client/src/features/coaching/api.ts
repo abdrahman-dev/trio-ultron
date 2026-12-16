@@ -1,0 +1,123 @@
+import { apiFetch } from "../../services/api";
+
+export type GroupRole = "COACH" | "STUDENT";
+
+export interface GroupSummary {
+  id: string;
+  name: string;
+  description: string | null;
+  role: GroupRole;
+  memberCount: number;
+  createdAt: string;
+}
+
+export type GroupMember =
+  | { id: string; displayName: string; verified: false }
+  | {
+      id: string;
+      displayName: string;
+      verified: true;
+      role: GroupRole;
+      joinedAt: string;
+      cfHandle: string | null;
+      cfRating: number | null;
+      cfMaxRating: number | null;
+      cfRank: string | null;
+      lastSyncedAt: string | null;
+    };
+
+export interface GroupDetails extends GroupSummary {
+  members?: GroupMember[];
+}
+
+export interface PlanSummary {
+  id: string;
+  groupId: string;
+  title: string;
+  description: string | null;
+  deadline: string | null;
+  createdAt: string;
+  taskCount: number;
+}
+
+export type TaskStudentStatus = "SOLVED" | "PENDING" | "OVERDUE";
+export type PlanStatus = "PENDING" | "OVERDUE" | "COMPLETED";
+
+export interface PlanProgress {
+  planStatus: PlanStatus;
+  groupProgress: number | null;
+  tasks: {
+    taskId: string;
+    problemId: string;
+    assignedToUserId: string | null;
+    students: { userId: string; status: TaskStudentStatus }[];
+  }[];
+}
+
+export interface CreateGroupInput {
+  name: string;
+  description?: string;
+}
+
+export interface CreatePlanInput {
+  title: string;
+  description?: string;
+  deadline?: string;
+}
+
+export interface TaskSummary {
+  id: string;
+  planId: string;
+  problemId: string;
+  assignedToUserId: string | null;
+  createdAt: string;
+}
+
+export interface AssignTasksInput {
+  problemIds: string[];
+  assignedToUserId: string | null;
+}
+
+export function listGroups(): Promise<GroupSummary[]> {
+  return apiFetch<GroupSummary[]>("/groups");
+}
+
+export function createGroup(input: CreateGroupInput): Promise<GroupSummary> {
+  return apiFetch<GroupSummary>("/groups", { method: "POST", body: input });
+}
+
+export function getGroup(groupId: string): Promise<GroupDetails> {
+  return apiFetch<GroupDetails>(`/groups/${groupId}`);
+}
+
+export function addGroupMember(groupId: string, email: string): Promise<GroupMember> {
+  return apiFetch<GroupMember>(`/groups/${groupId}/members`, {
+    method: "POST",
+    body: { email },
+  });
+}
+
+export function removeGroupMember(
+  groupId: string,
+  userId: string,
+): Promise<{ removed: true }> {
+  return apiFetch<{ removed: true }>(`/groups/${groupId}/members/${userId}`, {
+    method: "DELETE",
+  });
+}
+
+export function listPlans(groupId: string): Promise<PlanSummary[]> {
+  return apiFetch<PlanSummary[]>(`/groups/${groupId}/plans`);
+}
+
+export function createPlan(groupId: string, input: CreatePlanInput): Promise<PlanSummary> {
+  return apiFetch<PlanSummary>(`/groups/${groupId}/plans`, { method: "POST", body: input });
+}
+
+export function getPlanProgress(planId: string): Promise<PlanProgress> {
+  return apiFetch<PlanProgress>(`/plans/${planId}/progress`);
+}
+
+export function assignTasks(planId: string, input: AssignTasksInput): Promise<TaskSummary[]> {
+  return apiFetch<TaskSummary[]>(`/plans/${planId}/tasks`, { method: "POST", body: input });
+}

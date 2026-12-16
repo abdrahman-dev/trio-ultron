@@ -24,7 +24,10 @@ export function DashboardPage() {
           Signed in as {user.displayName} ({user.email}).
         </p>
       ) : null}
-      <div className="mt-6">
+      <div className="mt-6 flex flex-wrap gap-2">
+        <Link to="/groups" className={SECONDARY_LINK_CLASS}>
+          My groups
+        </Link>
         <Link to="/change-password" className={SECONDARY_LINK_CLASS}>
           Change password
         </Link>

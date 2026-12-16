@@ -3,9 +3,12 @@ import { AppLayout } from "../components/layout/AppLayout";
 import { RequireAuth } from "../features/auth/RequireAuth";
 import { ChangePasswordPage } from "./pages/ChangePasswordPage";
 import { DashboardPage } from "./pages/DashboardPage";
+import { GroupPage } from "./pages/GroupPage";
+import { GroupsPage } from "./pages/GroupsPage";
 import { LandingPage } from "./pages/LandingPage";
 import { LoginPage } from "./pages/LoginPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
+import { PlanPage } from "./pages/PlanPage";
 import { RegisterPage } from "./pages/RegisterPage";
 
 export const router = createBrowserRouter([
@@ -21,6 +24,9 @@ export const router = createBrowserRouter([
         children: [
           { path: "dashboard", element: <DashboardPage /> },
           { path: "change-password", element: <ChangePasswordPage /> },
+          { path: "groups", element: <GroupsPage /> },
+          { path: "groups/:groupId", element: <GroupPage /> },
+          { path: "groups/:groupId/plans/:planId", element: <PlanPage /> },
         ],
       },
       { path: "*", element: <NotFoundPage /> },
