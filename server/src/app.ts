@@ -7,6 +7,7 @@ import { AppError, NotFoundError, ValidationError } from "./common/errors/index.
 import { csrfProtection } from "./common/middleware/csrf.js";
 import { sendData } from "./common/utils/response.js";
 import { authRouter } from "./modules/auth/routes.js";
+import { groupsRouter, plansRouter } from "./modules/coaching/routes.js";
 
 interface BodyParserError {
   status?: number;
@@ -49,6 +50,8 @@ export function createApp() {
   });
 
   apiRouter.use("/auth", authRouter);
+  apiRouter.use("/groups", groupsRouter);
+  apiRouter.use("/plans", plansRouter);
 
   app.use("/api/v1", apiRouter);
 
