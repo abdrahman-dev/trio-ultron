@@ -38,7 +38,10 @@ export const csrfProtection: RequestHandler = (req, _res, next) => {
     }
   }
 
-  if (!req.is("application/json")) {
+  // Check the declared header, not req.is(): req.is() returns null for
+  // body-less mutations such as DELETE, which still must declare JSON.
+  const contentType = req.get("Content-Type") ?? "";
+  if (!/^application\/json\s*(;|$)/i.test(contentType)) {
     next(new UnsupportedMediaTypeError("Content-Type must be application/json"));
     return;
   }
