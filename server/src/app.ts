@@ -3,11 +3,12 @@ import cookieParser from "cookie-parser";
 import cors from "cors";
 import helmet from "helmet";
 import { env } from "./config/env.js";
-import { AppError, NotFoundError, ValidationError } from "./common/errors/index.js";
+import { AppError, NotFoundError, TooManyRequestsError, ValidationError } from "./common/errors/index.js";
 import { csrfProtection } from "./common/middleware/csrf.js";
 import { sendData } from "./common/utils/response.js";
 import { authRouter } from "./modules/auth/routes.js";
 import { groupsRouter, plansRouter } from "./modules/coaching/routes.js";
+import { usersRouter } from "./modules/users/routes.js";
 
 interface BodyParserError {
   status?: number;
@@ -50,6 +51,7 @@ export function createApp() {
   });
 
   apiRouter.use("/auth", authRouter);
+  apiRouter.use("/users", usersRouter);
   apiRouter.use("/groups", groupsRouter);
   apiRouter.use("/plans", plansRouter);
 
@@ -66,7 +68,17 @@ export function createApp() {
     }
 
     if (error instanceof AppError) {
-      res.status(error.statusCode).json({ error: { code: error.code, message: error.message } });
+      const retryAfterSeconds =
+        error instanceof TooManyRequestsError ? error.retryAfterSeconds : undefined;
+
+      if (retryAfterSeconds !== undefined) {
+        res.set("Retry-After", String(retryAfterSeconds));
+      }
+
+      res.status(error.statusCode).json({
+        error: { code: error.code, message: error.message },
+        ...(retryAfterSeconds !== undefined ? { retryAfterSeconds } : {}),
+      });
       return;
     }
 
