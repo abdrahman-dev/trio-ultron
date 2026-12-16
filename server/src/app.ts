@@ -1,8 +1,12 @@
 import express, { type NextFunction, type Request, type Response, Router } from "express";
+import cookieParser from "cookie-parser";
+import cors from "cors";
 import helmet from "helmet";
 import { env } from "./config/env.js";
 import { AppError, NotFoundError, ValidationError } from "./common/errors/index.js";
+import { csrfProtection } from "./common/middleware/csrf.js";
 import { sendData } from "./common/utils/response.js";
+import { authRouter } from "./modules/auth/routes.js";
 
 interface BodyParserError {
   status?: number;
@@ -20,6 +24,22 @@ export function createApp() {
   app.set("trust proxy", env.TRUST_PROXY_HOPS);
 
   app.use(helmet());
+  app.use((_req, res, next) => {
+    res.vary("Origin");
+    next();
+  });
+  app.use(
+    cors({
+      origin: (origin, callback) => {
+        callback(null, origin === env.FRONTEND_ORIGIN ? env.FRONTEND_ORIGIN : false);
+      },
+      credentials: true,
+      methods: ["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
+      allowedHeaders: ["Content-Type", "X-Requested-With"],
+    }),
+  );
+  app.use(cookieParser());
+  app.use("/api/v1", csrfProtection);
   app.use(express.json({ limit: "16kb" }));
 
   const apiRouter = Router();
@@ -27,6 +47,8 @@ export function createApp() {
   apiRouter.get("/health", (_req, res) => {
     sendData(res, { status: "ok" });
   });
+
+  apiRouter.use("/auth", authRouter);
 
   app.use("/api/v1", apiRouter);
 

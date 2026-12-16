@@ -55,11 +55,8 @@ export async function apiFetch<T>(path: string, options: ApiRequestOptions = {})
   const method = options.method ?? "GET";
   const headers = new Headers({ Accept: "application/json" });
 
-  if (options.body !== undefined) {
-    headers.set("Content-Type", "application/json");
-  }
-
   if (method !== "GET") {
+    headers.set("Content-Type", "application/json");
     headers.set("X-Requested-With", "XMLHttpRequest");
   }
 

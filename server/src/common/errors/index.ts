@@ -45,3 +45,9 @@ export class TooManyRequestsError extends AppError {
     super(429, "TOO_MANY_REQUESTS", message);
   }
 }
+
+export class UnsupportedMediaTypeError extends AppError {
+  constructor(message = "Unsupported media type") {
+    super(415, "UNSUPPORTED_MEDIA_TYPE", message);
+  }
+}
