@@ -92,7 +92,7 @@ afterAll(async () => {
 describe("POST /api/v1/auth/register", () => {
   it("rejects short and common passwords without creating users", async () => {
     const shortEmail = testEmail("short-password");
-    const short = await registerTestUser(shortEmail, { password: "abcdefghijklmn" });
+    const short = await registerTestUser(shortEmail, { password: "abcdefg" });
     expect(short.status).toBe(400);
 
     const commonEmail = testEmail("common-password");
@@ -422,7 +422,7 @@ describe("POST /api/v1/auth/change-password", () => {
       .post("/api/v1/auth/change-password")
       .set(mutationHeaders())
       .set("Cookie", cookie)
-      .send({ currentPassword: PASSWORD, newPassword: "too short" });
+      .send({ currentPassword: PASSWORD, newPassword: "short" });
     expect(shortNew.status).toBe(400);
 
     const commonNew = await request(app)

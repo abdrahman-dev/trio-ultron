@@ -115,7 +115,7 @@ export function ChangePasswordForm() {
           clearFieldError("confirmPassword");
         }}
         error={errors.newPassword}
-        hint="At least 15 characters. A passphrase works well."
+        hint="At least 8 characters. A passphrase works well."
         inputRef={newPasswordRef}
       />
 

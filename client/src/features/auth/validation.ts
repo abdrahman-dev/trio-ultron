@@ -1,4 +1,4 @@
-export const PASSWORD_MIN_LENGTH = 15;
+export const PASSWORD_MIN_LENGTH = 8;
 export const PASSWORD_MAX_LENGTH = 128;
 export const DISPLAY_NAME_MAX_LENGTH = 80;
 
@@ -7,6 +7,38 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // Keep in sync with the server-side registration policy.
 const COMMON_PASSWORDS = new Set([
+  "password",
+  "password1",
+  "passw0rd",
+  "p@ssw0rd",
+  "12345678",
+  "123456789",
+  "1234567890",
+  "qwerty12",
+  "qwerty123",
+  "qwertyui",
+  "asdfghjk",
+  "iloveyou",
+  "admin123",
+  "letmein1",
+  "welcome1",
+  "monkey123",
+  "dragon123",
+  "football",
+  "baseball",
+  "sunshine",
+  "princess",
+  "trustno1",
+  "master123",
+  "shadow123",
+  "superman",
+  "starwars",
+  "changeme",
+  "abcd1234",
+  "abc12345",
+  "11111111",
+  "00000000",
+  "aaaaaaaa",
   "123456789012345",
   "1234567890123456",
   "111111111111111",

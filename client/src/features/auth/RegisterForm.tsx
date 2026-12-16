@@ -129,7 +129,7 @@ export function RegisterForm() {
           clearFieldError("password");
         }}
         error={errors.password}
-        hint="At least 15 characters. A passphrase works well."
+        hint="At least 8 characters. A passphrase works well."
         inputRef={passwordRef}
       />
 
