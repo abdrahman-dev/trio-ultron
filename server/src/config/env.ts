@@ -26,6 +26,12 @@ const envSchema = z.object({
   CHALLENGE_CONTEST_ID: z.string().default(""),
   CHALLENGE_INDEX: z.string().default(""),
   SYNC_COOLDOWN_SECONDS: z.coerce.number().int().min(1).default(120),
+  AUTH_LOGIN_RATE_LIMIT_MAX: z.coerce.number().int().min(1).default(60),
+  AUTH_LOGIN_RATE_LIMIT_WINDOW_SECONDS: z.coerce.number().int().min(1).default(900),
+  AUTH_REGISTER_RATE_LIMIT_MAX: z.coerce.number().int().min(1).default(20),
+  AUTH_REGISTER_RATE_LIMIT_WINDOW_SECONDS: z.coerce.number().int().min(1).default(3600),
+  AUTH_CHANGE_PASSWORD_RATE_LIMIT_MAX: z.coerce.number().int().min(1).default(30),
+  AUTH_CHANGE_PASSWORD_RATE_LIMIT_WINDOW_SECONDS: z.coerce.number().int().min(1).default(900),
   TRUST_PROXY_HOPS: z.coerce.number().int().min(0).default(0),
 });
 

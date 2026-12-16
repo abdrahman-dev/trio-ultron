@@ -6,7 +6,8 @@ import { env } from "./config/env.js";
 import { AppError, NotFoundError, TooManyRequestsError, ValidationError } from "./common/errors/index.js";
 import { csrfProtection } from "./common/middleware/csrf.js";
 import { sendData } from "./common/utils/response.js";
-import { authRouter } from "./modules/auth/routes.js";
+import { createAuthRouter } from "./modules/auth/routes.js";
+import type { AuthRateLimitOptions } from "./modules/auth/rateLimit.js";
 import { groupsRouter, plansRouter } from "./modules/coaching/routes.js";
 import { usersRouter } from "./modules/users/routes.js";
 
@@ -19,7 +20,11 @@ function isBodyParserError(error: unknown): error is BodyParserError {
   return typeof error === "object" && error !== null && "type" in error && "status" in error;
 }
 
-export function createApp() {
+export interface AppOptions {
+  authRateLimits?: AuthRateLimitOptions;
+}
+
+export function createApp(options: AppOptions = {}) {
   const app = express();
 
   app.disable("x-powered-by");
@@ -50,7 +55,7 @@ export function createApp() {
     sendData(res, { status: "ok" });
   });
 
-  apiRouter.use("/auth", authRouter);
+  apiRouter.use("/auth", createAuthRouter(options.authRateLimits));
   apiRouter.use("/users", usersRouter);
   apiRouter.use("/groups", groupsRouter);
   apiRouter.use("/plans", plansRouter);

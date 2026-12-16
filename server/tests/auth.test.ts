@@ -1,12 +1,19 @@
 import { createHash, randomUUID } from "node:crypto";
 import argon2 from "argon2";
 import request from "supertest";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import { createApp } from "../src/app.js";
 import { prisma } from "../src/database/index.js";
 import { SESSION_COOKIE_NAME } from "../src/common/utils/sessionCookie.js";
 
-const app = createApp();
+const app = createApp({
+  authRateLimits: {
+    loginMax: 1000,
+    registerMax: 1000,
+    changePasswordMax: 1000,
+    sleep: () => Promise.resolve(),
+  },
+});
 const ORIGIN = "http://localhost:5173";
 const RUN_ID = randomUUID();
 const PASSWORD = "correct horse battery staple";
@@ -548,6 +555,173 @@ describe("POST /api/v1/auth/change-password", () => {
       .set("Cookie", cookie)
       .send({ currentPassword: PASSWORD, newPassword: NEW_PASSWORD });
     expect(changed.status).toBe(200);
+  });
+});
+
+describe("authentication rate limiting", () => {
+  function expectRateLimited(response: request.Response): void {
+    expect(response.status).toBe(429);
+    expect(response.body).toEqual({
+      error: { code: "TOO_MANY_REQUESTS", message: "Too many requests. Try again later." },
+      retryAfterSeconds: expect.any(Number),
+    });
+    expect(response.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(response.headers["retry-after"]).toBe(String(response.body.retryAfterSeconds));
+  }
+
+  it("limits registration requests per IP after the configured threshold", async () => {
+    const limitedApp = createApp({ authRateLimits: { registerMax: 2 } });
+
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      const response = await request(limitedApp)
+        .post("/api/v1/auth/register")
+        .set(mutationHeaders())
+        .send({
+          email: testEmail(`register-limit-${attempt}`),
+          password: PASSWORD,
+          displayName: "Test Student",
+        });
+      expect(response.status).toBe(201);
+    }
+
+    const limited = await request(limitedApp)
+      .post("/api/v1/auth/register")
+      .set(mutationHeaders())
+      .send({
+        email: testEmail("register-limited"),
+        password: PASSWORD,
+        displayName: "Test Student",
+      });
+    expectRateLimited(limited);
+  });
+
+  it("increases delays for one email without delaying another email and resets on success", async () => {
+    const firstEmail = testEmail("delay-first");
+    const secondEmail = testEmail("delay-second");
+    await registerTestUser(firstEmail);
+    await registerTestUser(secondEmail);
+
+    const delays: number[] = [];
+    const limitedApp = createApp({
+      authRateLimits: {
+        loginMax: 100,
+        loginFailureBaseDelayMs: 25,
+        loginFailureMaxDelayMs: 50,
+        sleep: async (milliseconds) => {
+          delays.push(milliseconds);
+        },
+      },
+    });
+
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+      const response = await request(limitedApp)
+        .post("/api/v1/auth/login")
+        .set(mutationHeaders())
+        .send({ email: firstEmail, password: "not the right password" });
+      expect(response.status).toBe(401);
+    }
+    expect(delays).toEqual([25, 50, 50]);
+
+    const otherAccount = await request(limitedApp)
+      .post("/api/v1/auth/login")
+      .set(mutationHeaders())
+      .send({ email: secondEmail, password: PASSWORD });
+    expect(otherAccount.status).toBe(200);
+    expect(delays).toEqual([25, 50, 50]);
+
+    const firstAccountSuccess = await request(limitedApp)
+      .post("/api/v1/auth/login")
+      .set(mutationHeaders())
+      .send({ email: firstEmail, password: PASSWORD });
+    expect(firstAccountSuccess.status).toBe(200);
+    expect(delays).toEqual([25, 50, 50, 50]);
+
+    const afterReset = await request(limitedApp)
+      .post("/api/v1/auth/login")
+      .set(mutationHeaders())
+      .send({ email: firstEmail, password: "not the right password" });
+    expect(afterReset.status).toBe(401);
+    expect(delays).toEqual([25, 50, 50, 50]);
+  });
+
+  it("allows the correct password after the login IP window clears without locking the account", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+
+    try {
+      const email = testEmail("login-window-reset");
+      await registerTestUser(email);
+      const limitedApp = createApp({
+        authRateLimits: {
+          loginMax: 3,
+          loginFailureBaseDelayMs: 1,
+          sleep: () => Promise.resolve(),
+        },
+      });
+
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        const response = await request(limitedApp)
+          .post("/api/v1/auth/login")
+          .set(mutationHeaders())
+          .send({ email, password: "not the right password" });
+        expect(response.status).toBe(401);
+        expect(response.body.error.message).toBe("Invalid email or password.");
+      }
+
+      const limited = await request(limitedApp)
+        .post("/api/v1/auth/login")
+        .set(mutationHeaders())
+        .send({ email, password: PASSWORD });
+      expectRateLimited(limited);
+
+      vi.setSystemTime(Date.now() + 901_000);
+      const recovered = await request(limitedApp)
+        .post("/api/v1/auth/login")
+        .set(mutationHeaders())
+        .send({ email, password: PASSWORD });
+      expect(recovered.status).toBe(200);
+      expect(recovered.body.data.email).toBe(email);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("limits change-password requests per IP and accepts the correct password after the window", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+
+    try {
+      const email = testEmail("change-limit");
+      await registerTestUser(email);
+      const login = await loginTestUser(email);
+      const cookie = sessionCookie(login);
+      const limitedApp = createApp({ authRateLimits: { changePasswordMax: 2 } });
+
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        const response = await request(limitedApp)
+          .post("/api/v1/auth/change-password")
+          .set(mutationHeaders())
+          .set("Cookie", cookie)
+          .send({ currentPassword: "not the current password", newPassword: NEW_PASSWORD });
+        expect(response.status).toBe(400);
+        expect(response.body.error.code).toBe("CURRENT_PASSWORD_INCORRECT");
+      }
+
+      const limited = await request(limitedApp)
+        .post("/api/v1/auth/change-password")
+        .set(mutationHeaders())
+        .set("Cookie", cookie)
+        .send({ currentPassword: PASSWORD, newPassword: NEW_PASSWORD });
+      expectRateLimited(limited);
+
+      vi.setSystemTime(Date.now() + 901_000);
+      const recovered = await request(limitedApp)
+        .post("/api/v1/auth/change-password")
+        .set(mutationHeaders())
+        .set("Cookie", cookie)
+        .send({ currentPassword: PASSWORD, newPassword: NEW_PASSWORD });
+      expect(recovered.status).toBe(200);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 
