@@ -8,6 +8,7 @@ import { csrfProtection } from "./common/middleware/csrf.js";
 import { sendData } from "./common/utils/response.js";
 import { createAuthRouter } from "./modules/auth/routes.js";
 import type { AuthRateLimitOptions } from "./modules/auth/rateLimit.js";
+import { analyticsRouter } from "./modules/analytics/routes.js";
 import { groupsRouter, plansRouter } from "./modules/coaching/routes.js";
 import { usersRouter } from "./modules/users/routes.js";
 
@@ -57,6 +58,7 @@ export function createApp(options: AppOptions = {}) {
 
   apiRouter.use("/auth", createAuthRouter(options.authRateLimits));
   apiRouter.use("/users", usersRouter);
+  apiRouter.use("/analytics", analyticsRouter);
   apiRouter.use("/groups", groupsRouter);
   apiRouter.use("/plans", plansRouter);
 
