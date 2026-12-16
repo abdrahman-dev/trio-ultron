@@ -7,3 +7,189 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+enum SystemRole {
+  USER
+  ADMIN
+}
+
+enum GroupRole {
+  COACH
+  STUDENT
+}
+
+enum SyncJobStatus {
+  QUEUED
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+model User {
+  id                        String     @id @default(uuid()) @db.Uuid
+  email                     String     @unique
+  passwordHash              String     @map("password_hash")
+  displayName               String     @map("display_name")
+  systemRole                SystemRole @default(USER) @map("system_role")
+  cfHandle                  String?    @map("cf_handle")
+  cfVerifiedAt              DateTime?  @map("cf_verified_at") @db.Timestamptz(3)
+  cfRegistrationTimeSeconds Int?       @map("cf_registration_time_seconds")
+  cfRating                  Int?       @map("cf_rating")
+  cfMaxRating               Int?       @map("cf_max_rating")
+  cfRank                    String?    @map("cf_rank")
+  lookingForTeam            Boolean    @default(false) @map("looking_for_team")
+  lastSyncedAt              DateTime?  @map("last_synced_at") @db.Timestamptz(3)
+  mustChangePassword        Boolean    @default(false) @map("must_change_password")
+  tempPasswordExpiresAt     DateTime?  @map("temp_password_expires_at") @db.Timestamptz(3)
+  createdAt                 DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  handleVerifications HandleVerification[]
+  submissions         Submission[]
+  sessions            Session[]
+  syncJobs            SyncJob[]
+  ownedGroups         TrainingGroup[]    @relation("GroupOwner")
+  groupMemberships    GroupMember[]      @relation("MemberUser")
+  createdPlans        TrainingPlan[]     @relation("PlanCreator")
+  assignedTasks       TrainingTask[]     @relation("TaskAssignee")
+
+  @@map("users")
+}
+
+model HandleVerification {
+  id           String    @id @default(uuid()) @db.Uuid
+  userId       String    @map("user_id") @db.Uuid
+  cfHandle     String    @map("cf_handle")
+  contestId    Int       @map("contest_id")
+  problemIndex String    @map("problem_index")
+  issuedAt     DateTime  @map("issued_at") @db.Timestamptz(3)
+  expiresAt    DateTime  @map("expires_at") @db.Timestamptz(3)
+  verifiedAt   DateTime? @map("verified_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("handle_verifications")
+}
+
+model Problem {
+  id          String   @id @default(uuid()) @db.Uuid
+  cfContestId Int      @map("cf_contest_id")
+  cfIndex     String   @map("cf_index")
+  name        String
+  rating      Int?
+  tags        String[] @default([])
+  url         String
+
+  submissions Submission[]
+  tasks       TrainingTask[]
+
+  @@unique([cfContestId, cfIndex])
+  @@index([rating])
+  @@index([tags], type: Gin)
+  @@map("problems")
+}
+
+model Submission {
+  id             String   @id @default(uuid()) @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  problemId      String   @map("problem_id") @db.Uuid
+  cfSubmissionId Int      @map("cf_submission_id")
+  verdict        String
+  language       String
+  submittedAt    DateTime @map("submitted_at") @db.Timestamptz(3)
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  problem Problem @relation(fields: [problemId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, cfSubmissionId])
+  @@index([userId, submittedAt])
+  @@index([userId, problemId])
+  @@map("submissions")
+}
+
+model Session {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  tokenHash String   @unique @map("token_hash")
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model TrainingGroup {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String
+  description String?
+  ownerId     String   @map("owner_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  owner   User           @relation("GroupOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  members GroupMember[]
+  plans   TrainingPlan[]
+
+  @@map("training_groups")
+}
+
+model GroupMember {
+  id       String    @id @default(uuid()) @db.Uuid
+  groupId  String    @map("group_id") @db.Uuid
+  userId   String    @map("user_id") @db.Uuid
+  role     GroupRole
+  joinedAt DateTime  @default(now()) @map("joined_at") @db.Timestamptz(3)
+
+  group TrainingGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user  User          @relation("MemberUser", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, userId])
+  @@index([userId])
+  @@map("group_members")
+}
+
+model TrainingPlan {
+  id          String    @id @default(uuid()) @db.Uuid
+  groupId     String    @map("group_id") @db.Uuid
+  createdById String    @map("created_by") @db.Uuid
+  title       String
+  description String?
+  deadline    DateTime? @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  group     TrainingGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  createdBy User          @relation("PlanCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  tasks     TrainingTask[]
+
+  @@map("training_plans")
+}
+
+model TrainingTask {
+  id           String   @id @default(uuid()) @db.Uuid
+  planId       String   @map("plan_id") @db.Uuid
+  problemId    String   @map("problem_id") @db.Uuid
+  assignedToId String?  @map("assigned_to") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  plan       TrainingPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  problem    Problem      @relation(fields: [problemId], references: [id], onDelete: Restrict)
+  assignedTo User?        @relation("TaskAssignee", fields: [assignedToId], references: [id], onDelete: Restrict)
+
+  @@index([planId])
+  @@map("training_tasks")
+}
+
+model SyncJob {
+  id                String        @id @default(uuid()) @db.Uuid
+  userId            String        @map("user_id") @db.Uuid
+  status            SyncJobStatus @default(QUEUED)
+  nextFrom          Int?          @map("next_from")
+  startedAt         DateTime      @default(now()) @map("started_at") @db.Timestamptz(3)
+  finishedAt        DateTime?     @map("finished_at") @db.Timestamptz(3)
+  error             String?
+  submissionsSeen   Int           @default(0) @map("submissions_seen")
+  submissionsStored Int           @default(0) @map("submissions_stored")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sync_jobs")
+}
