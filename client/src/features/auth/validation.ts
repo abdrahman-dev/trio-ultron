@@ -52,6 +52,14 @@ export interface RegisterValues {
 export type LoginErrors = Partial<Record<keyof LoginValues, string>>;
 export type RegisterErrors = Partial<Record<keyof RegisterValues, string>>;
 
+export interface ChangePasswordValues {
+  currentPassword: string;
+  newPassword: string;
+  confirmPassword: string;
+}
+
+export type ChangePasswordErrors = Partial<Record<keyof ChangePasswordValues, string>>;
+
 export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
 }
@@ -132,5 +140,34 @@ export function validateRegistration(values: RegisterValues): RegisterErrors {
     displayName: validateDisplayName(values.displayName),
     email: validateEmail(values.email),
     password: validateRegistrationPassword(values.password),
+  };
+}
+
+function validateCurrentPassword(password: string): string | undefined {
+  if (password.length === 0) {
+    return "Current password is required";
+  }
+
+  if (password.length > 1024) {
+    return "Current password is too long";
+  }
+
+  return undefined;
+}
+
+export function validateChangePassword(values: ChangePasswordValues): ChangePasswordErrors {
+  const newPasswordError = validateRegistrationPassword(values.newPassword);
+  let confirmPasswordError: string | undefined;
+
+  if (values.confirmPassword.length === 0) {
+    confirmPasswordError = "Confirm your new password";
+  } else if (values.confirmPassword !== values.newPassword) {
+    confirmPasswordError = "Passwords do not match";
+  }
+
+  return {
+    currentPassword: validateCurrentPassword(values.currentPassword),
+    newPassword: newPasswordError,
+    confirmPassword: confirmPasswordError,
   };
 }

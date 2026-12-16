@@ -1,10 +1,11 @@
 import { CircleAlert } from "lucide-react";
-import { Navigate, Outlet } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { Button } from "../../components/ui/Button";
 import { useAuth } from "./AuthContext";
 
 export function RequireAuth() {
-  const { status, refetch } = useAuth();
+  const { status, user, refetch } = useAuth();
+  const location = useLocation();
 
   if (status === "loading") {
     return (
@@ -37,6 +38,10 @@ export function RequireAuth() {
 
   if (status === "unauthenticated") {
     return <Navigate to="/login" replace />;
+  }
+
+  if (user?.mustChangePassword && location.pathname !== "/change-password") {
+    return <Navigate to="/change-password" replace />;
   }
 
   return <Outlet />;

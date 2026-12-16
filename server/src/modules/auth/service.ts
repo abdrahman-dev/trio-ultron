@@ -2,12 +2,12 @@ import { createHash, randomBytes } from "node:crypto";
 import argon2 from "argon2";
 import { prisma } from "../../database/index.js";
 import { Prisma, type User } from "../../generated/prisma/client.js";
-import { UnauthorizedError } from "../../common/errors/index.js";
+import { AppError, UnauthorizedError } from "../../common/errors/index.js";
 import {
   SESSION_ABSOLUTE_TTL_MS,
   SESSION_IDLE_TTL_MS,
 } from "../../common/utils/sessionCookie.js";
-import type { LoginInput, RegisterInput } from "./schemas.js";
+import type { ChangePasswordInput, LoginInput, RegisterInput } from "./schemas.js";
 
 const PASSWORD_HASH_OPTIONS = {
   type: argon2.argon2id,
@@ -197,4 +197,49 @@ export async function authenticateSession(
 
 export async function logoutSession(sessionId: string): Promise<void> {
   await prisma.session.deleteMany({ where: { id: sessionId } });
+}
+
+export async function changeUserPassword(
+  userId: string,
+  input: ChangePasswordInput,
+  now = new Date(),
+): Promise<LoginResult> {
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+
+  if (!user) {
+    throw new UnauthorizedError();
+  }
+
+  const passwordMatches = await verifyPassword(user.passwordHash, input.currentPassword);
+
+  if (!passwordMatches) {
+    throw new AppError(400, "CURRENT_PASSWORD_INCORRECT", "Current password is incorrect.");
+  }
+
+  const passwordHash = await hashPassword(input.newPassword);
+  const token = generateSessionToken();
+  const tokenHash = hashSessionToken(token);
+
+  const updatedUser = await prisma.$transaction(async (tx) => {
+    await tx.session.deleteMany({ where: { userId } });
+    await tx.session.create({
+      data: {
+        userId,
+        tokenHash,
+        expiresAt: new Date(now.getTime() + SESSION_IDLE_TTL_MS),
+        createdAt: now,
+      },
+    });
+
+    return tx.user.update({
+      where: { id: userId },
+      data: {
+        passwordHash,
+        mustChangePassword: false,
+        tempPasswordExpiresAt: null,
+      },
+    });
+  });
+
+  return { token, user: toUserDto(updatedUser) };
 }

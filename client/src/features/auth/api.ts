@@ -27,12 +27,21 @@ export interface RegisterResult {
   message: string;
 }
 
+export interface ChangePasswordInput {
+  currentPassword: string;
+  newPassword: string;
+}
+
 export function loginUser(input: LoginInput): Promise<AuthUser> {
   return apiFetch<AuthUser>("/auth/login", { method: "POST", body: input });
 }
 
 export function registerUser(input: RegisterInput): Promise<RegisterResult> {
   return apiFetch<RegisterResult>("/auth/register", { method: "POST", body: input });
+}
+
+export function changePassword(input: ChangePasswordInput): Promise<AuthUser> {
+  return apiFetch<AuthUser>("/auth/change-password", { method: "POST", body: input });
 }
 
 export async function getCurrentUser(): Promise<AuthUser | null> {

@@ -10,6 +10,7 @@ const app = createApp();
 const ORIGIN = "http://localhost:5173";
 const RUN_ID = randomUUID();
 const PASSWORD = "correct horse battery staple";
+const NEW_PASSWORD = "new correct horse battery staple";
 let emailCounter = 0;
 
 function testEmail(label: string): string {
@@ -381,6 +382,141 @@ describe("sessions and authenticated middleware", () => {
       .set(mutationHeaders())
       .send({});
     expect(unauthenticatedLogout.status).toBe(401);
+  });
+});
+
+describe("POST /api/v1/auth/change-password", () => {
+  it("requires a current session", async () => {
+    const email = testEmail("change-unauth");
+    const response = await request(app)
+      .post("/api/v1/auth/change-password")
+      .set(mutationHeaders())
+      .send({ currentPassword: PASSWORD, newPassword: NEW_PASSWORD });
+
+    expect(response.status).toBe(401);
+    expect(await prisma.user.findUnique({ where: { email } })).toBeNull();
+  });
+
+  it("rejects wrong current passwords, weak new passwords, and extra fields without changing state", async () => {
+    const email = testEmail("change-rejected");
+    await registerTestUser(email);
+    const login = await loginTestUser(email);
+    const cookie = sessionCookie(login);
+    const before = await prisma.user.findUniqueOrThrow({ where: { email } });
+    const beforeSessions = await prisma.session.findMany({
+      where: { userId: before.id },
+      orderBy: { id: "asc" },
+    });
+
+    const wrongCurrent = await request(app)
+      .post("/api/v1/auth/change-password")
+      .set(mutationHeaders())
+      .set("Cookie", cookie)
+      .send({ currentPassword: "not the current password", newPassword: NEW_PASSWORD });
+    expect(wrongCurrent.status).toBe(400);
+    expect(wrongCurrent.body).toEqual({
+      error: { code: "CURRENT_PASSWORD_INCORRECT", message: "Current password is incorrect." },
+    });
+
+    const shortNew = await request(app)
+      .post("/api/v1/auth/change-password")
+      .set(mutationHeaders())
+      .set("Cookie", cookie)
+      .send({ currentPassword: PASSWORD, newPassword: "too short" });
+    expect(shortNew.status).toBe(400);
+
+    const commonNew = await request(app)
+      .post("/api/v1/auth/change-password")
+      .set(mutationHeaders())
+      .set("Cookie", cookie)
+      .send({ currentPassword: PASSWORD, newPassword: "Password123456" });
+    expect(commonNew.status).toBe(400);
+
+    const massAssignment = await request(app)
+      .post("/api/v1/auth/change-password")
+      .set(mutationHeaders())
+      .set("Cookie", cookie)
+      .send({
+        currentPassword: PASSWORD,
+        newPassword: NEW_PASSWORD,
+        mustChangePassword: false,
+        systemRole: "ADMIN",
+      });
+    expect(massAssignment.status).toBe(400);
+
+    const after = await prisma.user.findUniqueOrThrow({ where: { email } });
+    expect(after.passwordHash).toBe(before.passwordHash);
+    expect(after.mustChangePassword).toBe(before.mustChangePassword);
+    const afterSessions = await prisma.session.findMany({
+      where: { userId: before.id },
+      orderBy: { id: "asc" },
+    });
+    expect(afterSessions.map((session) => session.tokenHash)).toEqual(
+      beforeSessions.map((session) => session.tokenHash),
+    );
+  });
+
+  it("rotates the session, revokes other sessions, and clears forced-change flags", async () => {
+    const email = testEmail("change-success");
+    await registerTestUser(email);
+    const user = await prisma.user.findUniqueOrThrow({ where: { email } });
+    await prisma.user.update({
+      where: { id: user.id },
+      data: {
+        mustChangePassword: true,
+        tempPasswordExpiresAt: new Date(Date.now() + 30 * 60 * 1000),
+      },
+    });
+
+    const firstLogin = await loginTestUser(email);
+    const firstCookie = sessionCookie(firstLogin);
+    const secondLogin = await loginTestUser(email);
+    const secondCookie = sessionCookie(secondLogin);
+    expect(await prisma.session.count({ where: { userId: user.id } })).toBe(2);
+
+    const change = await request(app)
+      .post("/api/v1/auth/change-password")
+      .set(mutationHeaders())
+      .set("Cookie", firstCookie)
+      .send({ currentPassword: PASSWORD, newPassword: NEW_PASSWORD });
+    expect(change.status).toBe(200);
+    expect(change.body.data).toMatchObject({
+      id: user.id,
+      email,
+      mustChangePassword: false,
+    });
+    expect(change.body.data).not.toHaveProperty("passwordHash");
+
+    const newCookie = sessionCookie(change);
+    const newToken = sessionToken(change);
+    expect(newToken).not.toBe(sessionToken(firstLogin));
+    expect(newToken).not.toBe(sessionToken(secondLogin));
+
+    for (const oldCookie of [firstCookie, secondCookie]) {
+      const replay = await request(app).get("/api/v1/auth/me").set("Cookie", oldCookie);
+      expect(replay.status).toBe(401);
+    }
+
+    const me = await request(app).get("/api/v1/auth/me").set("Cookie", newCookie);
+    expect(me.status).toBe(200);
+    expect(me.body.data.mustChangePassword).toBe(false);
+
+    const sessions = await prisma.session.findMany({ where: { userId: user.id } });
+    expect(sessions).toHaveLength(1);
+    expect(sessions[0]?.tokenHash).toBe(
+      createHash("sha256").update(newToken).digest("hex"),
+    );
+
+    const updated = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+    expect(updated.mustChangePassword).toBe(false);
+    expect(updated.tempPasswordExpiresAt).toBeNull();
+    expect(await argon2.verify(updated.passwordHash, NEW_PASSWORD)).toBe(true);
+    expect(await argon2.verify(updated.passwordHash, PASSWORD)).toBe(false);
+
+    const oldPasswordLogin = await loginTestUser(email, PASSWORD);
+    expect(oldPasswordLogin.status).toBe(401);
+    const newPasswordLogin = await loginTestUser(email, NEW_PASSWORD);
+    expect(newPasswordLogin.status).toBe(200);
   });
 });
 
