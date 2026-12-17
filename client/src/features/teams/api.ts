@@ -1,10 +1,25 @@
 import { apiFetch } from "../../services/api";
 
+export interface TeamStrength {
+  tag: string;
+  strength: number;
+}
+
 export interface TeamCandidate {
   id: string;
   displayName: string;
+  verified: true;
   cfHandle: string;
   cfRating: number | null;
+  strongTags: { tag: string }[];
+  weakTags: { tag: string }[];
+  strengths: TeamStrength[];
+}
+
+export interface TeamContribution {
+  memberId: string;
+  tag: string | null;
+  exclusive: boolean;
 }
 
 export interface TeamScore {
@@ -13,6 +28,7 @@ export interface TeamScore {
   overlap: number;
   spread: number;
   score: number;
+  contributions: TeamContribution[];
   reason: string;
 }
 

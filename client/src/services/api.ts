@@ -6,12 +6,19 @@ export interface ApiErrorBody {
 export class ApiError extends Error {
   readonly status: number;
   readonly code: string;
+  readonly retryAfterSeconds: number | null;
 
-  constructor(status: number, code: string, message: string) {
+  constructor(
+    status: number,
+    code: string,
+    message: string,
+    retryAfterSeconds: number | null = null,
+  ) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.code = code;
+    this.retryAfterSeconds = retryAfterSeconds;
   }
 }
 
@@ -40,15 +47,20 @@ async function readJson(response: Response): Promise<unknown> {
 }
 
 function parseError(status: number, payload: unknown): ApiError {
+  const retryAfterSeconds =
+    isRecord(payload) && typeof payload.retryAfterSeconds === "number"
+      ? payload.retryAfterSeconds
+      : null;
+
   if (isRecord(payload) && isRecord(payload.error)) {
     const { code, message } = payload.error;
 
     if (typeof code === "string" && typeof message === "string") {
-      return new ApiError(status, code, message);
+      return new ApiError(status, code, message, retryAfterSeconds);
     }
   }
 
-  return new ApiError(status, "REQUEST_FAILED", "Request failed");
+  return new ApiError(status, "REQUEST_FAILED", "Request failed", retryAfterSeconds);
 }
 
 export async function apiFetch<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
