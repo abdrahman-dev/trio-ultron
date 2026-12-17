@@ -1,7 +1,8 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, ExternalLink, Lightbulb, Search } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { TextField } from "../../components/ui/TextField";
@@ -21,6 +22,16 @@ const EMPTY_FILTERS: ProblemFilters = {
   ratingMin: "",
   ratingMax: "",
 };
+
+const TAG_QUERY_PARAM = "tag";
+
+function tagsFromSearchParams(searchParams: URLSearchParams): string[] {
+  return Array.from(new Set(searchParams.getAll(TAG_QUERY_PARAM)));
+}
+
+function sameTags(left: string[], right: string[]): boolean {
+  return left.length === right.length && left.every((tag, index) => tag === right[index]);
+}
 
 function ProblemCard({ problem }: { problem: Problem | RecommendedProblem }) {
   const matchingTags = "matchingTags" in problem ? problem.matchingTags : [];
@@ -66,11 +77,31 @@ function ProblemCard({ problem }: { problem: Problem | RecommendedProblem }) {
 }
 
 export function ProblemsPage() {
-  const [draftFilters, setDraftFilters] = useState<ProblemFilters>(EMPTY_FILTERS);
-  const [filters, setFilters] = useState<ProblemFilters>(EMPTY_FILTERS);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const search = searchParams.toString();
+  const initialTags = tagsFromSearchParams(searchParams);
+  const [draftFilters, setDraftFilters] = useState<ProblemFilters>(() => ({
+    ...EMPTY_FILTERS,
+    tags: initialTags,
+  }));
+  const [filters, setFilters] = useState<ProblemFilters>(() => ({
+    ...EMPTY_FILTERS,
+    tags: initialTags,
+  }));
   const [page, setPage] = useState(1);
   const [ratingError, setRatingError] = useState("");
   const ratingMinRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const urlTags = tagsFromSearchParams(new URLSearchParams(search));
+    setDraftFilters((current) =>
+      sameTags(current.tags, urlTags) ? current : { ...current, tags: urlTags },
+    );
+    setFilters((current) =>
+      sameTags(current.tags, urlTags) ? current : { ...current, tags: urlTags },
+    );
+    setPage(1);
+  }, [search]);
 
   const problemsQuery = useQuery({
     queryKey: problemKeys.list(filters, page),
@@ -93,6 +124,19 @@ export function ProblemsPage() {
     ? Math.max(1, Math.ceil(problemsQuery.data.total / problemsQuery.data.pageSize))
     : 1;
 
+  function updateTagParams(tags: string[]) {
+    const nextParams = new URLSearchParams(search);
+    nextParams.delete(TAG_QUERY_PARAM);
+
+    for (const tag of tags) {
+      nextParams.append(TAG_QUERY_PARAM, tag);
+    }
+
+    if (nextParams.toString() !== search) {
+      setSearchParams(nextParams, { replace: true });
+    }
+  }
+
   function applyFilters(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (
@@ -106,8 +150,10 @@ export function ProblemsPage() {
     }
 
     setRatingError("");
-    setFilters({ ...draftFilters, search: draftFilters.search.trim() });
+    const nextFilters = { ...draftFilters, search: draftFilters.search.trim() };
+    setFilters(nextFilters);
     setPage(1);
+    updateTagParams(nextFilters.tags);
   }
 
   function clearFilters() {
@@ -115,6 +161,7 @@ export function ProblemsPage() {
     setFilters(EMPTY_FILTERS);
     setRatingError("");
     setPage(1);
+    updateTagParams([]);
   }
 
   return (

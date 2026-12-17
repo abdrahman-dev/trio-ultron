@@ -1,4 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
+import { ArrowRight } from "lucide-react";
+import { Link } from "react-router-dom";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { getMyAnalytics, type TopicStats } from "../../features/analytics/api";
@@ -10,6 +12,11 @@ const VERDICTS = [
   { key: "RTE", label: "Runtime Error", shortLabel: "RTE", className: "bg-info" },
   { key: "MLE", label: "Memory Limit", shortLabel: "MLE", className: "bg-secondary" },
 ] as const;
+
+function problemHubTagLink(tag: string): string {
+  const params = new URLSearchParams({ tag });
+  return `/problems?${params.toString()}`;
+}
 
 function TopicRow({ topic }: { topic: TopicStats }) {
   const solvePercentage = Math.round(topic.solveRate * 100);
@@ -62,6 +69,15 @@ function TopicRow({ topic }: { topic: TopicStats }) {
           ? `Weakness score ${topic.weakness.toFixed(2)}`
           : "Not enough data"}
       </p>
+      {topic.isWeak ? (
+        <Link
+          to={problemHubTagLink(topic.tag)}
+          className="mt-3 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-brand hover:underline"
+        >
+          Practice {topic.tag} in Problem Hub
+          <ArrowRight aria-hidden="true" size={16} strokeWidth={1.65} />
+        </Link>
+      ) : null}
     </li>
   );
 }
@@ -106,9 +122,16 @@ export function AnalyticsPage() {
               <div className="mt-3 flex flex-wrap gap-2">
                 {analyticsQuery.data.weakTags.length ? (
                   analyticsQuery.data.weakTags.map((topic) => (
-                    <Badge key={topic.tag} tone="warning">
-                      {topic.tag}
-                    </Badge>
+                    <Link
+                      key={topic.tag}
+                      to={problemHubTagLink(topic.tag)}
+                      aria-label={`Practice weak topic ${topic.tag} in Problem Hub`}
+                      className="group inline-flex min-h-[44px] items-center rounded-pill"
+                    >
+                      <Badge tone="warning">
+                        <span className="group-hover:underline">{topic.tag}</span>
+                      </Badge>
+                    </Link>
                   ))
                 ) : (
                   <p className="text-sm text-muted">Not enough data yet</p>
