@@ -87,7 +87,7 @@ const displayNameSchema = z
   .min(1, "Display name is required")
   .max(DISPLAY_NAME_MAX_LENGTH, `Display name must be at most ${DISPLAY_NAME_MAX_LENGTH} characters`)
   .refine(
-    (value) => !/[\u0000-\u001F\u007F]/.test(value),
+    (value) => !/\p{Cc}/u.test(value),
     "Display name must not contain control characters",
   );
 

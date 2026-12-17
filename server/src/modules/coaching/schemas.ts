@@ -17,7 +17,7 @@ const groupDescriptionSchema = z
     `Description must be at most ${GROUP_DESCRIPTION_MAX_LENGTH} characters`,
   )
   .refine(
-    (value) => !/[\u0000-\u001F\u007F]/.test(value),
+    (value) => !/\p{Cc}/u.test(value),
     "Description must not contain control characters",
   );
 
@@ -68,7 +68,7 @@ export const createPlanSchema = z.object({
       `Description must be at most ${PLAN_DESCRIPTION_MAX_LENGTH} characters`,
     )
     .refine(
-      (value) => !/[\u0000-\u001F\u007F]/.test(value),
+      (value) => !/\p{Cc}/u.test(value),
       "Description must not contain control characters",
     )
     .optional(),

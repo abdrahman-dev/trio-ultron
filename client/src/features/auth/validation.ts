@@ -153,7 +153,7 @@ function validateDisplayName(displayName: string): string | undefined {
     return `Display name must be at most ${DISPLAY_NAME_MAX_LENGTH} characters`;
   }
 
-  if (/[\u0000-\u001F\u007F]/.test(trimmed)) {
+  if (/\p{Cc}/u.test(trimmed)) {
     return "Display name must not contain control characters";
   }
 
