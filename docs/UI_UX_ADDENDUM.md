@@ -43,23 +43,26 @@ Used on the analytics page and in coach views.
 - Tags with fewer than 3 attempted problems show muted text `Not enough data` and no badge.
 - Include one line of helper text: "Based on your submissions. This is an indicator, not a measure of ability."
 - Use the chart palette only for charts. Topic bars use `brand` for the fill.
+- **Implemented polish:** weak tags and weak topic rows are actionable and open Problem Hub with that tag applied as an active filter (deep-linkable filter state; `Clear filters` still resets it).
 
 ## 4. Problem Card and Recommendations
 
 - Problem row or card shows: problem ID in JetBrains Mono (for example `1700A`), name, rating, tag chips (max 3 visible, then `+N`), and an `Open on Codeforces` link that opens in a new tab with `rel="noopener noreferrer"`.
 - Recommended problems show a short reason chip such as `Weak: graphs`.
-- Filters: search input, tag multi-select, rating min/max. Filters sit above the list, stack on narrow screens, and show a `Clear filters` ghost button when any filter is active.
+- Filters: search input, tag multi-select, rating min/max. Filters sit above the list, stack on narrow screens, and show a `Clear filters` ghost button when any filter is active. Applied tag filters are deep-linkable through `?tag=` query parameters; `Clear filters` removes them.
 - Pagination controls at the bottom, with page size fixed.
 
 ## 5. Team Builder
 
 - Candidate list contains only STUDENT members of the group who opted in, have a verified handle, and have completed a sync.
+- **Implemented polish (Dec 17, 2026):** the existing standalone module shows owner-only member readiness with plain next steps, candidate strong/weak tags, result-card score bar and contributing tags, insufficient-candidate guidance, and Team Builder 429 countdowns. Readiness derives from the existing owner-authorized group-details and candidate endpoints; when a member is not yet verified or synced, opt-in is shown as `Unknown` rather than adding a new backend field.
 - Candidate list: member name, rating, top 3 strong tags, top 3 weak tags, and a selection checkbox. Selecting more than 3 members is blocked with an inline message.
 - Show the muted text "Showing top 60 by rating" only when `truncated` is true.
 - Result card: a score from 0 to 100 shown as large Manrope number plus a progress bar, three member rows each with their strongest contributing tag, and a short reason sentence.
 - Actions: `Suggest team` (primary) and `Score selected team` (secondary).
-- If fewer than 3 eligible candidates exist, show the empty state with the explanation "Members need to opt in, verify their handle, and complete a sync."
-- **Throttled responses (429):** on a Team Builder 429, show "Try again in N seconds" from `retryAfterSeconds` and disable the action until then, with no raw status code or error payload (`SECURITY.md` SEC-7.2).
+- If no eligible candidates exist, show the empty state with the explanation "Members need to opt in, verify their handle, and complete a sync." When 1–2 exist, show them with guidance stating how many more are needed. An owner-only readiness summary names how many students are eligible and what each ineligible member is missing (for example needs opt-in, verification, or a completed sync).
+- **Eligibility/readiness feedback (implemented):** for a selected owned group, the coach sees each STUDENT member's verified, synced, and opted-in state with one plain next step. Keep it owner-only; students see only their own status. Do not add user search, messaging, notifications, or a new subsystem.
+- **Throttled responses (429, implemented):** on a Team Builder 429, show "Try again in N seconds" from `retryAfterSeconds` and disable the action until then, with no raw status code or error payload (`SECURITY.md` SEC-7.2).
 
 ## 6. Handle Verification Flow
 
@@ -98,16 +101,17 @@ A compact indicator in the dashboard header:
 
 ## 9. Coach Workspace
 
-- Group page: tabs `Members`, `Plans`, `Team Builder`.
+- Group page: tabs `Members`, `Plans`. Team Builder is a standalone module reachable from the main navigation and Dashboard, with its own owned-group selector; no Team Builder tab is required on the group page.
 - Members table: name, handle, rating, last synced, and a remove action with a confirmation dialog (danger variant). Members without a verified handle show "Not verified" in the handle column and a dash (`—`) for rating and last synced.
-- Plan progress: a group progress bar for group tasks only (tasks with no individual assignee), counting only STUDENT members, and a per-student matrix (rows are students, columns are tasks) using the task status badges, in which individually assigned tasks appear only for that student. On narrow screens the matrix scrolls horizontally inside its own container, not the page. An overdue plan shows the danger badge. Group progress with no group tasks shows a dash and "No tasks yet".
+- Plan progress: the current implementation shows a group progress bar for group tasks only (tasks with no individual assignee), counting only STUDENT members, and task cards with per-student status badges; individually assigned tasks appear only for that student. On narrow screens any wide table or matrix scrolls horizontally inside its own container, not the page. An overdue plan shows the danger badge. Group progress with no group tasks shows a dash and "No tasks yet". A compact per-student matrix is a future enhancement, not committed for the sprint.
 - Deadline: show the date and a relative label. Overdue plans show the danger badge.
 
 ## 10. Landing Page
 
 - Sections: hero (name, one-sentence value proposition, primary `Get started` and ghost `Log in`), three feature cards (Analytics, Problem Hub, Coach Workspace) plus one for Team Builder, a short "how it works" row (Analyze, Practice, Train, Team up), and a footer.
-- Flat colors only, no gradients and no stock illustrations. Use product-like previews (a static topic strength card, a verdict badge row) as visual interest.
+- Flat colors only, no gradients and no stock illustrations, **except** the approved Trio 3D mark treatment in `TRIO_3D_BRAND.md` for the hero and Team Builder formation; the rest of the page and workspace stay flat. Use product-like previews (a static topic strength card, a verdict badge row) as visual interest.
 - Landing page ships in light theme. A theme toggle is P1.
+- **Implementation status:** the current client Landing page is a placeholder; the 3D direction and prototype are design inputs pending team feedback and production integration.
 
 ## 11. Motion
 
@@ -120,3 +124,31 @@ A compact indicator in the dashboard header:
 - Keep tokens in one CSS file and expose them to Tailwind through the `@theme` block (Tailwind 4 is CSS-first; there is no `tailwind.config.js`).
 - Do not add colors, fonts, or radii that are not in the guide or this addendum.
 - Do not add UI for out-of-scope features: bookmarks, admin dashboard, notifications, AI.
+
+## 13. App Shell, Navigation, and Dashboard (approved polish)
+
+These are committed P0 product polish items tracked in `ROADMAP.md`. Persistent navigation, Dashboard next steps/assigned tasks, Analytics weak-topic links, and Team Builder readiness/result polish were implemented on Dec 17; no approved P0 product polish remains pending.
+
+## 14. My Practice
+
+A signed-in student hub at `/practice` that aggregates existing information; it adds no API, schema, scoring, or authorization change.
+
+- Sections: sync/onboarding status (`SyncIndicator`: verify handle, last synced, `Sync now`), open assigned tasks with group/plan context, deadline, status badge, and `ProblemLink`, focus topics from the user's own analytics, recommended problems from Problem Hub, and quick links to other modules.
+- Weak topic rows link to `/problems?tag=<tag>`, reusing the deep-linkable Problem Hub filter.
+- It shows only the signed-in user's own data (member-authorized endpoints); no group-owner or other-member data appears.
+- Loading, error (`Try again`), and empty states follow section 8; unverified users get a verify prompt instead of empty topic/recommendation sections.
+- Reachable from the main navigation and the Dashboard module links.
+
+### Persistent navigation
+
+- The signed-in header exposes persistent links to Dashboard, Analytics, Problem Hub, My groups, and Team Builder. Account and change-password actions can remain in the Dashboard/account area.
+- Mark the current section as active; keep the display name and `Log out` in the header.
+- Navigation is keyboard accessible with 44px touch targets, wraps or overflows cleanly on narrow screens without horizontal page overflow, and uses existing tokens and components.
+- The signed-out header keeps `Log in` and `Create account`; Landing header and footer follow section 10.
+
+### Dashboard next steps and assigned tasks
+
+- Dashboard is the signed-in starting point and shows one clear next action for the account state: verify handle -> sync submissions -> review analytics/practice -> assigned tasks.
+- Add an **Assigned to you** area aggregating open tasks from the student's groups, with group/plan context, deadline when present, status badge, and `ProblemLink`; show an empty state when nothing is assigned.
+- Keep the unverified-handle and Codeforces-unavailable banners from this addendum; do not hide cached data.
+- Keep links to all modules available; loading, empty, and error states follow section 8.

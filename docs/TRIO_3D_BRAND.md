@@ -16,7 +16,7 @@ The idea behind the treatment is:
 
 The three pieces can separate and come together, making the same mark express three individuals forming one team.
 
-This document adds a brand treatment, not a second visual identity. The existing flat SVG remains the header, navigation, favicon, and small-size logo.
+This document adds a brand treatment, not a second visual identity. The existing flat SVG remains the header, navigation, favicon, and small-size logo. This treatment is the approved exception to the flat-only rule in `UI_UX_ADDENDUM.md` §10: the exception applies only to the 3D artwork (natural lighting gradients are part of the render); all other Landing elements and workspace surfaces remain flat.
 
 ## 2. Design Principles
 

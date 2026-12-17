@@ -18,6 +18,36 @@ One platform with a single workflow:
 
 All features run on the student's real Codeforces data. No feature requires other people to write content, so the product has value from the first user.
 
+The verified Codeforces identity and synced submissions are the shared data spine: one topic analysis drives student Analytics, Problem Hub recommendations, coach plan progress, and Team Builder strengths. The modules are stages of one workflow, not independent tools.
+
+### 2.1 Target Users and Value
+
+- **Primary — competitive-programming students at BATU:** know which topics are actually weak, get targeted problems to practice, see coach-assigned work and computed progress in one place, and find teammates with complementary strengths instead of relying on friendship alone.
+- **Secondary — student coaches and team captains:** run a group and training plan, assign problems to the group or one student, see progress from synced submissions, and form balanced teams without maintaining spreadsheets or writing problem content.
+- **Not for (MVP):** an online judge, live contests, notifications, bookmarks, an admin dashboard, or AI features. `ADMIN` remains a database-only role.
+
+Trio complements Codeforces rather than replacing it. Its advantage over Codeforces alone plus a manual spreadsheet is one verified data spine: weakness-driven recommendations, computed task status, and complementarity scoring all come from the same submissions.
+
+### 2.2 End-to-End Journeys
+
+**Student journey — Analyze -> Practice -> Train:**
+1. Register, log in, and open **Codeforces account**.
+2. Enter a handle, submit a non-compiling solution to the challenge problem, and verify ownership.
+3. Sync Codeforces submissions; profile, Analytics, and Problem Hub data become available.
+4. Review topic stats and weak tags on **Analytics**.
+5. Open weak-topic problem recommendations in **Problem Hub**, open a problem on Codeforces, and practice.
+6. Be added to a coach's group by email, open the assigned plan, solve the task problem on Codeforces, and sync again. The task becomes `SOLVED` only from an AC submission after assignment.
+7. Opt in as **Looking for a team** so the coach's Team Builder can include the student in suggestions and scoring.
+
+**Coach journey — Train -> Team up:**
+1. Register or log in, create a group, and add members by their registered email.
+2. Create a training plan with an optional deadline.
+3. Assign problems to the whole group or one student.
+4. Open a plan to monitor computed progress from synced submissions (`SOLVED`, `PENDING`, `OVERDUE`).
+5. Check that students have opted in, open **Team Builder** for the group, review eligible candidates, and suggest or manually score a team of three; the result includes a score and readable reason.
+
+The committed polish in `ROADMAP.md` adds Dashboard next-step guidance and visible assigned tasks, persistent navigation, weak-topic links from Analytics, and clearer Team Builder eligibility/results. **My Practice** is a conditional stretch proposal, not part of the committed journey yet.
+
 ## 3. Modules
 
 ### 3.1 Analytics (P0)
@@ -39,6 +69,7 @@ All features run on the student's real Codeforces data. No feature requires othe
 
 ### 3.4 Team Builder (P0, light)
 - Members opt in with "Looking for a team".
+- Eligibility: STUDENT group members who opted in, have a verified handle, and have completed a sync.
 - Coach selects 3 members, or clicks "Suggest team".
 - System returns a balanced team with a **complementarity score** and a readable reason.
 - Algorithm: brute force over combinations, no AI.
@@ -76,11 +107,22 @@ All permissions are enforced in the backend.
 - Landing page
 - Deployment on team VPS, SECURITY.md, README, demo video
 
+### Planned P0 product polish (committed, not a new phase)
+- Dashboard next-step guidance and visibility of assigned tasks.
+- Persistent navigation between major modules.
+- Analytics weak-topic links to filtered Problem Hub results.
+- Team Builder polish: owner-only readiness/eligibility feedback, candidate strengths/weak tags, aligned result-card details (score bar and contributing tag), insufficient-candidate guidance, and 429 countdown feedback; keep it polish to the existing module, not a new subsystem.
+
+Scheduling and priority are in `ROADMAP.md` (Days 3–4, before P1 where possible).
+
 ### P1 (only if P0 is done and stable)
 1. Rating history chart
 2. Recent activity feed
 3. Dark mode, theme toggle, and dark theme verification
 4. Sync status UI polish (a basic sync indicator is P0)
+
+### Conditional stretch proposal (not committed)
+- **My Practice** — a student-facing experience that aggregates assigned tasks, weakness-based recommendations, onboarding/sync status, and direct actions into one view. It is considered only after existing P0 work (including the Day 4 exit criterion), the approved product polish, and the P1 order are complete, and only if sufficient time remains before freeze. It is not part of P0 or P1, is not required for the demo, and is cut first. **Status:** implemented as a client-only `/practice` page on Dec 17 by explicit owner authorization, ahead of the remaining P1 items; no schema, scoring, or API expansion was made.
 
 ### Out of MVP by decision
 - Account relinking (handle is immutable after verification; replacing a Codeforces account is post-MVP, `SECURITY.md` §14)
@@ -108,7 +150,7 @@ Special award: Best Security and Hardening (individual).
 ## 7. Demo Scenario (3 to 5 minutes)
 
 1. Student registers, connects handle, completes ownership verification.
-2. Dashboard shows rating, solved count, topic stats, and TLE/WA ratio per topic.
+2. Dashboard shows the next step; Analytics shows rating, solved count, topic stats, and verdict shares per topic.
 3. Problem Hub recommends unsolved problems in the weakest topic.
 4. Coach creates a group and assigns problems.
 5. Student solves one on Codeforces, then syncs. Task flips to SOLVED.

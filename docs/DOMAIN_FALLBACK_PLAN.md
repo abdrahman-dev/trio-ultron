@@ -1,7 +1,7 @@
 # Trio: Domain Fallback Plan
 
 **Date:** Dec 17, 2026  
-**Status:** ClouDNS Free Zone and A record are configured and publicly verified. Production Docker and GHCR image CI are prepared in the repository but not executed; VPS deployment and TLS are next.
+**Status:** ClouDNS Free Zone and A record are publicly verified. GitHub Actions successfully built and published both production images to GHCR; VPS deployment and TLS are next.
 
 ## 1. Goal
 
@@ -51,7 +51,8 @@ The VPS IPv4 address is intentionally not repeated in this committed document: i
 - `.dockerignore` keeps dependencies, build output, environment files, documentation, and local handoff material out of build contexts.
 - `.github/workflows/ci.yml` retains the existing checks, then builds both images on every push/pull request. Pushes to `main` also publish `latest` and commit-SHA tags to GitHub Container Registry (GHCR); pull-request images are built but not published.
 - `prisma` and `tsx` moved from server development dependencies to production dependencies so the same image can run deliberate migrations and the existing catalogue-import command. No package or runtime service was added.
-- These files have not been built or run locally, no image has been pulled, and the new CI job has not run. It starts only after the changes are pushed.
+- GitHub Actions run [`50103343815`](https://github.com/abdrahman-dev/trio-ultron/actions/runs/50103343815) completed successfully on commit `79279aa`: the existing `check` job and both `Build and publish client image` / `Build and publish server image` jobs passed.
+- GHCR now has `ghcr.io/abdrahman-dev/trio-server` and `ghcr.io/abdrahman-dev/trio-client`, tagged with `latest` and the full commit SHA. No Docker build or image pull ran on the developer machine; the images have not been pulled to the VPS yet.
 
 ### Not done yet
 

@@ -53,6 +53,8 @@ Exit criteria: the deployed HTTPS site serves a real verified account's topic an
 - [ ] Recommendations
 - [ ] Groups, members, plans, tasks, task status logic
 - [ ] Group and plan UI
+- [ ] Approved product polish: persistent navigation between major modules; Dashboard next-step guidance and visible assigned tasks
+- [ ] Approved product polish: actionable weak-topic links from Analytics to Problem Hub filtered by the selected tag
 - [ ] **Mandatory mid-sprint form** (opens Dec 18, 12 PM, closes Dec 19, 11:59 PM)
 
 Exit criteria: student-to-coach flow works end to end, even if rough, and the CI workflow is green.
@@ -60,19 +62,26 @@ Exit criteria: student-to-coach flow works end to end, even if rough, and the CI
 ### Day 4, Sat Dec 19: Sprint Core and Team Builder
 - [ ] **Start of day:** run the Sprint Core security tests (`SECURITY.md` section 11, the Sprint Core rows — the count lives in that section) and fix every failing case
 - [ ] Opt-in flag, candidates endpoint, scoring, suggestion, UI
+- [ ] Approved Team Builder polish (existing module, not a new subsystem): owner-only readiness/eligibility feedback with plain next steps, candidate strengths and weak tags, result-card score bar and contributing tag, insufficient-candidate guidance, and 429 retry countdown
 - [ ] Coach progress dashboard
 - [ ] Empty, loading, and error states for the demo path
 
 Exit criteria: the full demo scenario runs on the deployed site without manual database edits. **P1 work starts only after this exit criterion is met.**
+
+**Approved P0 product polish** (Dashboard next steps and assigned tasks, persistent navigation, Analytics weak-topic links, Team Builder readiness/result polish) is committed work inside Days 3–4. If it is still open after the Day 4 exit criterion is met, finish it before starting the P1 items; it must never delay the Day 4 exit criterion, P0 core, or submission.
 
 ### P1 order (start only after the Day 4 exit criterion is met)
 1. Rating history chart
 2. Recent activity feed
 3. Dark mode, theme toggle, and dark theme verification
 
+### Conditional stretch proposal (not committed): My Practice
+- **My Practice** — one student-facing experience aggregating assigned tasks, weakness-based recommendations, onboarding/sync status, and direct actions.
+- **Condition:** only after P0 (including the Day 4 exit criterion), the approved product polish, and the P1 items above are complete, and only if sufficient time remains before the Day 5 freeze. It is not part of P0 or P1, is not required for the demo, and is cut before any planned item; no schema, scoring, or API expansion is implied or approved. **Status:** implemented as a client-only `/practice` page on Dec 17 by explicit owner authorization, ahead of the remaining P1 items; it reuses existing endpoints and adds no schema, scoring, or API change.
+
 ### Day 5, Sun Dec 20: Freeze and Submit
 **Code freeze at 12 PM.**
-- [ ] Before 12 PM: landing page (moved from Day 4), critical bugs, plus P1 items (in the order above) only if the Day 4 exit criterion was met
+- [ ] Before 12 PM: landing page (moved from Day 4), critical bugs, any still-open approved P0 product polish, then P1 items (in the order above) only if the Day 4 exit criterion was met
 - [ ] After 12 PM: final deploy and smoke check of the demo flow on the deployed site
 - [ ] After 12 PM: SECURITY.md Sprint Core evidence updated (no aspirational claims) and secret scan clean including git history
 - [ ] After 12 PM: README final
@@ -100,6 +109,8 @@ Cut P1 items first, then landing page **polish** — the polish goes before the 
 3. Recommendation tuning (keep the basic filter)
 
 The Team Builder score and reason text are P0 and are never cut.
+
+**Approved product polish vs conditional proposal:** the Dashboard, navigation, Analytics-link, and Team Builder polish items are committed P0 usability work, not P1 or the conditional My Practice proposal. If time runs short, cut P1 items first per the order above; defer remaining product polish only if needed to protect P0 core, the Day 4 exit criterion, landing page, or submission. The conditional **My Practice** proposal is cut before any planned P0 or P1 item and is never allowed to delay the demo or submission.
 
 Never cut: handle verification, the Sprint Core security tests (`SECURITY.md` section 11), deployment, demo recording.
 

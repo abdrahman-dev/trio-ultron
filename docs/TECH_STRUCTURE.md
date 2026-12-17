@@ -201,6 +201,8 @@ score     = 100 * (0.6 * coverage + 0.2 * (1 - overlap) - 0.2 * min(spread, 1))
 
 Clamp score to 0..100. Return the top team with a reason built from templates: for each member, their best tag the others lack. Cap candidates at 60 members per request. Candidates are sorted by rating descending with null ratings last. The API returns the first 60 and includes `truncated`, which is true only when more than 60 candidates were excluded or cut. Null ratings sort last and count as 0 in `spread` (decision D5, section 9). Team suggestion scoring uses the same capped, sorted pool as the candidates endpoint.
 
+The Team Builder page derives its owner-visible member readiness from existing owner-authorized group details (`GET /groups/:id`) and the candidate pool, with no readiness endpoint or authorization change. Opt-in is inferred as absent only for verified, synced students absent from an untruncated candidate list; before verification or sync it is shown as `Unknown`, and when the candidate pool is truncated the remaining verified and synced members are marked as not shown because the list is capped at 60.
+
 ## 5. REST API (`/api/v1`)
 
 **System**
@@ -228,8 +230,7 @@ Clamp score to 0..100. Return the top team with a reason built from templates: f
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| GET | /analytics/me | Dashboard stats |
-| GET | /analytics/me/topics | Topic and verdict stats, weak tags |
+| GET | /analytics/me | Own analytics: profile, topic/verdict stats, weak/strong tags |
 | GET | /analytics/users/:id | Coach view (authorized only) |
 
 **Problems**
@@ -252,6 +253,7 @@ Clamp score to 0..100. Return the top team with a reason built from templates: f
 | DELETE | /groups/:id/members/:userId | Remove member (group owner only; any other member gets 403) |
 | POST | /groups/:id/plans | Create plan |
 | GET | /groups/:id/plans | List plans |
+| GET | /plans/:id | Member-authorized plan task view (students see only their applicable tasks) |
 | POST | /plans/:id/tasks | Assign problems |
 | GET | /plans/:id/progress | Progress |
 
@@ -276,19 +278,25 @@ Payload notes (MVP contracts):
 - `GET /problems` query: `search`, `tags` (repeatable or comma-separated), `ratingMin`, `ratingMax`, `page`, `pageSize`. When a rating bound is present, null-rated problems are excluded.
 - `GET /groups/:id/team-candidates` returns `{ candidates: [...], truncated: boolean }` inside `data` (not the paginated-list shape).
 - `GET /plans/:id/progress` returns `{ planStatus, groupProgress, tasks: [{ taskId, problemId, assignedToUserId, students: [{ userId, status }] }] }` with `groupProgress` null per section 4.6.
-- `GET /analytics/me/topics` and the coach view return per-tag rows: `{ tag, attempted, solved, solveRate, verdictShares: { WA, TLE, RTE, MLE }, weakness, isWeak, isStrong, enoughData }`, where `enoughData` is false below the section 4.4 minimum sample.
+- `GET /analytics/me` and `GET /analytics/users/:id` return per-tag rows: `{ tag, attempted, solved, solveRate, verdictShares: { WA, TLE, RTE, MLE }, weakness, isWeak, isStrong, enoughData }`, where `enoughData` is false below the section 4.4 minimum sample.
 
 ## 6. Frontend Pages
 
-- Landing
-- Register, Login
-- Dashboard (stats, weak topics)
-- Handle connection and verification flow
-- Analytics (topic chart, verdict breakdown)
-- Problem explorer and details
-- My groups, group details, plan details with progress
-- Coach dashboard
-- Team Builder (candidates, suggest, score view)
+Current routes (`client/src/app/router.tsx`):
+
+- Landing (`/`; currently a placeholder)
+- Register (`/register`), Login (`/login`)
+- Dashboard (`/dashboard`; guarded entry point and module links)
+- My Practice (`/practice`; student-facing aggregate of open assigned tasks, weak topics, recommended problems, sync status, and quick actions)
+- Codeforces account and handle verification (`/codeforces`)
+- Change password (`/change-password`)
+- Analytics (`/analytics`; topic stats, verdict shares, weak/strong tags, weak-topic links to filtered Problem Hub)
+- Problem Hub (`/problems`; recommendations, search/filters, pagination; tag filters are deep-linkable through `?tag=`)
+- My groups (`/groups`), Group details (`/groups/:groupId`; `Members` and `Plans` tabs), Plan details (`/groups/:groupId/plans/:planId`; coach progress or student task view)
+- Team Builder (`/team-builder`; standalone module with owned-group selector, owner-only member readiness, candidate strong/weak tags, result score bar and contributing tags, insufficient-candidate guidance, and 429 countdown)
+- Not found
+
+There is no separate Problem detail route (cards link to Codeforces) and no separate Coach dashboard route; coach plan progress lives on the plan page. Persistent navigation, Dashboard next-step/assigned-task visibility, Analytics weak-topic deep links to Problem Hub, and Team Builder readiness/result polish are implemented; no approved P0 product polish remains pending. **My Practice** is implemented as a client-only aggregation page (`/practice`) over existing endpoints, authorized by the owner on Dec 17 ahead of the remaining P1 items; it added no API, schema, or scoring change.
 
 ## 7. Security Baseline
 
