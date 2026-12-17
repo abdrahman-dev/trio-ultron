@@ -3,4 +3,5 @@ export const coachingKeys = {
   group: (groupId: string) => ["coaching", "group", groupId] as const,
   plans: (groupId: string) => ["coaching", "plans", groupId] as const,
   progress: (planId: string) => ["coaching", "progress", planId] as const,
+  plan: (planId: string) => ["coaching", "plan", planId] as const,
 };

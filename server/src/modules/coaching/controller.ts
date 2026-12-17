@@ -14,6 +14,7 @@ import {
   createTrainingPlan,
   getGroupDetails,
   getPlanProgress,
+  getStudentPlanDetails,
   listGroups,
   listTrainingPlans,
   removeMemberFromGroup,
@@ -76,6 +77,11 @@ export async function assignTasks(req: Request, res: Response): Promise<void> {
     req.body as AssignTasksInput,
   );
   sendData(res, tasks, 201);
+}
+
+export async function studentPlan(req: Request, res: Response): Promise<void> {
+  const auth = getAuth(req);
+  sendData(res, await getStudentPlanDetails(auth.userId, req.params.id as string));
 }
 
 export async function progress(req: Request, res: Response): Promise<void> {

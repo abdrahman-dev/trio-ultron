@@ -12,6 +12,7 @@ import type {
   TrainingTask,
   User,
 } from "../../generated/prisma/client.js";
+import { toProblemDto, type ProblemDto } from "../problems/service.js";
 import type {
   AddMemberInput,
   AssignTasksInput,
@@ -280,8 +281,18 @@ export interface PlanProgressDto {
   tasks: {
     taskId: string;
     problemId: string;
+    problem: ProblemDto;
     assignedToUserId: string | null;
     students: { userId: string; status: TaskStudentStatus }[];
+  }[];
+}
+
+export interface StudentPlanDetailsDto {
+  planStatus: PlanStatus;
+  tasks: {
+    taskId: string;
+    problem: ProblemDto;
+    status: TaskStudentStatus;
   }[];
 }
 
@@ -413,7 +424,7 @@ export async function getPlanProgress(
           },
         },
       },
-      tasks: { orderBy: { createdAt: "asc" } },
+      tasks: { include: { problem: true }, orderBy: { createdAt: "asc" } },
     },
   });
 
@@ -463,6 +474,7 @@ export async function getPlanProgress(
     return {
       taskId: task.id,
       problemId: task.problemId,
+      problem: toProblemDto(task.problem),
       assignedToUserId: task.assignedToId,
       students: targetIds.map((userId) => {
         let status: TaskStudentStatus = isSolved(userId, task.problemId, task.createdAt)
@@ -499,4 +511,59 @@ export async function getPlanProgress(
   }
 
   return { planStatus, groupProgress, tasks };
+}
+
+export async function getStudentPlanDetails(
+  actorId: string,
+  planId: string,
+  now = new Date(),
+): Promise<StudentPlanDetailsDto> {
+  const plan = await prisma.trainingPlan.findUnique({
+    where: { id: planId },
+    include: {
+      tasks: { include: { problem: true }, orderBy: { createdAt: "asc" } },
+    },
+  });
+
+  if (!plan || !(await findMembership(plan.groupId, actorId))) {
+    throw new NotFoundError("Plan not found");
+  }
+
+  const assignedTasks = plan.tasks.filter(
+    (task) => task.assignedToId === null || task.assignedToId === actorId,
+  );
+  const acSubmissions = await prisma.submission.findMany({
+    where: {
+      userId: actorId,
+      problemId: { in: assignedTasks.map((task) => task.problemId) },
+      verdict: "OK",
+    },
+    select: { problemId: true, submittedAt: true },
+  });
+  const deadlinePassed = plan.deadline !== null && plan.deadline.getTime() < now.getTime();
+
+  const tasks = assignedTasks.map((task) => {
+    const solved = acSubmissions.some(
+      (submission) =>
+        submission.problemId === task.problemId &&
+        submission.submittedAt.getTime() >= task.createdAt.getTime(),
+    );
+    const status: TaskStudentStatus = solved
+      ? "SOLVED"
+      : deadlinePassed
+        ? "OVERDUE"
+        : "PENDING";
+
+    return { taskId: task.id, problem: toProblemDto(task.problem), status };
+  });
+
+  let planStatus: PlanStatus = "PENDING";
+
+  if (tasks.some((task) => task.status === "OVERDUE")) {
+    planStatus = "OVERDUE";
+  } else if (tasks.length > 0 && tasks.every((task) => task.status === "SOLVED")) {
+    planStatus = "COMPLETED";
+  }
+
+  return { planStatus, tasks };
 }

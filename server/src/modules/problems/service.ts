@@ -21,7 +21,7 @@ export interface RecommendedProblemDto extends ProblemDto {
   matchingTags: string[];
 }
 
-function toProblemDto(problem: Problem): ProblemDto {
+export function toProblemDto(problem: Problem): ProblemDto {
   return {
     id: problem.id,
     cfContestId: problem.cfContestId,

@@ -1,4 +1,5 @@
 import { apiFetch } from "../../services/api";
+import type { Problem } from "../problems/api";
 
 export type GroupRole = "COACH" | "STUDENT";
 
@@ -49,8 +50,18 @@ export interface PlanProgress {
   tasks: {
     taskId: string;
     problemId: string;
+    problem: Problem;
     assignedToUserId: string | null;
     students: { userId: string; status: TaskStudentStatus }[];
+  }[];
+}
+
+export interface StudentPlanDetails {
+  planStatus: PlanStatus;
+  tasks: {
+    taskId: string;
+    problem: Problem;
+    status: TaskStudentStatus;
   }[];
 }
 
@@ -116,6 +127,10 @@ export function createPlan(groupId: string, input: CreatePlanInput): Promise<Pla
 
 export function getPlanProgress(planId: string): Promise<PlanProgress> {
   return apiFetch<PlanProgress>(`/plans/${planId}/progress`);
+}
+
+export function getStudentPlanDetails(planId: string): Promise<StudentPlanDetails> {
+  return apiFetch<StudentPlanDetails>(`/plans/${planId}`);
 }
 
 export function assignTasks(planId: string, input: AssignTasksInput): Promise<TaskSummary[]> {

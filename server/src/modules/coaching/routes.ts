@@ -53,6 +53,11 @@ export const plansRouter = Router();
 
 plansRouter.use(requireAuth);
 
+plansRouter.get(
+  "/:id",
+  validateParams(planIdParamsSchema),
+  asyncHandler(coachingController.studentPlan),
+);
 plansRouter.post(
   "/:id/tasks",
   validateParams(planIdParamsSchema),

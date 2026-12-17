@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { ClipboardList } from "lucide-react";
-import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { formatDate } from "../../lib/format";
 import { listPlans, type GroupRole } from "./api";
@@ -74,7 +73,12 @@ export function PlansPanel({ groupId, role }: PlansPanelProps) {
                   Open progress
                 </Link>
               ) : (
-                <Badge tone="brand">Assigned by coach</Badge>
+                <Link
+                  to={`/groups/${groupId}/plans/${plan.id}`}
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-md border border-control-edge bg-surface px-3 py-1.5 text-sm font-semibold text-ink transition-colors duration-150 ease-out hover:bg-soft"
+                >
+                  View tasks
+                </Link>
               )}
             </li>
           ))}

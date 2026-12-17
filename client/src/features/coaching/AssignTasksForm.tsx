@@ -1,10 +1,13 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ListPlus } from "lucide-react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ListPlus, X } from "lucide-react";
 import { Button } from "../../components/ui/Button";
 import { FormAlert } from "../../components/ui/FormAlert";
-import { TextAreaField } from "../../components/ui/TextAreaField";
+import { TextField } from "../../components/ui/TextField";
+import { listProblems, type Problem, type ProblemFilters } from "../problems/api";
+import { problemKeys } from "../problems/problemKeys";
+import { ProblemLink } from "../problems/ProblemLink";
 import { assignTasks, type GroupMember } from "./api";
 import { coachingKeys } from "./coachingKeys";
 import { coachingErrorMessage } from "./coachingErrorMessage";
@@ -17,25 +20,30 @@ interface AssignTasksFormProps {
 
 export function AssignTasksForm({ planId, ownerId, members }: AssignTasksFormProps) {
   const queryClient = useQueryClient();
-  const [problemIds, setProblemIds] = useState("");
+  const [search, setSearch] = useState("");
+  const [selectedProblems, setSelectedProblems] = useState<Problem[]>([]);
   const [assignedToUserId, setAssignedToUserId] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
+  const filters: ProblemFilters = { search, tags: [], ratingMin: "", ratingMax: "" };
+  const problemsQuery = useQuery({
+    queryKey: problemKeys.list(filters, 1),
+    queryFn: () => listProblems(filters, 1),
+  });
 
   const students = members.filter((member) => member.id !== ownerId);
 
   const assignMutation = useMutation({
     mutationFn: () =>
       assignTasks(planId, {
-        problemIds: problemIds
-          .split(/[\s,]+/)
-          .map((value) => value.trim())
-          .filter(Boolean),
+        problemIds: selectedProblems.map((problem) => problem.id),
         assignedToUserId: assignedToUserId || null,
       }),
     onSuccess: () => {
-      setProblemIds("");
+      setSelectedProblems([]);
+      setSearch("");
       setFormError(null);
       void queryClient.invalidateQueries({ queryKey: coachingKeys.progress(planId) });
+      void queryClient.invalidateQueries({ queryKey: coachingKeys.plan(planId) });
     },
     onError: (error) => setFormError(coachingErrorMessage(error)),
   });
@@ -43,19 +51,93 @@ export function AssignTasksForm({ planId, ownerId, members }: AssignTasksFormPro
   function handleSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
     setFormError(null);
+
+    if (selectedProblems.length === 0) {
+      setFormError("Select at least one problem.");
+      return;
+    }
+
     assignMutation.mutate();
+  }
+
+  function selectProblem(problem: Problem): void {
+    setSelectedProblems((current) =>
+      current.some((item) => item.id === problem.id) ? current : [...current, problem],
+    );
+    setFormError(null);
   }
 
   return (
     <form noValidate onSubmit={handleSubmit} className="space-y-4">
       {formError ? <FormAlert tone="error">{formError}</FormAlert> : null}
-      <TextAreaField
-        id="assign-problem-ids"
-        label="Problem ids (one per line)"
-        hint="Paste problem ids from the catalogue. A picker arrives with the Problem Hub."
-        value={problemIds}
-        onChange={(event) => setProblemIds(event.target.value)}
+      <TextField
+        id="assign-problem-search"
+        label="Search problems"
+        hint="Search the Problem Hub catalogue by name, then select one or more problems."
+        value={search}
+        onChange={(event) => setSearch(event.target.value)}
       />
+
+      <div aria-live="polite">
+        {problemsQuery.isPending ? (
+          <p className="text-sm text-muted">Loading problems...</p>
+        ) : problemsQuery.isError ? (
+          <p className="text-sm text-danger">Problems couldn't be loaded. Try changing your search.</p>
+        ) : problemsQuery.data.data.length === 0 ? (
+          <p className="text-sm text-muted">No problems match this search.</p>
+        ) : (
+          <ul className="divide-y divide-edge rounded-md border border-edge bg-surface" aria-label="Problem search results">
+            {problemsQuery.data.data.map((problem) => {
+              const selected = selectedProblems.some((item) => item.id === problem.id);
+              return (
+                <li key={problem.id} className="flex flex-wrap items-center gap-2 p-3">
+                  <span className="min-w-0 flex-1 text-sm text-ink">
+                    {problem.cfContestId}
+                    {problem.cfIndex} · {problem.name}
+                    <span className="text-muted">
+                      {" "}· {problem.rating === null ? "Unrated" : `Rating ${problem.rating}`}
+                    </span>
+                  </span>
+                  <Button
+                    variant="secondary"
+                    onClick={() => selectProblem(problem)}
+                    disabled={selected}
+                    aria-pressed={selected}
+                  >
+                    {selected ? "Selected" : "Select"}
+                  </Button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+
+      {selectedProblems.length > 0 ? (
+        <div>
+          <p className="text-sm font-semibold text-ink">Selected problems</p>
+          <ul className="mt-2 space-y-2">
+            {selectedProblems.map((problem) => (
+              <li key={problem.id} className="flex flex-wrap items-center gap-2 rounded-md border border-edge bg-surface px-3 py-1">
+                <span className="min-w-0 flex-1">
+                  <ProblemLink problem={problem} />
+                </span>
+                <Button
+                  variant="ghost"
+                  onClick={() =>
+                    setSelectedProblems((current) => current.filter((item) => item.id !== problem.id))
+                  }
+                  aria-label={`Remove ${problem.name}`}
+                >
+                  <X aria-hidden="true" size={16} strokeWidth={1.65} />
+                  Remove
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
       <div>
         <label htmlFor="assign-student" className="block text-sm font-semibold text-ink">
           Assign to
@@ -74,7 +156,11 @@ export function AssignTasksForm({ planId, ownerId, members }: AssignTasksFormPro
           ))}
         </select>
       </div>
-      <Button type="submit" disabled={assignMutation.isPending} aria-busy={assignMutation.isPending}>
+      <Button
+        type="submit"
+        disabled={assignMutation.isPending || selectedProblems.length === 0}
+        aria-busy={assignMutation.isPending}
+      >
         <ListPlus aria-hidden="true" size={16} strokeWidth={1.65} />
         {assignMutation.isPending ? "Assigning..." : "Assign problems"}
       </Button>
