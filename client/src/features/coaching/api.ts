@@ -89,6 +89,17 @@ export interface AssignTasksInput {
   assignedToUserId: string | null;
 }
 
+export interface OpenAssignedTask {
+  taskId: string;
+  groupId: string;
+  groupName: string;
+  planId: string;
+  planTitle: string;
+  deadline: string | null;
+  problem: Problem;
+  status: TaskStudentStatus;
+}
+
 export function listGroups(): Promise<GroupSummary[]> {
   return apiFetch<GroupSummary[]>("/groups");
 }
@@ -135,4 +146,37 @@ export function getStudentPlanDetails(planId: string): Promise<StudentPlanDetail
 
 export function assignTasks(planId: string, input: AssignTasksInput): Promise<TaskSummary[]> {
   return apiFetch<TaskSummary[]>(`/plans/${planId}/tasks`, { method: "POST", body: input });
+}
+
+export async function getOpenAssignedTasks(): Promise<OpenAssignedTask[]> {
+  const groups = await listGroups();
+  const studentGroups = groups.filter((group) => group.role === "STUDENT");
+  const groupsWithPlans = await Promise.all(
+    studentGroups.map(async (group) => ({ group, plans: await listPlans(group.id) })),
+  );
+  const planEntries = groupsWithPlans.flatMap(({ group, plans }) =>
+    plans.map((plan) => ({ group, plan })),
+  );
+  const plansWithTasks = await Promise.all(
+    planEntries.map(async ({ group, plan }) => ({
+      group,
+      plan,
+      details: await getStudentPlanDetails(plan.id),
+    })),
+  );
+
+  return plansWithTasks.flatMap(({ group, plan, details }) =>
+    details.tasks
+      .filter((task) => task.status !== "SOLVED")
+      .map((task) => ({
+        taskId: task.taskId,
+        groupId: group.id,
+        groupName: group.name,
+        planId: plan.id,
+        planTitle: plan.title,
+        deadline: plan.deadline,
+        problem: task.problem,
+        status: task.status,
+      })),
+  );
 }
