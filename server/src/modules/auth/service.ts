@@ -46,7 +46,7 @@ export interface AuthenticatedSession {
   user: UserDto;
 }
 
-function toUserDto(user: User): UserDto {
+export function toUserDto(user: User): UserDto {
   const cfVerified = user.cfVerifiedAt !== null;
 
   return {

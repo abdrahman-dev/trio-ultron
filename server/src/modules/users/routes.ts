@@ -7,7 +7,7 @@ import {
   createUserRateLimiters,
   type UserRateLimitOptions,
 } from "./rateLimit.js";
-import { challengeSchema } from "./schemas.js";
+import { challengeSchema, updateTeamPreferenceSchema } from "./schemas.js";
 
 export function createUsersRouter(options: UserRateLimitOptions = {}) {
   const usersRouter = Router();
@@ -15,6 +15,11 @@ export function createUsersRouter(options: UserRateLimitOptions = {}) {
 
   usersRouter.use(requireAuth);
 
+  usersRouter.patch(
+    "/me",
+    validateBody(updateTeamPreferenceSchema),
+    asyncHandler(usersController.updateTeamPreference),
+  );
   usersRouter.post(
     "/me/codeforces/challenge",
     rateLimits.challenge.ip,

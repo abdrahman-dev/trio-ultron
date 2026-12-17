@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react";
+import { Link } from "react-router-dom";
 import { Button } from "../../components/ui/Button";
 import { formatRelativeTime } from "../../lib/format";
 import { useAuth } from "../auth/AuthContext";
@@ -52,7 +53,14 @@ export function SyncIndicator() {
   });
 
   if (!user?.cfVerified) {
-    return null;
+    return (
+      <p className="text-sm text-muted">
+        Verify your handle to enable sync.{" "}
+        <Link to="/codeforces" className="font-semibold text-brand hover:underline">
+          Verify handle
+        </Link>
+      </p>
+    );
   }
 
   const data = statusQuery.data;

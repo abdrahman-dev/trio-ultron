@@ -1,8 +1,22 @@
 import type { Request, Response } from "express";
 import { sendData } from "../../common/utils/response.js";
 import { getAuth } from "../../common/middleware/authenticate.js";
-import type { ChallengeInput } from "./schemas.js";
-import { getSyncStatus, issueChallenge, startSync, verifyHandle } from "./service.js";
+import type { ChallengeInput, UpdateTeamPreferenceInput } from "./schemas.js";
+import {
+  getSyncStatus,
+  issueChallenge,
+  startSync,
+  updateTeamPreference as updateTeamPreferenceService,
+  verifyHandle,
+} from "./service.js";
+
+export async function updateTeamPreference(req: Request, res: Response): Promise<void> {
+  const auth = getAuth(req);
+  sendData(
+    res,
+    await updateTeamPreferenceService(auth.userId, req.body as UpdateTeamPreferenceInput),
+  );
+}
 
 export async function challenge(req: Request, res: Response): Promise<void> {
   const auth = getAuth(req);

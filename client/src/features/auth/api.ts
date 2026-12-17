@@ -44,6 +44,10 @@ export function changePassword(input: ChangePasswordInput): Promise<AuthUser> {
   return apiFetch<AuthUser>("/auth/change-password", { method: "POST", body: input });
 }
 
+export function updateLookingForTeam(lookingForTeam: boolean): Promise<AuthUser> {
+  return apiFetch<AuthUser>("/users/me", { method: "PATCH", body: { lookingForTeam } });
+}
+
 export async function getCurrentUser(): Promise<AuthUser | null> {
   try {
     return await apiFetch<AuthUser>("/auth/me");

@@ -142,6 +142,10 @@ describe("users Codeforces routes", () => {
   it("requires a session on every route", async () => {
     const responses = await Promise.all([
       request(app)
+        .patch("/api/v1/users/me")
+        .set(mutationHeaders())
+        .send({ lookingForTeam: true }),
+      request(app)
         .post("/api/v1/users/me/codeforces/challenge")
         .set(mutationHeaders())
         .send({ handle: "tester" }),
@@ -153,6 +157,29 @@ describe("users Codeforces routes", () => {
     for (const response of responses) {
       expect(response.status).toBe(401);
     }
+  });
+
+  it("updates only the team-search preference with strict validation", async () => {
+    const account = await createAccount("team-preference");
+
+    const updated = await request(app)
+      .patch("/api/v1/users/me")
+      .set(mutationHeaders())
+      .set("Cookie", account.cookie)
+      .send({ lookingForTeam: true });
+    expect(updated.status).toBe(200);
+    expect(updated.body.data).toMatchObject({ id: account.id, lookingForTeam: true });
+
+    const massAssignment = await request(app)
+      .patch("/api/v1/users/me")
+      .set(mutationHeaders())
+      .set("Cookie", account.cookie)
+      .send({ lookingForTeam: false, cfVerifiedAt: new Date().toISOString() });
+    expect(massAssignment.status).toBe(400);
+
+    const stored = await prisma.user.findUniqueOrThrow({ where: { id: account.id } });
+    expect(stored.lookingForTeam).toBe(true);
+    expect(stored.cfVerifiedAt).toBeNull();
   });
 
   it("issues one pending challenge at a time and refuses verified accounts", async () => {
@@ -248,6 +275,47 @@ describe("users Codeforces routes", () => {
     expect(
       await prisma.handleVerification.count({ where: { userId: account.id, verifiedAt: null } }),
     ).toBe(0);
+  });
+
+  it("does not verify a challenge consumed while the Codeforces check is in flight", async () => {
+    const account = await createAccount("verify-race");
+    const challenge = await request(app)
+      .post("/api/v1/users/me/codeforces/challenge")
+      .set(mutationHeaders())
+      .set("Cookie", account.cookie)
+      .send({ handle: "race_handle" })
+      .expect(201);
+    const storedChallenge = await prisma.handleVerification.findFirstOrThrow({
+      where: { userId: account.id, verifiedAt: null },
+    });
+    const issuedSeconds = Math.floor(
+      (new Date(challenge.body.data.expiresAt).getTime() - 5 * 60 * 1000) / 1000,
+    );
+    const client: CodeforcesApiClient = {
+      get: async (method, schema) => {
+        if (method === "user.status") {
+          return schema.parse([
+            submissionFixture(10, 1920, "COMPILATION_ERROR", issuedSeconds + 10),
+          ]);
+        }
+
+        await prisma.handleVerification.update({
+          where: { id: storedChallenge.id },
+          data: { verifiedAt: new Date() },
+        });
+        return schema.parse([
+          { handle: "Race_Handle", registrationTimeSeconds: REGISTRATION_TIME + 2000 },
+        ]);
+      },
+    };
+
+    await expect(verifyHandle(account.id, client)).rejects.toMatchObject({
+      statusCode: 409,
+      code: "VERIFICATION_SUPERSEDED",
+    });
+    const user = await prisma.user.findUniqueOrThrow({ where: { id: account.id } });
+    expect(user.cfVerifiedAt).toBeNull();
+    expect(user.cfHandle).toBeNull();
   });
 
   it("rejects a compile error on another problem or outside the window", async () => {
@@ -374,6 +442,53 @@ describe("users Codeforces routes", () => {
 
     expect(await prisma.submission.count({ where: { userId: account.id } })).toBe(3);
     expect(secondRun.calls.filter((call) => call.method === "user.status")).toHaveLength(1);
+  });
+
+  it("resumes a first sync without treating committed page-one rows as the cutoff", async () => {
+    const account = await createAccount("sync-resume");
+    const { handle, registrationTime } = await linkHandle(account.id, "Tester");
+    const contest = contestId();
+    const firstJob = await prisma.syncJob.create({
+      data: { userId: account.id, status: "QUEUED", startedAt: new Date() },
+    });
+    const firstRun = createFakeClient({
+      profile: [{ handle, registrationTimeSeconds: registrationTime }],
+      pages: [[submissionFixture(300, contest, "OK", 1000)]],
+    });
+    await runSyncJob(firstJob.id, firstRun.client);
+
+    const resumedJob = await prisma.syncJob.create({
+      data: {
+        userId: account.id,
+        status: "QUEUED",
+        startedAt: new Date(),
+        nextFrom: 101,
+        submissionsSeen: 100,
+        submissionsStored: 1,
+      },
+    });
+    const resumedRun = createFakeClient({
+      profile: [{ handle, registrationTimeSeconds: registrationTime }],
+      pages: [
+        [
+          submissionFixture(200, contest, "OK", 900),
+          submissionFixture(199, contest, "WRONG_ANSWER", 800),
+        ],
+      ],
+    });
+    await runSyncJob(resumedJob.id, resumedRun.client);
+
+    expect(resumedRun.calls.find((call) => call.method === "user.status")?.params).toMatchObject({
+      from: 101,
+    });
+    expect(await prisma.submission.count({ where: { userId: account.id } })).toBe(3);
+    expect(
+      await prisma.submission.findMany({
+        where: { userId: account.id, cfSubmissionId: { in: [199, 200] } },
+      }),
+    ).toHaveLength(2);
+    const completed = await prisma.syncJob.findUniqueOrThrow({ where: { id: resumedJob.id } });
+    expect(completed.status).toBe("COMPLETED");
   });
 
   it("fails a sync closed on a registration-time mismatch without touching stored data", async () => {

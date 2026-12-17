@@ -28,8 +28,12 @@ function verificationErrorMessage(error: unknown): string {
         : "Handle verification is not available right now.";
     }
 
+    if (error.code === "HANDLE_UNAVAILABLE") {
+      return "This Codeforces handle is linked to another Trio account.";
+    }
+
     if (error.status === 409) {
-      return "Your Codeforces handle is already verified.";
+      return error.message;
     }
 
     if (error.code === "VERIFICATION_FAILED") {

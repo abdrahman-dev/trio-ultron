@@ -18,7 +18,8 @@ import {
   cfUserStatusResultSchema,
   type CFSubmission,
 } from "../../integrations/codeforces/schemas.js";
-import type { ChallengeInput } from "./schemas.js";
+import { toUserDto, type UserDto } from "../auth/service.js";
+import type { ChallengeInput, UpdateTeamPreferenceInput } from "./schemas.js";
 
 const CHALLENGE_TTL_MS = 5 * 60 * 1000;
 const RECENT_SUBMISSIONS_WINDOW = 100;
@@ -32,6 +33,21 @@ const VERIFY_FAILURE_MESSAGE =
   "We couldn't verify your handle yet. Make sure you submitted a non-compiling solution to the challenge problem, then try again.";
 const CODEFORCES_UNAVAILABLE_MESSAGE =
   "Codeforces is unreachable right now. Try again in a moment.";
+const HANDLE_UNAVAILABLE_MESSAGE = "This Codeforces handle is linked to another Trio account.";
+const CHALLENGE_SUPERSEDED_MESSAGE =
+  "This verification challenge is no longer active. Start again with a new challenge.";
+
+export async function updateTeamPreference(
+  userId: string,
+  input: UpdateTeamPreferenceInput,
+): Promise<UserDto> {
+  const user = await prisma.user.update({
+    where: { id: userId },
+    data: { lookingForTeam: input.lookingForTeam },
+  });
+
+  return toUserDto(user);
+}
 
 export interface CodeforcesApiClient {
   get<T>(
@@ -218,13 +234,22 @@ export async function verifyHandle(
       userId,
       conflictingUserId: conflictingUser.id,
     });
-    throw new AppError(409, "HANDLE_UNAVAILABLE", VERIFY_FAILURE_MESSAGE);
+    throw new AppError(409, "HANDLE_UNAVAILABLE", HANDLE_UNAVAILABLE_MESSAGE);
   }
 
   const now = new Date();
 
   try {
     await prisma.$transaction(async (tx) => {
+      const consumed = await tx.handleVerification.updateMany({
+        where: { id: challenge.id, verifiedAt: null },
+        data: { verifiedAt: now },
+      });
+
+      if (consumed.count !== 1) {
+        throw new AppError(409, "VERIFICATION_SUPERSEDED", CHALLENGE_SUPERSEDED_MESSAGE);
+      }
+
       await tx.user.update({
         where: { id: userId },
         data: {
@@ -232,10 +257,6 @@ export async function verifyHandle(
           cfRegistrationTimeSeconds: registrationTime,
           cfVerifiedAt: now,
         },
-      });
-      await tx.handleVerification.update({
-        where: { id: challenge.id },
-        data: { verifiedAt: now },
       });
     });
   } catch (error) {
@@ -245,7 +266,7 @@ export async function verifyHandle(
       (error as { code?: unknown }).code === "P2002"
     ) {
       console.warn("Security event: Codeforces handle uniqueness conflict", { userId });
-      throw new AppError(409, "HANDLE_UNAVAILABLE", VERIFY_FAILURE_MESSAGE);
+      throw new AppError(409, "HANDLE_UNAVAILABLE", HANDLE_UNAVAILABLE_MESSAGE);
     }
 
     throw error;
@@ -404,11 +425,15 @@ export async function runSyncJob(
       },
     });
 
-    const highestStored = await prisma.submission.findFirst({
-      where: { userId: user.id },
-      orderBy: { cfSubmissionId: "desc" },
-      select: { cfSubmissionId: true },
-    });
+    // A resumed cursor points into older history, so rows committed on page one
+    // must not become the incremental cutoff for the remaining pages.
+    const highestStored = job.nextFrom === null
+      ? await prisma.submission.findFirst({
+          where: { userId: user.id },
+          orderBy: { cfSubmissionId: "desc" },
+          select: { cfSubmissionId: true },
+        })
+      : null;
     const lastKnownId = highestStored?.cfSubmissionId ?? null;
 
     let from = job.nextFrom ?? 1;

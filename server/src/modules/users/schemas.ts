@@ -13,4 +13,9 @@ export const challengeSchema = z.object({
   handle: handleSchema,
 });
 
+export const updateTeamPreferenceSchema = z.object({
+  lookingForTeam: z.boolean(),
+});
+
 export type ChallengeInput = z.infer<typeof challengeSchema>;
+export type UpdateTeamPreferenceInput = z.infer<typeof updateTeamPreferenceSchema>;
