@@ -11,7 +11,8 @@ import type { AuthRateLimitOptions } from "./modules/auth/rateLimit.js";
 import { analyticsRouter } from "./modules/analytics/routes.js";
 import { groupsRouter, plansRouter } from "./modules/coaching/routes.js";
 import { problemsRouter } from "./modules/problems/routes.js";
-import { usersRouter } from "./modules/users/routes.js";
+import { createUsersRouter } from "./modules/users/routes.js";
+import type { UserRateLimitOptions } from "./modules/users/rateLimit.js";
 
 interface BodyParserError {
   status?: number;
@@ -24,6 +25,7 @@ function isBodyParserError(error: unknown): error is BodyParserError {
 
 export interface AppOptions {
   authRateLimits?: AuthRateLimitOptions;
+  userRateLimits?: UserRateLimitOptions;
 }
 
 export function createApp(options: AppOptions = {}) {
@@ -58,7 +60,7 @@ export function createApp(options: AppOptions = {}) {
   });
 
   apiRouter.use("/auth", createAuthRouter(options.authRateLimits));
-  apiRouter.use("/users", usersRouter);
+  apiRouter.use("/users", createUsersRouter(options.userRateLimits));
   apiRouter.use("/analytics", analyticsRouter);
   apiRouter.use("/problems", problemsRouter);
   apiRouter.use("/groups", groupsRouter);

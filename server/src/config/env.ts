@@ -32,6 +32,14 @@ const envSchema = z.object({
   AUTH_REGISTER_RATE_LIMIT_WINDOW_SECONDS: z.coerce.number().int().min(1).default(3600),
   AUTH_CHANGE_PASSWORD_RATE_LIMIT_MAX: z.coerce.number().int().min(1).default(30),
   AUTH_CHANGE_PASSWORD_RATE_LIMIT_WINDOW_SECONDS: z.coerce.number().int().min(1).default(900),
+  AUTH_CF_CHALLENGE_RATE_LIMIT_MAX: z.coerce.number().int().min(1).default(5),
+  AUTH_CF_CHALLENGE_RATE_LIMIT_WINDOW_SECONDS: z.coerce.number().int().min(1).default(3600),
+  AUTH_CF_CHALLENGE_IP_RATE_LIMIT_MAX: z.coerce.number().int().min(1).default(100),
+  AUTH_CF_CHALLENGE_IP_RATE_LIMIT_WINDOW_SECONDS: z.coerce.number().int().min(1).default(3600),
+  AUTH_CF_VERIFY_RATE_LIMIT_MAX: z.coerce.number().int().min(1).default(10),
+  AUTH_CF_VERIFY_RATE_LIMIT_WINDOW_SECONDS: z.coerce.number().int().min(1).default(3600),
+  AUTH_CF_VERIFY_IP_RATE_LIMIT_MAX: z.coerce.number().int().min(1).default(200),
+  AUTH_CF_VERIFY_IP_RATE_LIMIT_WINDOW_SECONDS: z.coerce.number().int().min(1).default(3600),
   TRUST_PROXY_HOPS: z.coerce.number().int().min(0).default(0),
 });
 
