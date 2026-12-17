@@ -2,6 +2,7 @@ import { Router } from "express";
 import { asyncHandler } from "../../common/middleware/asyncHandler.js";
 import { requireAuth } from "../../common/middleware/authenticate.js";
 import { validateBody, validateParams } from "../../common/middleware/validate.js";
+import { teamBuilderRouter } from "../teamBuilder/routes.js";
 import * as coachingController from "./controller.js";
 import {
   addMemberSchema,
@@ -46,6 +47,7 @@ groupsRouter.get(
   validateParams(groupIdParamsSchema),
   asyncHandler(coachingController.listPlans),
 );
+groupsRouter.use(teamBuilderRouter);
 
 export const plansRouter = Router();
 

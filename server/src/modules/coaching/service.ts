@@ -103,6 +103,11 @@ async function requireOwner(groupId: string, actorId: string): Promise<void> {
   }
 }
 
+export async function requireGroupOwner(actorId: string, groupId: string): Promise<void> {
+  await requireMembership(groupId, actorId);
+  await requireOwner(groupId, actorId);
+}
+
 export async function createGroup(
   ownerId: string,
   input: CreateGroupInput,
