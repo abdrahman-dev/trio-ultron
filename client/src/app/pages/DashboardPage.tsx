@@ -3,21 +3,15 @@ import { Link, useLocation } from "react-router-dom";
 import {
   ArrowRight,
   CircleAlert,
-  CircleCheck,
   ClipboardList,
-  Clock,
   CloudOff,
   ShieldAlert,
-  TriangleAlert,
 } from "lucide-react";
-import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { FormAlert } from "../../components/ui/FormAlert";
 import { useAuth } from "../../features/auth/AuthContext";
-import {
-  getOpenAssignedTasks,
-  type TaskStudentStatus,
-} from "../../features/coaching/api";
+import { getOpenAssignedTasks } from "../../features/coaching/api";
+import { TaskStatusBadge } from "../../features/coaching/TaskStatusBadge";
 import { coachingKeys } from "../../features/coaching/coachingKeys";
 import { getSyncStatus } from "../../features/codeforces/api";
 import { codeforcesKeys } from "../../features/codeforces/codeforcesKeys";
@@ -44,30 +38,6 @@ const REVIEW_STEP: NextStepContent = {
   to: "/analytics",
   cta: "Review analytics",
 };
-
-function TaskStatusBadge({ status }: { status: TaskStudentStatus }) {
-  if (status === "SOLVED") {
-    return (
-      <Badge tone="success" icon={<CircleCheck aria-hidden="true" size={16} strokeWidth={1.65} />}>
-        Solved
-      </Badge>
-    );
-  }
-
-  if (status === "OVERDUE") {
-    return (
-      <Badge tone="danger" icon={<TriangleAlert aria-hidden="true" size={16} strokeWidth={1.65} />}>
-        Overdue
-      </Badge>
-    );
-  }
-
-  return (
-    <Badge tone="neutral" icon={<Clock aria-hidden="true" size={16} strokeWidth={1.65} />}>
-      Pending
-    </Badge>
-  );
-}
 
 export function DashboardPage() {
   const { user } = useAuth();
@@ -328,6 +298,9 @@ export function DashboardPage() {
           All modules
         </h2>
         <div className="mt-3 flex flex-wrap gap-2">
+          <Link to="/practice" className={SECONDARY_LINK_CLASS}>
+            My Practice
+          </Link>
           <Link to="/analytics" className={SECONDARY_LINK_CLASS}>
             Analytics
           </Link>

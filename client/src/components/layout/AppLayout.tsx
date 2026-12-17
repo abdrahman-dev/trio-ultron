@@ -9,6 +9,7 @@ const NAV_LINK_CLASS =
 
 const AUTH_NAV_LINKS: { to: string; label: string; end?: boolean }[] = [
   { to: "/dashboard", label: "Dashboard", end: true },
+  { to: "/practice", label: "My Practice" },
   { to: "/analytics", label: "Analytics" },
   { to: "/problems", label: "Problem Hub" },
   { to: "/groups", label: "My groups" },

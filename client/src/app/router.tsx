@@ -11,6 +11,7 @@ import { LandingPage } from "./pages/LandingPage";
 import { LoginPage } from "./pages/LoginPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { PlanPage } from "./pages/PlanPage";
+import { PracticePage } from "./pages/PracticePage";
 import { ProblemsPage } from "./pages/ProblemsPage";
 import { RegisterPage } from "./pages/RegisterPage";
 import { TeamBuilderPage } from "./pages/TeamBuilderPage";
@@ -27,6 +28,7 @@ export const router = createBrowserRouter([
         element: <RequireAuth />,
         children: [
           { path: "dashboard", element: <DashboardPage /> },
+          { path: "practice", element: <PracticePage /> },
           { path: "change-password", element: <ChangePasswordPage /> },
           { path: "codeforces", element: <CodeforcesPage /> },
           { path: "analytics", element: <AnalyticsPage /> },
