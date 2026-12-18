@@ -90,13 +90,11 @@ export function VerifyHandlePanel() {
 
   if (user?.cfVerified) {
     return (
-      <div className="flex items-center gap-2 rounded-md border border-edge bg-raised p-4">
+      <div className="inset flex items-center gap-2">
         <CircleCheck aria-hidden="true" size={20} strokeWidth={1.65} className="text-success" />
         <div>
           <p className="font-semibold text-ink">Handle linked: {user.cfHandle}</p>
-          <p className="text-sm text-muted">
-            Your Codeforces handle is locked to this account.
-          </p>
+          <p className="text-sm text-muted">Your Codeforces handle is locked to this account.</p>
         </div>
       </div>
     );
@@ -137,37 +135,73 @@ export function VerifyHandlePanel() {
               setHandleError(undefined);
             }}
             error={handleError}
-            hint="We never ask for your Codeforces password."
+            hint="Your public Codeforces username—not your email or password."
+            placeholder="For example, tourist"
           />
           <Button
             type="submit"
             disabled={challengeMutation.isPending}
             aria-busy={challengeMutation.isPending}
           >
-            {challengeMutation.isPending ? "Preparing..." : "Get challenge"}
+            {challengeMutation.isPending ? "Preparing..." : "Start verification"}
           </Button>
         </form>
       ) : (
         <div className="space-y-4">
-          <div className="rounded-md border border-edge bg-surface p-4">
-            <p className="text-sm text-ink">
-              Submit a deliberately non-compiling solution to this problem from your Codeforces
-              account:
-            </p>
-            <a
-              href={challenge.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-2 inline-flex min-h-[44px] items-center gap-1.5 font-mono text-sm font-semibold text-brand hover:underline"
-            >
-              {challenge.contestId}
-              {challenge.index}
-              <ExternalLink aria-hidden="true" size={16} strokeWidth={1.65} />
-            </a>
-            <p className="text-sm text-muted">
+          <div className="cf-challenge">
+            <div className="cf-challenge-purpose">
+              <p className="font-semibold text-ink">You do not need to solve this problem.</p>
+              <p>
+                One temporary <strong>Compilation Error</strong> submission proves that you control
+                the <span className="font-mono font-semibold text-ink">{handle.trim()}</span>{" "}
+                account.
+              </p>
+            </div>
+
+            <ol className="cf-challenge-steps">
+              <li>
+                <span className="cf-challenge-number" aria-hidden="true">
+                  1
+                </span>
+                <div>
+                  <strong>Open the challenge problem</strong>
+                  <p>Use the same Codeforces handle you entered above.</p>
+                  <a href={challenge.url} target="_blank" rel="noopener noreferrer">
+                    Open problem {challenge.contestId}
+                    {challenge.index} on Codeforces
+                    <ExternalLink aria-hidden="true" size={16} strokeWidth={1.75} />
+                  </a>
+                </div>
+              </li>
+              <li>
+                <span className="cf-challenge-number" aria-hidden="true">
+                  2
+                </span>
+                <div>
+                  <strong>Submit code with an intentional mistake</strong>
+                  <p>
+                    For example, remove a semicolon or bracket. Submit it normally and wait for the
+                    verdict <strong>Compilation Error</strong>.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <span className="cf-challenge-number" aria-hidden="true">
+                  3
+                </span>
+                <div>
+                  <strong>Return here and check</strong>
+                  <p>
+                    Codeforces may take a few seconds to show the submission. Then select Check now.
+                  </p>
+                </div>
+              </li>
+            </ol>
+
+            <p className={`cf-challenge-time${expired ? " is-expired" : ""}`} role="timer">
               {expired
                 ? "Time is up. If you submitted before it ended, you can check once more."
-                : `Time left: ${countdownLabel(remainingMs)}`}
+                : `Complete the submission within ${countdownLabel(remainingMs)}.`}
             </p>
           </div>
 

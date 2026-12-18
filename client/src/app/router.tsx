@@ -13,6 +13,7 @@ import { NotFoundPage } from "./pages/NotFoundPage";
 import { PlanPage } from "./pages/PlanPage";
 import { PracticePage } from "./pages/PracticePage";
 import { ProblemsPage } from "./pages/ProblemsPage";
+import { ProfilePage } from "./pages/ProfilePage";
 import { RegisterPage } from "./pages/RegisterPage";
 import { TeamBuilderPage } from "./pages/TeamBuilderPage";
 
@@ -29,6 +30,7 @@ export const router = createBrowserRouter([
         children: [
           { path: "dashboard", element: <DashboardPage /> },
           { path: "practice", element: <PracticePage /> },
+          { path: "profile", element: <ProfilePage /> },
           { path: "change-password", element: <ChangePasswordPage /> },
           { path: "codeforces", element: <CodeforcesPage /> },
           { path: "analytics", element: <AnalyticsPage /> },

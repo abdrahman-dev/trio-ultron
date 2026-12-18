@@ -1,102 +1,287 @@
-import { LogOut } from "lucide-react";
-import { Link, NavLink, Outlet } from "react-router-dom";
-import { Button } from "../ui/Button";
+import { useEffect, useState } from "react";
+import {
+  BarChart3,
+  BookOpen,
+  CircleUserRound,
+  ClipboardList,
+  KeyRound,
+  LayoutDashboard,
+  Link2,
+  LogOut,
+  Menu,
+  Users,
+  UsersRound,
+  X,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { TrioMark, TrioMarkDefinitions } from "../../features/landing/TrioMark";
 import { useAuth } from "../../features/auth/AuthContext";
 import { PRODUCT_NAME } from "../../lib/product";
 
-const NAV_LINK_CLASS =
-  "inline-flex min-h-[44px] items-center rounded-md px-3 text-sm font-semibold text-brand transition-colors duration-150 ease-out hover:bg-soft";
+interface WorkspaceLink {
+  to: string;
+  label: string;
+  icon: LucideIcon;
+  end?: boolean;
+}
 
-const AUTH_NAV_LINKS: { to: string; label: string; end?: boolean }[] = [
-  { to: "/dashboard", label: "Dashboard", end: true },
-  { to: "/practice", label: "My Practice" },
-  { to: "/analytics", label: "Analytics" },
-  { to: "/problems", label: "Problem Hub" },
-  { to: "/groups", label: "My groups" },
-  { to: "/team-builder", label: "Team Builder" },
+const WORKSPACE_SECTIONS: { label: string; links: WorkspaceLink[] }[] = [
+  {
+    label: "Training",
+    links: [
+      { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, end: true },
+      { to: "/practice", label: "My Practice", icon: ClipboardList },
+      { to: "/analytics", label: "Analytics", icon: BarChart3 },
+      { to: "/problems", label: "Problem Hub", icon: BookOpen },
+    ],
+  },
+  {
+    label: "Your teams",
+    links: [
+      { to: "/groups", label: "My groups", icon: UsersRound },
+      { to: "/team-builder", label: "Team Builder", icon: Users },
+    ],
+  },
 ];
+
+const ALL_WORKSPACE_LINKS = WORKSPACE_SECTIONS.flatMap((section) => section.links);
+
+function currentSection(pathname: string): string {
+  if (/^\/groups\/[^/]+\/plans\//.test(pathname)) return "Training plan";
+  if (/^\/groups\/[^/]+/.test(pathname)) return "Group workspace";
+  if (pathname.startsWith("/profile")) return "Profile";
+  if (pathname.startsWith("/codeforces")) return "Codeforces account";
+  if (pathname.startsWith("/change-password")) return "Change password";
+
+  return (
+    ALL_WORKSPACE_LINKS.find((link) =>
+      link.end ? pathname === link.to : pathname.startsWith(link.to),
+    )?.label ?? "Workspace"
+  );
+}
+
+function WorkspaceNavigation({ onNavigate }: { onNavigate?: () => void }) {
+  return (
+    <nav aria-label="Workspace navigation" className="workspace-nav">
+      {WORKSPACE_SECTIONS.map((section) => (
+        <div key={section.label} className="workspace-nav-section">
+          <p className="workspace-nav-label">{section.label}</p>
+          <ul>
+            {section.links.map(({ to, label, icon: Icon, end }) => (
+              <li key={to}>
+                <NavLink
+                  to={to}
+                  end={end ?? false}
+                  onClick={onNavigate}
+                  className={({ isActive }) => `workspace-nav-link${isActive ? " is-active" : ""}`}
+                >
+                  <Icon aria-hidden="true" size={18} strokeWidth={1.75} />
+                  <span>{label}</span>
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </nav>
+  );
+}
 
 export function AppLayout() {
   const { user, status, logout, isLoggingOut, logoutError } = useAuth();
+  const location = useLocation();
+  const [mobileOpen, setMobileOpen] = useState(false);
 
-  return (
-    <div className="flex min-h-screen flex-col bg-surface text-ink">
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-surface focus:px-4 focus:py-2 focus:text-brand"
-      >
-        Skip to content
-      </a>
-      <header className="border-b border-edge bg-surface">
-        <div className="mx-auto flex w-full max-w-[1280px] flex-wrap items-center gap-x-4 gap-y-1 px-6 py-2">
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [location.pathname]);
+
+  if (location.pathname === "/") return <Outlet />;
+
+  if (status === "authenticated" && user) {
+    const initial = user.displayName.trim().charAt(0).toUpperCase() || "T";
+
+    return (
+      <div className="workspace-shell">
+        <TrioMarkDefinitions />
+        <a href="#main-content" className="app-skip">
+          Skip to content
+        </a>
+
+        <aside className="workspace-sidebar">
           <Link
-            to="/"
-            className="order-1 inline-flex min-h-[44px] items-center font-heading text-xl font-bold text-brand transition-colors duration-150 ease-out hover:text-brand-hover"
+            to="/dashboard"
+            className="workspace-brand"
+            aria-label={`${PRODUCT_NAME} dashboard`}
           >
-            {PRODUCT_NAME}
+            <TrioMark />
+            <span>{PRODUCT_NAME}</span>
           </Link>
 
-          {status === "authenticated" && user ? (
-            <nav
-              aria-label="Main navigation"
-              className="order-3 flex w-full flex-wrap items-center gap-1 lg:order-2 lg:w-auto"
+          <WorkspaceNavigation />
+
+          <div className="workspace-sidebar-bottom">
+            <div className="workspace-cf-card">
+              <div className="workspace-cf-heading">
+                <Link2 aria-hidden="true" size={17} strokeWidth={1.75} />
+                <span>Codeforces</span>
+                <span className={`status-dot${user.cfVerified ? " is-verified" : ""}`}>
+                  <span className="sr-only">{user.cfVerified ? "Verified" : "Not verified"}</span>
+                </span>
+              </div>
+              <p className="workspace-cf-handle">{user.cfHandle ?? "No handle connected"}</p>
+              <Link to="/codeforces" className="workspace-cf-link">
+                {user.cfVerified ? "Manage account" : "Connect your handle"}
+              </Link>
+            </div>
+            <NavLink
+              to="/profile"
+              className={({ isActive }) => `workspace-settings-link${isActive ? " is-active" : ""}`}
             >
-              {AUTH_NAV_LINKS.map((link) => (
-                <NavLink
-                  key={link.to}
-                  to={link.to}
-                  end={link.end ?? false}
-                  className={({ isActive }) =>
-                    `inline-flex min-h-[44px] items-center rounded-md px-3 text-sm font-semibold transition-colors duration-150 ease-out ${
-                      isActive ? "bg-soft text-brand" : "text-muted hover:bg-soft hover:text-ink"
-                    }`
-                  }
+              <CircleUserRound aria-hidden="true" size={17} strokeWidth={1.75} />
+              Profile
+            </NavLink>
+            <NavLink
+              to="/change-password"
+              className={({ isActive }) => `workspace-settings-link${isActive ? " is-active" : ""}`}
+            >
+              <KeyRound aria-hidden="true" size={17} strokeWidth={1.75} />
+              Change password
+            </NavLink>
+          </div>
+        </aside>
+
+        <div className="workspace-content">
+          <header className="workspace-mobile-header">
+            <Link
+              to="/dashboard"
+              className="workspace-brand"
+              aria-label={`${PRODUCT_NAME} dashboard`}
+            >
+              <TrioMark />
+              <span>{PRODUCT_NAME}</span>
+            </Link>
+            <button
+              type="button"
+              className="workspace-menu-button"
+              aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
+              aria-expanded={mobileOpen}
+              aria-controls="workspace-mobile-menu"
+              onClick={() => setMobileOpen((current) => !current)}
+            >
+              {mobileOpen ? (
+                <X aria-hidden="true" size={21} strokeWidth={1.75} />
+              ) : (
+                <Menu aria-hidden="true" size={21} strokeWidth={1.75} />
+              )}
+            </button>
+          </header>
+
+          {mobileOpen ? (
+            <div id="workspace-mobile-menu" className="workspace-mobile-menu">
+              <WorkspaceNavigation onNavigate={() => setMobileOpen(false)} />
+              <div className="workspace-mobile-account">
+                <Link to="/profile" className="workspace-nav-link">
+                  <CircleUserRound aria-hidden="true" size={18} strokeWidth={1.75} />
+                  Profile
+                </Link>
+                <Link to="/codeforces" className="workspace-nav-link">
+                  <Link2 aria-hidden="true" size={18} strokeWidth={1.75} />
+                  Codeforces account
+                </Link>
+                <Link to="/change-password" className="workspace-nav-link">
+                  <KeyRound aria-hidden="true" size={18} strokeWidth={1.75} />
+                  Change password
+                </Link>
+                <button
+                  type="button"
+                  className="workspace-nav-link workspace-mobile-logout"
+                  onClick={logout}
+                  disabled={isLoggingOut}
                 >
-                  {link.label}
-                </NavLink>
-              ))}
-            </nav>
+                  <LogOut aria-hidden="true" size={18} strokeWidth={1.75} />
+                  {isLoggingOut ? "Logging out..." : "Log out"}
+                </button>
+              </div>
+            </div>
           ) : null}
 
-          <div
-            className={`order-2 ${
-              status === "authenticated" && user ? "lg:order-3 " : ""
-            }ml-auto flex flex-wrap items-center justify-end gap-2`}
-          >
-            {status === "loading" ? (
-              <div
-                aria-hidden="true"
-                className="h-6 w-24 rounded-sm border border-edge bg-raised"
-              />
-            ) : status === "authenticated" && user ? (
-              <>
+          <header className="workspace-topbar">
+            <div className="workspace-topbar-inner">
+              <div className="workspace-breadcrumb">
+                <span>Workspace</span>
+                <span aria-hidden="true">/</span>
+                <strong>{currentSection(location.pathname)}</strong>
+              </div>
+              <div className="workspace-account">
                 {logoutError ? (
-                  <span role="alert" className="text-sm font-medium text-danger">
+                  <span role="alert" className="workspace-logout-error">
                     Could not log out. Try again.
                   </span>
                 ) : null}
-                <span
-                  title={user.displayName}
-                  className="hidden max-w-48 truncate text-sm font-medium text-ink sm:inline"
+                <Link
+                  to="/profile"
+                  className="workspace-profile-link"
+                  aria-label="Open your profile"
                 >
-                  {user.displayName}
-                </span>
-                <Button
-                  variant="ghost"
+                  <span className="workspace-avatar" aria-hidden="true">
+                    {initial}
+                  </span>
+                  <span className="workspace-user-name" title={user.email}>
+                    {user.displayName}
+                  </span>
+                </Link>
+                <span className="workspace-account-divider" aria-hidden="true" />
+                <button
+                  type="button"
+                  className="workspace-logout"
                   onClick={logout}
                   disabled={isLoggingOut}
                   aria-busy={isLoggingOut}
                 >
-                  <LogOut aria-hidden="true" size={16} strokeWidth={1.65} />
-                  {isLoggingOut ? "Logging out..." : "Log out"}
-                </Button>
-              </>
+                  <LogOut aria-hidden="true" size={17} strokeWidth={1.75} />
+                  <span>{isLoggingOut ? "Logging out..." : "Log out"}</span>
+                </button>
+              </div>
+            </div>
+          </header>
+
+          <main id="main-content" className="workspace-main">
+            <Outlet />
+          </main>
+
+          <footer className="workspace-footer">
+            <span>{PRODUCT_NAME} · BATU ICPC</span>
+            <span>Practice with purpose.</span>
+          </footer>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="app-shell auth-layout">
+      <TrioMarkDefinitions />
+      <a href="#main-content" className="app-skip">
+        Skip to content
+      </a>
+
+      <header className="auth-header">
+        <div className="auth-header-inner">
+          <Link to="/" className="workspace-brand" aria-label={`${PRODUCT_NAME} home`}>
+            <TrioMark />
+            <span>{PRODUCT_NAME}</span>
+          </Link>
+          <div className="auth-header-actions">
+            {status === "loading" ? (
+              <div aria-hidden="true" className="skeleton h-10 w-40" />
             ) : (
               <>
-                <Link to="/login" className={NAV_LINK_CLASS}>
+                <Link to="/login" className="link-button link-button-ghost">
                   Log in
                 </Link>
-                <Link to="/register" className={NAV_LINK_CLASS}>
+                <Link to="/register" className="link-button link-button-primary">
                   Create account
                 </Link>
               </>
@@ -104,13 +289,14 @@ export function AppLayout() {
           </div>
         </div>
       </header>
-      <main id="main-content" className="mx-auto w-full max-w-[1280px] flex-1 px-6 py-8">
+
+      <main id="main-content" className="app-main auth-main">
         <Outlet />
       </main>
-      <footer className="border-t border-edge bg-surface">
-        <div className="mx-auto w-full max-w-[1280px] px-6 py-6 text-sm text-muted">
-          {PRODUCT_NAME} footer placeholder
-        </div>
+
+      <footer className="auth-footer">
+        <span>{PRODUCT_NAME} · BATU ICPC</span>
+        <span>Built for students and coaches.</span>
       </footer>
     </div>
   );

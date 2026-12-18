@@ -2,10 +2,15 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation } from "react-router-dom";
 import {
   ArrowRight,
+  BarChart3,
+  BookOpen,
+  ChevronRight,
   CircleAlert,
   ClipboardList,
   CloudOff,
   ShieldAlert,
+  Users,
+  UsersRound,
 } from "lucide-react";
 import { Button } from "../../components/ui/Button";
 import { FormAlert } from "../../components/ui/FormAlert";
@@ -19,10 +24,8 @@ import { SyncIndicator } from "../../features/codeforces/SyncIndicator";
 import { ProblemLink } from "../../features/problems/ProblemLink";
 import { formatDate } from "../../lib/format";
 
-const SECONDARY_LINK_CLASS =
-  "inline-flex min-h-[44px] items-center justify-center rounded-md border border-control-edge bg-surface px-3 py-1.5 text-sm font-semibold text-ink transition-colors duration-150 ease-out hover:bg-soft";
-const PRIMARY_LINK_CLASS =
-  "inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-md border border-brand bg-brand px-3 py-1.5 text-sm font-semibold text-on-brand transition-colors duration-150 ease-out hover:border-brand-hover hover:bg-brand-hover";
+const SECONDARY_LINK_CLASS = "link-button";
+const PRIMARY_LINK_CLASS = "link-button link-button-primary";
 
 interface NextStepContent {
   title: string;
@@ -33,8 +36,7 @@ interface NextStepContent {
 
 const REVIEW_STEP: NextStepContent = {
   title: "Review your analytics and practice weak topics",
-  description:
-    "See which topics need more work, then pick problems from Problem Hub to practice.",
+  description: "See which topics need more work, then pick problems from Problem Hub to practice.",
   to: "/analytics",
   cta: "Review analytics",
 };
@@ -108,219 +110,240 @@ export function DashboardPage() {
     syncStatusQuery.data?.errorCode === "CODEFORCES_UNAVAILABLE" && lastSyncedAt !== null;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-heading text-3xl font-bold">Dashboard</h1>
+    <div className="page">
+      <header className="page-head page-head-row">
+        <div>
+          <h1 className="page-title">Dashboard</h1>
+          <p className="page-lede">
+            Your next step, assigned tasks, and every module in one place.
+          </p>
+        </div>
         <SyncIndicator />
-      </div>
+      </header>
+
       {passwordChanged ? (
-        <div className="max-w-md">
+        <div className="max-w-xl">
           <FormAlert tone="success">Password updated.</FormAlert>
         </div>
       ) : null}
+
       {user && !user.cfVerified ? (
-        <div className="flex max-w-xl flex-wrap items-center gap-3 rounded-md border border-edge bg-raised p-4">
+        <div className="notice max-w-2xl">
           <ShieldAlert aria-hidden="true" size={20} strokeWidth={1.65} className="text-warning" />
-          <p className="flex-1 text-sm font-medium text-ink">
-            Verify your Codeforces handle to unlock analytics.
-          </p>
+          <p>Verify your Codeforces handle to unlock analytics.</p>
           <Link to="/codeforces" className={SECONDARY_LINK_CLASS}>
             Verify handle
           </Link>
         </div>
       ) : null}
+
       {codeforcesUnavailable ? (
-        <div className="flex max-w-xl flex-wrap items-center gap-3 rounded-md border border-edge bg-raised p-4">
+        <div className="notice max-w-2xl">
           <CloudOff aria-hidden="true" size={20} strokeWidth={1.65} className="text-warning" />
-          <p className="flex-1 text-sm font-medium text-ink">
-            Codeforces is unreachable right now. Showing your last synced data.
-          </p>
+          <p>Codeforces is unreachable right now. Showing your last synced data.</p>
         </div>
       ) : null}
-      {user ? (
-        <p className="text-muted">
-          Signed in as {user.displayName} ({user.email}).
-        </p>
-      ) : null}
 
-      <section
-        aria-labelledby="next-step-heading"
-        className="rounded-md border border-edge bg-raised p-4 sm:p-6"
-      >
-        <h2
-          id="next-step-heading"
-          className="font-mono text-xs font-semibold uppercase tracking-wide text-muted"
-        >
-          Next step
-        </h2>
-        {nextStepPending ? (
-          <div className="mt-3 space-y-3" role="status" aria-live="polite">
-            <span className="sr-only">Loading your next step</span>
-            <div
-              aria-hidden="true"
-              className="h-6 w-64 max-w-full rounded-sm border border-edge bg-surface"
-            />
-            <div
-              aria-hidden="true"
-              className="h-4 w-full max-w-lg rounded-sm border border-edge bg-surface"
-            />
-            <div
-              aria-hidden="true"
-              className="h-11 w-36 rounded-md border border-edge bg-surface"
-            />
-          </div>
-        ) : nextStepFailed ? (
-          <div className="mt-3">
-            <p className="flex items-center gap-2 text-sm text-muted">
-              <CircleAlert
-                aria-hidden="true"
-                size={18}
-                strokeWidth={1.65}
-                className="shrink-0 text-danger"
-              />
-              We couldn&apos;t load your next step.
-            </p>
-            <Button
-              variant="secondary"
-              className="mt-3"
-              onClick={() => void syncStatusQuery.refetch()}
-            >
-              Try again
-            </Button>
-          </div>
-        ) : nextStep ? (
-          <div className="mt-2">
-            <h3 className="font-heading text-xl font-bold">{nextStep.title}</h3>
-            <p className="mt-1 max-w-2xl text-sm text-muted">{nextStep.description}</p>
-            <Link to={nextStep.to} className={`${PRIMARY_LINK_CLASS} mt-4`}>
-              {nextStep.cta}
-              <ArrowRight aria-hidden="true" size={16} strokeWidth={1.65} />
-            </Link>
-          </div>
-        ) : null}
-      </section>
-
-      <section
-        id="assigned-to-you"
-        aria-labelledby="assigned-heading"
-        className="rounded-md border border-edge bg-raised p-4 sm:p-6"
-      >
-        <h2 id="assigned-heading" className="font-heading text-xl font-bold">
-          Assigned to you
-        </h2>
-        <p className="mt-1 text-sm text-muted">Open tasks from your training groups.</p>
-        <div className="mt-4">
-          {assignedTasksQuery.isPending ? (
-            <div className="space-y-2" role="status" aria-live="polite">
-              <span className="sr-only">Loading assigned tasks</span>
-              <div
-                aria-hidden="true"
-                className="h-20 rounded-md border border-edge bg-surface"
-              />
-              <div
-                aria-hidden="true"
-                className="h-20 rounded-md border border-edge bg-surface"
-              />
-            </div>
-          ) : assignedTasksQuery.isError ? (
-            <div className="rounded-md border border-edge bg-surface p-4">
-              <p className="flex items-center gap-2 text-sm text-muted">
-                <CircleAlert
-                  aria-hidden="true"
-                  size={18}
-                  strokeWidth={1.65}
-                  className="shrink-0 text-danger"
-                />
-                We couldn&apos;t load your assigned tasks.
-              </p>
-              <Button
-                variant="secondary"
-                className="mt-3"
-                onClick={() => void assignedTasksQuery.refetch()}
-              >
-                Try again
-              </Button>
-            </div>
-          ) : openTasks.length === 0 ? (
-            <div className="rounded-md border border-edge bg-surface p-6 text-center">
-              <ClipboardList
-                aria-hidden="true"
-                size={24}
-                strokeWidth={1.65}
-                className="mx-auto text-muted"
-              />
-              <p className="mt-2 font-semibold text-ink">No open tasks assigned</p>
-              <p className="mt-1 text-sm text-muted">
-                When a coach assigns problems to you, they will appear here.
-              </p>
-              <Link to="/problems" className={`${SECONDARY_LINK_CLASS} mt-4`}>
-                Open Problem Hub
-              </Link>
-            </div>
-          ) : (
-            <ul className="space-y-2">
-              {openTasks.map((task) => (
-                <li
-                  key={`${task.planId}-${task.taskId}`}
-                  className="rounded-md border border-edge bg-surface p-4"
+      <div className="dashboard-layout">
+        <div className="dashboard-main">
+          <section aria-labelledby="next-step-heading" className="panel next-panel">
+            <h2 id="next-step-heading" className="panel-kicker">
+              Next step
+            </h2>
+            {nextStepPending ? (
+              <div className="mt-4 space-y-3" role="status" aria-live="polite">
+                <span className="sr-only">Loading your next step</span>
+                <div aria-hidden="true" className="skeleton h-7 w-64 max-w-full" />
+                <div aria-hidden="true" className="skeleton h-4 w-full max-w-lg" />
+                <div aria-hidden="true" className="skeleton h-11 w-36" />
+              </div>
+            ) : nextStepFailed ? (
+              <div className="mt-4">
+                <p className="flex items-center gap-2 text-sm text-muted">
+                  <CircleAlert
+                    aria-hidden="true"
+                    size={18}
+                    strokeWidth={1.65}
+                    className="shrink-0 text-danger"
+                  />
+                  We couldn&apos;t load your next step.
+                </p>
+                <Button
+                  variant="secondary"
+                  className="mt-3"
+                  onClick={() => void syncStatusQuery.refetch()}
                 >
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div className="min-w-0 flex-1">
-                      <ProblemLink problem={task.problem} />
-                    </div>
-                    <TaskStatusBadge status={task.status} />
-                  </div>
-                  <div className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-muted">
-                    <span>{task.groupName}</span>
-                    <span aria-hidden="true">·</span>
-                    <Link
-                      to={`/groups/${task.groupId}/plans/${task.planId}`}
-                      className="inline-flex min-h-[44px] items-center font-semibold text-brand hover:underline"
-                    >
-                      {task.planTitle}
-                    </Link>
-                    {task.deadline ? (
-                      <>
-                        <span aria-hidden="true">·</span>
-                        <span>Deadline: {formatDate(task.deadline)}</span>
-                      </>
-                    ) : null}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </section>
+                  Try again
+                </Button>
+              </div>
+            ) : nextStep ? (
+              <div className="mt-3">
+                <h3 className="font-heading text-2xl font-extrabold tracking-[-0.03em]">
+                  {nextStep.title}
+                </h3>
+                <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted">
+                  {nextStep.description}
+                </p>
+                <Link to={nextStep.to} className={`${PRIMARY_LINK_CLASS} mt-4`}>
+                  {nextStep.cta}
+                  <ArrowRight aria-hidden="true" size={16} strokeWidth={1.65} />
+                </Link>
+              </div>
+            ) : null}
+          </section>
 
-      <section aria-labelledby="modules-heading">
-        <h2 id="modules-heading" className="font-heading text-xl font-bold">
-          All modules
-        </h2>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <Link to="/practice" className={SECONDARY_LINK_CLASS}>
-            My Practice
-          </Link>
-          <Link to="/analytics" className={SECONDARY_LINK_CLASS}>
-            Analytics
-          </Link>
-          <Link to="/problems" className={SECONDARY_LINK_CLASS}>
-            Problem Hub
-          </Link>
-          <Link to="/groups" className={SECONDARY_LINK_CLASS}>
-            My groups
-          </Link>
-          <Link to="/team-builder" className={SECONDARY_LINK_CLASS}>
-            Team Builder
-          </Link>
-          <Link to="/codeforces" className={SECONDARY_LINK_CLASS}>
-            Codeforces account
-          </Link>
-          <Link to="/change-password" className={SECONDARY_LINK_CLASS}>
-            Change password
-          </Link>
+          <section id="assigned-to-you" aria-labelledby="assigned-heading" className="panel">
+            <div className="panel-head">
+              <div>
+                <h2 id="assigned-heading" className="panel-title">
+                  Assigned to you
+                </h2>
+                <p className="panel-note">Open tasks from your training groups.</p>
+              </div>
+            </div>
+            <div className="panel-body">
+              {assignedTasksQuery.isPending ? (
+                <div className="space-y-2" role="status" aria-live="polite">
+                  <span className="sr-only">Loading assigned tasks</span>
+                  <div aria-hidden="true" className="skeleton h-20" />
+                  <div aria-hidden="true" className="skeleton h-20" />
+                </div>
+              ) : assignedTasksQuery.isError ? (
+                <div className="inset">
+                  <p className="flex items-center gap-2 text-sm text-muted">
+                    <CircleAlert
+                      aria-hidden="true"
+                      size={18}
+                      strokeWidth={1.65}
+                      className="shrink-0 text-danger"
+                    />
+                    We couldn&apos;t load your assigned tasks.
+                  </p>
+                  <Button
+                    variant="secondary"
+                    className="mt-3"
+                    onClick={() => void assignedTasksQuery.refetch()}
+                  >
+                    Try again
+                  </Button>
+                </div>
+              ) : openTasks.length === 0 ? (
+                <div className="empty-state">
+                  <span className="empty-state-icon">
+                    <ClipboardList aria-hidden="true" size={24} strokeWidth={1.65} />
+                  </span>
+                  <p className="empty-state-title">No open tasks assigned</p>
+                  <p className="empty-state-text">
+                    When a coach assigns problems to you, they will appear here.
+                  </p>
+                  <Link to="/problems" className={`${SECONDARY_LINK_CLASS} empty-state-action`}>
+                    Open Problem Hub
+                  </Link>
+                </div>
+              ) : (
+                <ul className="inset-list">
+                  {openTasks.map((task) => (
+                    <li key={`${task.planId}-${task.taskId}`}>
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div className="min-w-0 flex-1">
+                          <ProblemLink problem={task.problem} />
+                        </div>
+                        <TaskStatusBadge status={task.status} />
+                      </div>
+                      <div className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-muted">
+                        <span>{task.groupName}</span>
+                        <span aria-hidden="true">·</span>
+                        <Link
+                          to={`/groups/${task.groupId}/plans/${task.planId}`}
+                          className="inline-flex min-h-[44px] items-center font-semibold text-brand hover:underline"
+                        >
+                          {task.planTitle}
+                        </Link>
+                        {task.deadline ? (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span>Deadline: {formatDate(task.deadline)}</span>
+                          </>
+                        ) : null}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </section>
         </div>
-      </section>
+
+        <aside className="dashboard-aside" aria-label="Dashboard shortcuts">
+          <section aria-labelledby="modules-heading" className="panel">
+            <h2 id="modules-heading" className="panel-title">
+              Explore workspace
+            </h2>
+            <ul className="module-list">
+              <li>
+                <Link to="/analytics" className="module-link">
+                  <BarChart3 aria-hidden="true" size={18} strokeWidth={1.75} />
+                  <span className="module-link-copy">
+                    <strong>Analytics</strong>
+                    <span>See your strong and weak topics</span>
+                  </span>
+                  <ChevronRight aria-hidden="true" size={16} strokeWidth={1.75} />
+                </Link>
+              </li>
+              <li>
+                <Link to="/problems" className="module-link">
+                  <BookOpen aria-hidden="true" size={18} strokeWidth={1.75} />
+                  <span className="module-link-copy">
+                    <strong>Problem Hub</strong>
+                    <span>Find your next problem</span>
+                  </span>
+                  <ChevronRight aria-hidden="true" size={16} strokeWidth={1.75} />
+                </Link>
+              </li>
+              <li>
+                <Link to="/groups" className="module-link">
+                  <UsersRound aria-hidden="true" size={18} strokeWidth={1.75} />
+                  <span className="module-link-copy">
+                    <strong>My groups</strong>
+                    <span>Open your training groups</span>
+                  </span>
+                  <ChevronRight aria-hidden="true" size={16} strokeWidth={1.75} />
+                </Link>
+              </li>
+              <li>
+                <Link to="/team-builder" className="module-link">
+                  <Users aria-hidden="true" size={18} strokeWidth={1.75} />
+                  <span className="module-link-copy">
+                    <strong>Team Builder</strong>
+                    <span>Build a balanced three-person team</span>
+                  </span>
+                  <ChevronRight aria-hidden="true" size={16} strokeWidth={1.75} />
+                </Link>
+              </li>
+            </ul>
+          </section>
+
+          {user ? (
+            <section aria-labelledby="account-heading" className="panel">
+              <h2 id="account-heading" className="panel-title">
+                Your account
+              </h2>
+              <p className="mt-3 truncate text-sm font-semibold text-ink" title={user.displayName}>
+                {user.displayName}
+              </p>
+              <p className="mt-1 break-all text-xs leading-relaxed text-muted">{user.email}</p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <Link to="/profile" className={PRIMARY_LINK_CLASS}>
+                  Open profile
+                </Link>
+                <Link to="/codeforces" className={SECONDARY_LINK_CLASS}>
+                  Codeforces
+                </Link>
+              </div>
+            </section>
+          ) : null}
+        </aside>
+      </div>
     </div>
   );
 }

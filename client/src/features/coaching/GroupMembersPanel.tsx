@@ -93,9 +93,9 @@ export function GroupMembersPanel({ groupId, role, ownerId, members }: GroupMemb
       </form>
 
       <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-sm">
+        <table className="data-table">
           <thead>
-            <tr className="border-b border-edge text-left text-muted">
+            <tr className="text-left">
               <th scope="col" className="p-1.5 font-semibold">Name</th>
               <th scope="col" className="p-1.5 font-semibold">Handle</th>
               <th scope="col" className="p-1.5 font-semibold">Rating</th>
@@ -107,7 +107,7 @@ export function GroupMembersPanel({ groupId, role, ownerId, members }: GroupMemb
           </thead>
           <tbody>
             {(members ?? []).map((member) => (
-              <tr key={member.id} className="border-b border-edge last:border-0 hover:bg-soft">
+              <tr key={member.id}>
                 <td className="p-1.5 font-medium text-ink">{member.displayName}</td>
                 <td className="p-1.5">
                   {member.verified ? (

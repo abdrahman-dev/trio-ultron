@@ -11,24 +11,22 @@ export function RequireAuth() {
     return (
       <div role="status" aria-live="polite" className="space-y-4">
         <span className="sr-only">Checking your session</span>
-        <div aria-hidden="true" className="h-9 w-44 rounded-md border border-edge bg-raised" />
-        <div
-          aria-hidden="true"
-          className="h-4 w-72 max-w-full rounded-sm border border-edge bg-raised"
-        />
+        <div aria-hidden="true" className="skeleton h-9 w-44" />
+        <div aria-hidden="true" className="skeleton h-4 w-72 max-w-full" />
       </div>
     );
   }
 
   if (status === "error") {
     return (
-      <section
-        role="alert"
-        className="mx-auto max-w-md rounded-md border border-edge bg-raised p-6 text-center"
-      >
-        <CircleAlert aria-hidden="true" className="mx-auto text-danger" size={28} strokeWidth={1.65} />
-        <h1 className="mt-3 font-heading text-2xl font-bold">We couldn&apos;t check your session</h1>
-        <p className="mt-2 text-muted">Something went wrong. Try again in a moment.</p>
+      <section role="alert" className="panel mx-auto max-w-md text-center">
+        <span className="empty-state-icon mx-auto">
+          <CircleAlert aria-hidden="true" className="text-danger" size={24} strokeWidth={1.65} />
+        </span>
+        <h1 className="mt-4 font-heading text-2xl font-extrabold tracking-[-0.03em]">
+          We couldn&apos;t check your session
+        </h1>
+        <p className="mt-2 text-sm text-muted">Something went wrong. Try again in a moment.</p>
         <Button className="mt-4" onClick={refetch}>
           Try again
         </Button>

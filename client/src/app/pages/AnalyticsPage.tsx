@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, BarChart3 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
@@ -22,9 +22,9 @@ function TopicRow({ topic }: { topic: TopicStats }) {
   const solvePercentage = Math.round(topic.solveRate * 100);
 
   return (
-    <li className="rounded-md border border-edge bg-raised p-4">
+    <li className="card">
       <div className="flex flex-wrap items-center gap-2">
-        <h3 className="font-heading text-lg font-bold">{topic.tag}</h3>
+        <h3 className="font-heading text-lg font-extrabold tracking-[-0.02em]">{topic.tag}</h3>
         {topic.isWeak ? <Badge tone="warning">Weak</Badge> : null}
         {topic.isStrong ? <Badge tone="success">Strong</Badge> : null}
         <span className="ml-auto text-sm text-muted">
@@ -89,22 +89,22 @@ export function AnalyticsPage() {
   });
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="font-heading text-3xl font-bold">Analytics</h1>
-        <p className="mt-2 text-muted">
+    <div className="page">
+      <header className="page-head">
+        <h1 className="page-title">Analytics</h1>
+        <p className="page-lede">
           Based on your submissions. This is an indicator, not a measure of ability.
         </p>
-      </div>
+      </header>
 
       {analyticsQuery.isPending ? (
         <div className="space-y-3" aria-label="Loading analytics">
-          <div className="h-24 rounded-md border border-edge bg-raised" />
-          <div className="h-36 rounded-md border border-edge bg-raised" />
-          <div className="h-36 rounded-md border border-edge bg-raised" />
+          <div className="skeleton h-24" />
+          <div className="skeleton h-36" />
+          <div className="skeleton h-36" />
         </div>
       ) : analyticsQuery.isError ? (
-        <div className="rounded-md border border-edge bg-raised p-4">
+        <div className="panel">
           <p className="text-sm text-muted">We couldn't load your analytics.</p>
           <Button
             variant="secondary"
@@ -117,9 +117,9 @@ export function AnalyticsPage() {
       ) : (
         <>
           <section className="grid gap-3 sm:grid-cols-2" aria-label="Topic summary">
-            <div className="rounded-md border border-edge bg-raised p-4">
-              <h2 className="text-sm font-semibold text-muted">Top weak tags</h2>
-              <div className="mt-3 flex flex-wrap gap-2">
+            <div className="stat-tile">
+              <h2 className="stat-label">Top weak tags</h2>
+              <div className="flex flex-wrap gap-2">
                 {analyticsQuery.data.weakTags.length ? (
                   analyticsQuery.data.weakTags.map((topic) => (
                     <Link
@@ -138,9 +138,9 @@ export function AnalyticsPage() {
                 )}
               </div>
             </div>
-            <div className="rounded-md border border-edge bg-raised p-4">
-              <h2 className="text-sm font-semibold text-muted">Top strong tags</h2>
-              <div className="mt-3 flex flex-wrap gap-2">
+            <div className="stat-tile">
+              <h2 className="stat-label">Top strong tags</h2>
+              <div className="flex flex-wrap gap-2">
                 {analyticsQuery.data.strongTags.length ? (
                   analyticsQuery.data.strongTags.map((topic) => (
                     <Badge key={topic.tag} tone="success">
@@ -154,19 +154,25 @@ export function AnalyticsPage() {
             </div>
           </section>
 
-          <section aria-labelledby="topics-heading">
-            <h2 id="topics-heading" className="font-heading text-xl font-bold">
+          <section aria-labelledby="topics-heading" className="section-block">
+            <h2 id="topics-heading" className="section-title">
               Topics
             </h2>
             {analyticsQuery.data.topics.length === 0 ? (
-              <div className="mt-3 rounded-md border border-edge bg-raised p-6 text-center">
-                <p className="font-semibold">No submissions yet</p>
-                <p className="mt-1 text-sm text-muted">
+              <div className="empty-state">
+                <span className="empty-state-icon">
+                  <BarChart3 aria-hidden="true" size={24} strokeWidth={1.65} />
+                </span>
+                <p className="empty-state-title">No submissions yet</p>
+                <p className="empty-state-text">
                   Verify your handle and sync Codeforces to see topic stats.
                 </p>
+                <Link to="/codeforces" className="link-button empty-state-action">
+                  Connect Codeforces
+                </Link>
               </div>
             ) : (
-              <ul className="mt-3 grid gap-3 lg:grid-cols-2">
+              <ul className="grid gap-3 lg:grid-cols-2">
                 {analyticsQuery.data.topics.map((topic) => (
                   <TopicRow key={topic.tag} topic={topic} />
                 ))}

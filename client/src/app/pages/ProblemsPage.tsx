@@ -1,7 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight, ExternalLink, Lightbulb, Search } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  ExternalLink,
+  Lightbulb,
+  Search,
+  SlidersHorizontal,
+  X,
+} from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
@@ -37,13 +45,16 @@ function ProblemCard({ problem }: { problem: Problem | RecommendedProblem }) {
   const matchingTags = "matchingTags" in problem ? problem.matchingTags : [];
 
   return (
-    <li className="rounded-md border border-edge bg-raised p-4">
+    <li className="card">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <p className="font-mono text-sm font-semibold text-brand">
-            {problem.cfContestId}{problem.cfIndex}
+            {problem.cfContestId}
+            {problem.cfIndex}
           </p>
-          <h3 className="mt-1 font-heading text-lg font-bold text-ink">{problem.name}</h3>
+          <h3 className="mt-1 font-heading text-lg font-extrabold tracking-[-0.02em] text-ink">
+            {problem.name}
+          </h3>
           <p className="mt-1 text-sm text-muted">
             {problem.rating === null ? "Unrated" : `Rating ${problem.rating}`}
             {"score" in problem ? ` · Score ${problem.score.toFixed(2)}` : ""}
@@ -53,7 +64,7 @@ function ProblemCard({ problem }: { problem: Problem | RecommendedProblem }) {
           href={problem.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md px-2 text-sm font-semibold text-brand transition-colors duration-150 ease-out hover:bg-soft"
+          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[10px] px-3 text-sm font-semibold text-brand transition-colors duration-150 ease-out hover:bg-soft"
         >
           Open on Codeforces
           <ExternalLink aria-hidden="true" size={16} strokeWidth={1.65} />
@@ -89,6 +100,7 @@ export function ProblemsPage() {
     tags: initialTags,
   }));
   const [page, setPage] = useState(1);
+  const [tagSearch, setTagSearch] = useState("");
   const [ratingError, setRatingError] = useState("");
   const ratingMinRef = useRef<HTMLInputElement>(null);
 
@@ -118,11 +130,18 @@ export function ProblemsPage() {
   });
 
   const hasFilters = Boolean(
-    draftFilters.search || draftFilters.tags.length || draftFilters.ratingMin || draftFilters.ratingMax,
+    draftFilters.search ||
+    draftFilters.tags.length ||
+    draftFilters.ratingMin ||
+    draftFilters.ratingMax,
   );
   const totalPages = problemsQuery.data
     ? Math.max(1, Math.ceil(problemsQuery.data.total / problemsQuery.data.pageSize))
     : 1;
+  const normalizedTagSearch = tagSearch.trim().toLowerCase();
+  const visibleTags = (tagsQuery.data ?? []).filter((tag) =>
+    tag.toLowerCase().includes(normalizedTagSearch),
+  );
 
   function updateTagParams(tags: string[]) {
     const nextParams = new URLSearchParams(search);
@@ -159,34 +178,44 @@ export function ProblemsPage() {
   function clearFilters() {
     setDraftFilters(EMPTY_FILTERS);
     setFilters(EMPTY_FILTERS);
+    setTagSearch("");
     setRatingError("");
     setPage(1);
     updateTagParams([]);
   }
 
+  function toggleTag(tag: string) {
+    setDraftFilters((current) => ({
+      ...current,
+      tags: current.tags.includes(tag)
+        ? current.tags.filter((selectedTag) => selectedTag !== tag)
+        : [...current.tags, tag],
+    }));
+  }
+
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="font-heading text-3xl font-bold">Problem Hub</h1>
-        <p className="mt-2 text-muted">
+    <div className="page">
+      <header className="page-head">
+        <h1 className="page-title">Problem Hub</h1>
+        <p className="page-lede">
           Find Codeforces problems and practice topics that need more work.
         </p>
-      </div>
+      </header>
 
-      <section aria-labelledby="recommended-heading">
+      <section aria-labelledby="recommended-heading" className="section-block">
         <div className="flex items-center gap-2">
-          <Lightbulb aria-hidden="true" size={20} strokeWidth={1.65} className="text-warning" />
-          <h2 id="recommended-heading" className="font-heading text-xl font-bold">
+          <Lightbulb aria-hidden="true" size={18} strokeWidth={1.75} className="text-brand" />
+          <h2 id="recommended-heading" className="section-title">
             Recommended for you
           </h2>
         </div>
         {recommendationsQuery.isPending ? (
-          <div className="mt-3 grid gap-2" aria-label="Loading recommendations">
-            <div className="h-28 rounded-md border border-edge bg-raised" />
-            <div className="h-28 rounded-md border border-edge bg-raised" />
+          <div className="grid gap-2" aria-label="Loading recommendations">
+            <div className="skeleton h-28" />
+            <div className="skeleton h-28" />
           </div>
         ) : recommendationsQuery.isError ? (
-          <div className="mt-3 rounded-md border border-edge bg-raised p-4">
+          <div className="panel">
             <p className="text-sm text-muted">We couldn't load your recommendations.</p>
             <Button
               variant="secondary"
@@ -197,14 +226,17 @@ export function ProblemsPage() {
             </Button>
           </div>
         ) : recommendationsQuery.data.length === 0 ? (
-          <div className="mt-3 rounded-md border border-edge bg-raised p-5">
-            <p className="font-semibold">No recommendations yet</p>
-            <p className="mt-1 text-sm text-muted">
+          <div className="empty-state">
+            <span className="empty-state-icon">
+              <Lightbulb aria-hidden="true" size={24} strokeWidth={1.65} />
+            </span>
+            <p className="empty-state-title">No recommendations yet</p>
+            <p className="empty-state-text">
               Sync your submissions to build your weak-topic profile, then check again.
             </p>
           </div>
         ) : (
-          <ul className="mt-3 grid gap-2 lg:grid-cols-2">
+          <ul className="grid gap-2 lg:grid-cols-2">
             {recommendationsQuery.data.map((problem) => (
               <ProblemCard key={problem.id} problem={problem} />
             ))}
@@ -212,18 +244,31 @@ export function ProblemsPage() {
         )}
       </section>
 
-      <section aria-labelledby="catalogue-heading" className="space-y-4">
-        <h2 id="catalogue-heading" className="font-heading text-xl font-bold">
+      <section aria-labelledby="catalogue-heading" className="section-block">
+        <h2 id="catalogue-heading" className="section-title">
           Browse problems
         </h2>
-        <form
-          onSubmit={applyFilters}
-          className="rounded-md border border-edge bg-raised p-4 sm:p-5"
-        >
-          <div className="grid gap-4 md:grid-cols-3">
+        <form onSubmit={applyFilters} className="panel problem-filters">
+          <div className="problem-filter-head">
+            <div>
+              <h3 className="problem-filter-title">
+                <SlidersHorizontal aria-hidden="true" size={18} strokeWidth={1.75} />
+                Filter the catalogue
+              </h3>
+              <p className="panel-note">Search by name, narrow the rating, or choose topics.</p>
+            </div>
+            {hasFilters ? (
+              <Button variant="ghost" onClick={clearFilters}>
+                Clear filters
+              </Button>
+            ) : null}
+          </div>
+
+          <div className="problem-filter-grid">
             <TextField
               id="problem-search"
               label="Search by name"
+              className="problem-search-field"
               value={draftFilters.search}
               onChange={(event) =>
                 setDraftFilters((current) => ({ ...current, search: event.target.value }))
@@ -244,6 +289,7 @@ export function ProblemsPage() {
                 setDraftFilters((current) => ({ ...current, ratingMin: event.target.value }))
               }
               error={ratingError || undefined}
+              placeholder="800"
             />
             <TextField
               id="problem-rating-max"
@@ -256,49 +302,125 @@ export function ProblemsPage() {
               onChange={(event) =>
                 setDraftFilters((current) => ({ ...current, ratingMax: event.target.value }))
               }
+              placeholder="1600"
             />
           </div>
-          <div className="mt-4 max-w-xl">
-            <label htmlFor="problem-tags" className="block text-sm font-semibold text-ink">
-              Tags
-            </label>
-            <select
-              id="problem-tags"
-              multiple
-              size={5}
-              value={draftFilters.tags}
-              onChange={(event) =>
-                setDraftFilters((current) => ({
-                  ...current,
-                  tags: Array.from(event.target.selectedOptions, (option) => option.value),
-                }))
-              }
-              className="mt-1 w-full rounded-md border border-control-edge bg-surface px-2.5 py-1.5 text-base text-ink"
+
+          <div className="problem-tags" role="group" aria-labelledby="problem-tags-heading">
+            <div className="problem-tags-head">
+              <div>
+                <span id="problem-tags-heading" className="problem-tags-title">
+                  Tags
+                </span>
+                <p>Select any number of topics. No keyboard shortcut needed.</p>
+              </div>
+              <span className="problem-tags-count" aria-live="polite">
+                {draftFilters.tags.length} selected
+              </span>
+            </div>
+
+            {draftFilters.tags.length > 0 ? (
+              <ul className="problem-selected-tags" aria-label="Selected tags">
+                {draftFilters.tags.map((tag) => (
+                  <li key={tag}>
+                    <button
+                      type="button"
+                      className="problem-selected-tag"
+                      onClick={() => toggleTag(tag)}
+                      aria-label={`Remove ${tag} tag`}
+                    >
+                      {tag}
+                      <X aria-hidden="true" size={13} strokeWidth={2} />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+
+            <div className="problem-tag-search">
+              <Search aria-hidden="true" size={16} strokeWidth={1.75} />
+              <label htmlFor="problem-tag-search" className="sr-only">
+                Search tags
+              </label>
+              <input
+                id="problem-tag-search"
+                type="search"
+                value={tagSearch}
+                onChange={(event) => setTagSearch(event.target.value)}
+                placeholder="Find a tag..."
+                autoComplete="off"
+              />
+              {tagSearch ? (
+                <button
+                  type="button"
+                  onClick={() => setTagSearch("")}
+                  aria-label="Clear tag search"
+                >
+                  <X aria-hidden="true" size={15} strokeWidth={1.75} />
+                </button>
+              ) : null}
+            </div>
+
+            <div
+              className="problem-tag-list-scroll"
+              role="region"
+              aria-label="Problem tag options"
+              tabIndex={0}
             >
-              {(tagsQuery.data ?? []).map((tag) => (
-                <option key={tag} value={tag}>
-                  {tag}
-                </option>
-              ))}
-            </select>
-            <p className="mt-1 text-sm text-muted">
-              {tagsQuery.isPending
-                ? "Loading tags..."
-                : tagsQuery.isError
-                  ? "Tags couldn't be loaded. You can still search by name and rating."
-                  : "Use Ctrl or Cmd to select more than one tag."}
-            </p>
+              {tagsQuery.isPending ? (
+                <div className="problem-tag-options" role="status" aria-live="polite">
+                  <span className="sr-only">Loading tags</span>
+                  {Array.from({ length: 9 }, (_, index) => (
+                    <div key={index} aria-hidden="true" className="skeleton h-11" />
+                  ))}
+                </div>
+              ) : tagsQuery.isError ? (
+                <div className="problem-tags-message">
+                  <p>Tags couldn&apos;t be loaded. You can still search by name and rating.</p>
+                  <Button variant="secondary" onClick={() => void tagsQuery.refetch()}>
+                    Try again
+                  </Button>
+                </div>
+              ) : visibleTags.length === 0 ? (
+                <div className="problem-tags-message">
+                  <p>No tags match &quot;{tagSearch.trim()}&quot;.</p>
+                  <Button variant="ghost" onClick={() => setTagSearch("")}>
+                    Clear tag search
+                  </Button>
+                </div>
+              ) : (
+                <ul className="problem-tag-options">
+                  {visibleTags.map((tag) => {
+                    const selected = draftFilters.tags.includes(tag);
+                    return (
+                      <li key={tag}>
+                        <label className={`problem-tag-option${selected ? " is-selected" : ""}`}>
+                          <input
+                            type="checkbox"
+                            value={tag}
+                            checked={selected}
+                            onChange={() => toggleTag(tag)}
+                          />
+                          <span>{tag}</span>
+                        </label>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
           </div>
-          <div className="mt-4 flex flex-wrap gap-2">
+
+          <div className="problem-filter-actions">
             <Button type="submit">
               <Search aria-hidden="true" size={16} strokeWidth={1.65} />
               Apply filters
             </Button>
-            {hasFilters ? (
-              <Button variant="ghost" onClick={clearFilters}>
-                Clear filters
-              </Button>
-            ) : null}
+            <span>
+              {draftFilters.tags.length > 0
+                ? `${draftFilters.tags.length} topic${draftFilters.tags.length === 1 ? "" : "s"} in this search`
+                : "All topics included"}
+            </span>
           </div>
         </form>
 
@@ -307,12 +429,12 @@ export function ProblemsPage() {
         </div>
         {problemsQuery.isPending ? (
           <div className="grid gap-2" aria-label="Loading problems">
-            <div className="h-28 rounded-md border border-edge bg-raised" />
-            <div className="h-28 rounded-md border border-edge bg-raised" />
-            <div className="h-28 rounded-md border border-edge bg-raised" />
+            <div className="skeleton h-28" />
+            <div className="skeleton h-28" />
+            <div className="skeleton h-28" />
           </div>
         ) : problemsQuery.isError ? (
-          <div className="rounded-md border border-edge bg-raised p-4">
+          <div className="panel">
             <p className="text-sm text-muted">We couldn't load the problem catalogue.</p>
             <Button
               variant="secondary"
@@ -323,9 +445,12 @@ export function ProblemsPage() {
             </Button>
           </div>
         ) : problemsQuery.data.data.length === 0 ? (
-          <div className="rounded-md border border-edge bg-raised p-6 text-center">
-            <p className="font-semibold">No problems found</p>
-            <p className="mt-1 text-sm text-muted">
+          <div className="empty-state">
+            <span className="empty-state-icon">
+              <Search aria-hidden="true" size={24} strokeWidth={1.65} />
+            </span>
+            <p className="empty-state-title">No problems found</p>
+            <p className="empty-state-text">
               Try different filters, or sync a Codeforces account to add problems.
             </p>
           </div>

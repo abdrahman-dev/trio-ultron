@@ -21,8 +21,8 @@ export function PlansPanel({ groupId, role }: PlansPanelProps) {
   return (
     <div className="space-y-6">
       {role === "COACH" ? (
-        <section className="rounded-md border border-edge bg-raised p-4 sm:p-6">
-          <h2 className="font-heading text-lg font-bold">New plan</h2>
+        <section className="panel-compact border border-[#e8eef8] bg-[#fbfdff]">
+          <h2 className="panel-title">New plan</h2>
           <div className="mt-4">
             <CreatePlanForm groupId={groupId} />
           </div>
@@ -31,21 +31,23 @@ export function PlansPanel({ groupId, role }: PlansPanelProps) {
 
       {plansQuery.isPending ? (
         <div className="space-y-2" aria-hidden="true">
-          <div className="h-16 rounded-md border border-edge bg-raised" />
-          <div className="h-16 rounded-md border border-edge bg-raised" />
+          <div className="skeleton h-16" />
+          <div className="skeleton h-16" />
         </div>
       ) : plansQuery.isError ? (
-        <div className="rounded-md border border-edge bg-raised p-4">
+        <div className="inset">
           <p className="text-sm text-muted">We couldn't load the plans.</p>
           <Button variant="secondary" className="mt-3" onClick={() => void plansQuery.refetch()}>
             Try again
           </Button>
         </div>
       ) : plansQuery.data.length === 0 ? (
-        <div className="rounded-md border border-edge bg-raised p-6 text-center">
-          <ClipboardList aria-hidden="true" size={24} strokeWidth={1.65} className="mx-auto text-muted" />
-          <p className="mt-2 font-semibold text-ink">No plans yet</p>
-          <p className="mt-1 text-sm text-muted">
+        <div className="empty-state">
+          <span className="empty-state-icon">
+            <ClipboardList aria-hidden="true" size={24} strokeWidth={1.65} />
+          </span>
+          <p className="empty-state-title">No plans yet</p>
+          <p className="empty-state-text">
             {role === "COACH"
               ? "Create a plan above, then assign problems to it."
               : "Your coach has not created a plan for this group yet."}
@@ -54,29 +56,22 @@ export function PlansPanel({ groupId, role }: PlansPanelProps) {
       ) : (
         <ul className="space-y-2">
           {plansQuery.data.map((plan) => (
-            <li
-              key={plan.id}
-              className="flex flex-wrap items-center gap-3 rounded-md border border-edge bg-raised p-4"
-            >
+            <li key={plan.id} className="card flex flex-wrap items-center gap-3">
               <div className="min-w-0 flex-1">
-                <p className="truncate font-semibold text-ink">{plan.title}</p>
+                <p className="truncate font-heading text-[16px] font-extrabold tracking-[-0.02em] text-ink">
+                  {plan.title}
+                </p>
                 <p className="mt-0.5 text-sm text-muted">
                   {formatDate(plan.deadline)} · {plan.taskCount} task
                   {plan.taskCount === 1 ? "" : "s"}
                 </p>
               </div>
               {role === "COACH" ? (
-                <Link
-                  to={`/groups/${groupId}/plans/${plan.id}`}
-                  className="inline-flex min-h-[44px] items-center justify-center rounded-md border border-control-edge bg-surface px-3 py-1.5 text-sm font-semibold text-ink transition-colors duration-150 ease-out hover:bg-soft"
-                >
+                <Link to={`/groups/${groupId}/plans/${plan.id}`} className="link-button">
                   Open progress
                 </Link>
               ) : (
-                <Link
-                  to={`/groups/${groupId}/plans/${plan.id}`}
-                  className="inline-flex min-h-[44px] items-center justify-center rounded-md border border-control-edge bg-surface px-3 py-1.5 text-sm font-semibold text-ink transition-colors duration-150 ease-out hover:bg-soft"
-                >
+                <Link to={`/groups/${groupId}/plans/${plan.id}`} className="link-button">
                   View tasks
                 </Link>
               )}

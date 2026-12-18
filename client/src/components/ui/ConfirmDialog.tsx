@@ -43,12 +43,15 @@ export function ConfirmDialog({
         event.preventDefault();
         onCancel();
       }}
-      className="w-[min(400px,calc(100%-40px))] rounded-md border border-edge bg-raised p-6 text-ink shadow-[0_12px_32px_#0F172A2B] backdrop:bg-[#0F172AA6]"
+      className="w-[min(420px,calc(100%-40px))] rounded-[16px] border border-[#d6e4fb] bg-surface p-6 text-ink shadow-[0_24px_60px_rgba(15,23,42,0.22)] backdrop:bg-[#0f172a99]"
     >
-      <h2 id="confirm-dialog-title" className="font-heading text-lg font-bold">
+      <h2
+        id="confirm-dialog-title"
+        className="font-heading text-xl font-extrabold tracking-[-0.03em]"
+      >
         {title}
       </h2>
-      <p className="mt-2 text-sm text-muted">{description}</p>
+      <p className="mt-2 text-sm leading-relaxed text-muted">{description}</p>
       <div className="mt-6 flex justify-end gap-2">
         <Button variant="secondary" onClick={onCancel} disabled={pending}>
           Cancel

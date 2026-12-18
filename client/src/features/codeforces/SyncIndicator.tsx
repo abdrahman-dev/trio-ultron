@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { RefreshCw } from "lucide-react";
+import { ArrowRight, RefreshCw, ShieldAlert } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "../../components/ui/Button";
 import { formatRelativeTime } from "../../lib/format";
@@ -23,7 +23,11 @@ function syncErrorMessage(errorCode: string | null): string | null {
   return "Sync failed. Try again.";
 }
 
-export function SyncIndicator() {
+interface SyncIndicatorProps {
+  focusVerification?: boolean;
+}
+
+export function SyncIndicator({ focusVerification = false }: SyncIndicatorProps) {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const statusQuery = useQuery({
@@ -53,19 +57,58 @@ export function SyncIndicator() {
   });
 
   if (!user?.cfVerified) {
+    const message = focusVerification
+      ? "Complete step 1 first, then return here and select Sync now to import your submissions."
+      : "Verify your handle to enable sync.";
+
     return (
-      <p className="text-sm text-muted">
-        Verify your handle to enable sync.{" "}
-        <Link to="/codeforces" className="font-semibold text-brand hover:underline">
-          Verify handle
-        </Link>
-      </p>
+      <div className={`cf-sync-locked${focusVerification ? "" : " cf-sync-locked-compact"}`}>
+        {focusVerification ? (
+          <>
+            <p className="text-sm text-muted">{message}</p>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                const panel = document.getElementById("cf-verification-panel");
+                const handleInput = document.getElementById("cf-handle");
+                panel?.scrollIntoView({
+                  block: "center",
+                  behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                    ? "auto"
+                    : "smooth",
+                });
+                if (handleInput instanceof HTMLInputElement) {
+                  handleInput.focus({ preventScroll: true });
+                } else {
+                  panel?.focus({ preventScroll: true });
+                }
+              }}
+            >
+              Go to handle verification
+              <ArrowRight aria-hidden="true" size={16} strokeWidth={1.75} />
+            </Button>
+          </>
+        ) : (
+          <>
+            <span className="cf-sync-locked-icon" aria-hidden="true">
+              <ShieldAlert size={19} strokeWidth={1.75} />
+            </span>
+            <div className="cf-sync-locked-copy">
+              <strong>Codeforces sync</strong>
+              <p>{message}</p>
+            </div>
+            <Link to="/codeforces" className="cf-sync-locked-action">
+              Verify handle
+              <ArrowRight aria-hidden="true" size={15} strokeWidth={1.75} />
+            </Link>
+          </>
+        )}
+      </div>
     );
   }
 
   const data = statusQuery.data;
-  const busy =
-    syncMutation.isPending || data?.status === "QUEUED" || data?.status === "RUNNING";
+  const busy = syncMutation.isPending || data?.status === "QUEUED" || data?.status === "RUNNING";
   const cooldown = data?.retryAfterSeconds ?? 0;
   const failureMessage = syncErrorMessage(data?.errorCode ?? null);
 

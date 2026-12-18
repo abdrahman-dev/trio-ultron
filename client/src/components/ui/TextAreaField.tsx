@@ -27,16 +27,16 @@ export function TextAreaField({
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
-        className={`mt-1 min-h-[88px] w-full rounded-md border bg-surface px-2.5 py-1.5 text-base text-ink transition-colors duration-150 ease-out placeholder:text-muted hover:border-brand disabled:cursor-not-allowed disabled:border-edge disabled:bg-raised disabled:text-muted ${
+        className={`mt-1.5 min-h-[92px] w-full rounded-lg border bg-surface px-3 py-2.5 text-[15px] text-ink transition-colors duration-150 ease-out placeholder:text-muted hover:border-brand disabled:cursor-not-allowed disabled:border-edge disabled:bg-raised disabled:text-muted ${
           error ? "border-danger" : "border-control-edge"
         }`}
       />
       {error ? (
-        <p id={`${id}-error`} role="alert" className="mt-1 text-sm font-medium text-danger">
+        <p id={`${id}-error`} role="alert" className="mt-1.5 text-sm font-medium text-danger">
           {error}
         </p>
       ) : hint ? (
-        <p id={`${id}-hint`} className="mt-1 text-sm text-muted">
+        <p id={`${id}-hint`} className="mt-1.5 text-sm text-muted">
           {hint}
         </p>
       ) : null}

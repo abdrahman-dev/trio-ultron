@@ -9,11 +9,7 @@ import { ProgressBar } from "../../components/ui/ProgressBar";
 import { updateLookingForTeam } from "../../features/auth/api";
 import { authKeys } from "../../features/auth/authKeys";
 import { useAuth } from "../../features/auth/AuthContext";
-import {
-  getGroup,
-  listGroups,
-  type GroupMember,
-} from "../../features/coaching/api";
+import { getGroup, listGroups, type GroupMember } from "../../features/coaching/api";
 import { coachingKeys } from "../../features/coaching/coachingKeys";
 import {
   getTeamCandidates,
@@ -25,8 +21,7 @@ import {
 import { teamKeys } from "../../features/teams/teamKeys";
 import { ApiError } from "../../services/api";
 
-const SECONDARY_LINK_CLASS =
-  "inline-flex min-h-[44px] items-center justify-center rounded-md border border-control-edge bg-surface px-3 py-1.5 text-sm font-semibold text-ink transition-colors duration-150 ease-out hover:bg-soft";
+const SECONDARY_LINK_CLASS = "link-button";
 
 type ReadinessStatus = "eligible" | "ineligible" | "not-shown";
 
@@ -40,7 +35,9 @@ interface StudentReadiness {
 }
 
 function teamErrorMessage(error: unknown): string {
-  return error instanceof ApiError ? error.message : "The team request couldn't be completed. Try again.";
+  return error instanceof ApiError
+    ? error.message
+    : "The team request couldn't be completed. Try again.";
 }
 
 function deriveStudentReadiness(
@@ -164,8 +161,8 @@ function TeamScoreDetails({ title, score }: { title: string; score: TeamScore })
   );
 
   return (
-    <div className="rounded-md border border-edge bg-surface p-4">
-      <h3 className="font-heading text-lg font-bold">{title}</h3>
+    <div className="inset">
+      <h3 className="panel-title">{title}</h3>
       <p className="mt-2 font-heading text-4xl font-extrabold leading-none text-ink">
         {score.score.toFixed(1)}
         <span className="ml-1 text-base font-semibold text-muted">/ 100</span>
@@ -177,7 +174,7 @@ function TeamScoreDetails({ title, score }: { title: string; score: TeamScore })
         {score.members.map((member) => {
           const contribution = contributionByMember.get(member.id);
           return (
-            <li key={member.id} className="rounded-md border border-edge bg-raised p-3">
+            <li key={member.id} className="card">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-semibold text-ink">{member.displayName}</span>
                 <span className="text-sm text-muted">
@@ -323,86 +320,94 @@ export function TeamBuilderPage() {
     candidates.length < 3;
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="font-heading text-3xl font-bold">Team Builder</h1>
-        <p className="mt-2 text-muted">Build a balanced three-person team from your group.</p>
-      </div>
+    <div className="page">
+      <header className="page-head">
+        <h1 className="page-title">Team Builder</h1>
+        <p className="page-lede">Build a balanced three-person team from your group.</p>
+      </header>
 
-      <section className="rounded-md border border-edge bg-raised p-4 sm:p-6">
-        <label className="flex min-h-[44px] items-start gap-3 text-sm font-semibold text-ink">
-          <input
-            type="checkbox"
-            checked={user?.lookingForTeam ?? false}
-            disabled={optInMutation.isPending}
-            onChange={(event) => optInMutation.mutate(event.target.checked)}
-            className="mt-1 h-4 w-4 accent-brand"
-          />
-          <span>
-            Looking for a team
-            <span className="mt-1 block font-normal text-muted">
-              Opt in as a student. You also need a verified handle and a completed sync to be eligible.
+      <div className="team-setup-grid">
+        <section className="panel" aria-labelledby="team-availability-heading">
+          <h2 id="team-availability-heading" className="panel-title">
+            Your availability
+          </h2>
+          <p className="panel-note">Let coaches know whether you are open to joining a team.</p>
+          <label className="mt-4 flex min-h-[44px] items-start gap-3 text-sm font-semibold text-ink">
+            <input
+              type="checkbox"
+              checked={user?.lookingForTeam ?? false}
+              disabled={optInMutation.isPending}
+              onChange={(event) => optInMutation.mutate(event.target.checked)}
+              className="mt-1 h-4 w-4 accent-brand"
+            />
+            <span>
+              Looking for a team
+              <span className="mt-1 block font-normal text-muted">
+                Opt in as a student. You also need a verified handle and a completed sync to be
+                eligible.
+              </span>
             </span>
-          </span>
-        </label>
-        {optInMutation.isError ? (
-          <div className="mt-3">
-            <FormAlert tone="error">{teamErrorMessage(optInMutation.error)}</FormAlert>
-          </div>
-        ) : null}
-      </section>
+          </label>
+          {optInMutation.isError ? (
+            <div className="mt-3">
+              <FormAlert tone="error">{teamErrorMessage(optInMutation.error)}</FormAlert>
+            </div>
+          ) : null}
+        </section>
 
-      <section className="rounded-md border border-edge bg-raised p-4 sm:p-6">
-        <h2 className="font-heading text-lg font-bold">Choose a group</h2>
-        {groupsQuery.isPending ? (
-          <p className="mt-3 text-sm text-muted">Loading groups...</p>
-        ) : groupsQuery.isError ? (
-          <div className="mt-3">
-            <FormAlert tone="error">Groups couldn't be loaded.</FormAlert>
-            <Button variant="secondary" className="mt-3" onClick={() => void groupsQuery.refetch()}>
-              Try again
-            </Button>
-          </div>
-        ) : coachGroups.length === 0 ? (
-          <p className="mt-3 text-sm text-muted">
-            Team suggestions are available to group owners.{" "}
-            <Link to="/groups" className="font-semibold text-brand hover:underline">
-              Open my groups
-            </Link>
-          </p>
-        ) : (
-          <div className="mt-4 max-w-xl">
-            <label htmlFor="team-group" className="block text-sm font-semibold text-ink">
-              Group
-            </label>
-            <select
-              id="team-group"
-              value={activeGroupId}
-              onChange={(event) => changeGroup(event.target.value)}
-              className="mt-1 min-h-[44px] w-full rounded-md border border-control-edge bg-surface px-2.5 py-1.5 text-base text-ink hover:border-brand"
-            >
-              {coachGroups.map((group) => (
-                <option key={group.id} value={group.id}>
-                  {group.name}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
-      </section>
+        <section className="panel">
+          <h2 className="panel-title">Choose a group</h2>
+          {groupsQuery.isPending ? (
+            <p className="mt-3 text-sm text-muted">Loading groups...</p>
+          ) : groupsQuery.isError ? (
+            <div className="mt-3">
+              <FormAlert tone="error">Groups couldn't be loaded.</FormAlert>
+              <Button
+                variant="secondary"
+                className="mt-3"
+                onClick={() => void groupsQuery.refetch()}
+              >
+                Try again
+              </Button>
+            </div>
+          ) : coachGroups.length === 0 ? (
+            <p className="mt-3 text-sm text-muted">
+              Team suggestions are available to group owners.{" "}
+              <Link to="/groups" className="font-semibold text-brand hover:underline">
+                Open my groups
+              </Link>
+            </p>
+          ) : (
+            <div className="mt-4 max-w-xl">
+              <label htmlFor="team-group" className="block text-sm font-semibold text-ink">
+                Group
+              </label>
+              <select
+                id="team-group"
+                value={activeGroupId}
+                onChange={(event) => changeGroup(event.target.value)}
+                className="mt-1.5 min-h-[46px] w-full rounded-[10px] border border-control-edge bg-surface px-3 py-2 text-[15px] text-ink hover:border-brand"
+              >
+                {coachGroups.map((group) => (
+                  <option key={group.id} value={group.id}>
+                    {group.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+        </section>
+      </div>
 
       {activeGroupId ? (
         <>
-          <section
-            aria-labelledby="readiness-heading"
-            className="rounded-md border border-edge bg-raised p-4 sm:p-6"
-          >
-            <h2 id="readiness-heading" className="font-heading text-lg font-bold">
+          <section aria-labelledby="readiness-heading" className="panel">
+            <h2 id="readiness-heading" className="panel-title">
               Member readiness
             </h2>
-            <p className="mt-1 text-sm text-muted">
-              Only STUDENT members who verify a Codeforces handle, complete a sync, and opt in can be
-              selected. This readiness list is visible only to the group owner.
+            <p className="panel-note">
+              Only STUDENT members who verify a Codeforces handle, complete a sync, and opt in can
+              be selected. This readiness list is visible only to the group owner.
             </p>
 
             {groupQuery.isPending || candidatesQuery.isPending ? (
@@ -453,10 +458,7 @@ export function TeamBuilderPage() {
                             : "Not shown";
 
                       return (
-                        <li
-                          key={readiness.member.id}
-                          className="rounded-md border border-edge bg-surface p-3"
-                        >
+                        <li key={readiness.member.id} className="inset">
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <span className="font-semibold text-ink">
                               {readiness.member.displayName}
@@ -494,11 +496,11 @@ export function TeamBuilderPage() {
             )}
           </section>
 
-          <section className="rounded-md border border-edge bg-raised p-4 sm:p-6">
+          <section className="panel">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="font-heading text-lg font-bold">Eligible candidates</h2>
-                <p className="mt-1 text-sm text-muted">Select three members to score a team.</p>
+                <h2 className="panel-title">Eligible candidates</h2>
+                <p className="panel-note">Select three members to score a team.</p>
               </div>
               <Button
                 onClick={() => suggestionMutation.mutate()}
@@ -530,25 +532,22 @@ export function TeamBuilderPage() {
                   </Button>
                 </div>
               ) : candidates.length === 0 ? (
-                <div className="rounded-md border border-edge bg-surface p-6 text-center">
-                  <Users
-                    aria-hidden="true"
-                    size={24}
-                    strokeWidth={1.65}
-                    className="mx-auto text-muted"
-                  />
-                  <h3 className="mt-2 font-heading text-lg font-bold">No eligible candidates yet</h3>
-                  <p className="mt-1 text-sm text-muted">
+                <div className="empty-state">
+                  <span className="empty-state-icon">
+                    <Users aria-hidden="true" size={24} strokeWidth={1.65} />
+                  </span>
+                  <p className="empty-state-title">No eligible candidates yet</p>
+                  <p className="empty-state-text">
                     Members need to opt in, verify their handle, and complete a sync.
                   </p>
-                  <p className="mt-1 text-sm text-muted">
+                  <p className="empty-state-text">
                     {studentReadiness.length > 0
                       ? "Use the member readiness list above to see what each student still needs."
                       : "Add student members to this group, then have them opt in, verify, and sync."}
                   </p>
                   <Link
                     to={`/groups/${activeGroupId}`}
-                    className={`${SECONDARY_LINK_CLASS} mt-4`}
+                    className={`${SECONDARY_LINK_CLASS} empty-state-action`}
                   >
                     Open group members
                   </Link>
@@ -561,10 +560,7 @@ export function TeamBuilderPage() {
                       const selectionDisabled = !selected && selectedMemberIds.length === 3;
 
                       return (
-                        <li
-                          key={candidate.id}
-                          className="rounded-md border border-edge bg-surface p-3"
-                        >
+                        <li key={candidate.id} className="inset">
                           <label className="flex min-h-[44px] items-center gap-3 text-sm text-ink">
                             <input
                               type="checkbox"
@@ -599,11 +595,11 @@ export function TeamBuilderPage() {
             </div>
 
             {insufficientCandidates ? (
-              <div className="mt-4 rounded-md border border-edge bg-surface p-4">
+              <div className="mt-4 inset">
                 <p className="text-sm font-semibold text-ink">
                   At least three eligible candidates are needed to suggest a team.
                 </p>
-                <p className="mt-1 text-sm text-muted">
+                <p className="panel-note">
                   {candidates.length} of 3 candidates ready — {3 - candidates.length} more needed.
                   Members need to opt in, verify their handle, and complete a sync.
                 </p>
@@ -625,9 +621,7 @@ export function TeamBuilderPage() {
                   }
                 }}
                 disabled={
-                  selectedMemberIds.length !== 3 ||
-                  scoreMutation.isPending ||
-                  cooldownRemaining > 0
+                  selectedMemberIds.length !== 3 || scoreMutation.isPending || cooldownRemaining > 0
                 }
                 aria-busy={scoreMutation.isPending}
               >
@@ -648,16 +642,14 @@ export function TeamBuilderPage() {
                   suggestionMutation.data.sufficient ? (
                     <TeamScoreDetails title="Suggested team" score={suggestionMutation.data.team} />
                   ) : (
-                    <div className="rounded-md border border-edge bg-surface p-4">
-                      <h3 className="font-heading text-lg font-bold">
-                        Not enough eligible candidates yet
-                      </h3>
-                      <p className="mt-1 text-sm text-muted">
+                    <div className="inset">
+                      <h3 className="panel-title">Not enough eligible candidates yet</h3>
+                      <p className="panel-note">
                         At least three eligible candidates are needed to suggest a team. This group
                         has {suggestionMutation.data.candidateCount} eligible candidate
                         {suggestionMutation.data.candidateCount === 1 ? "" : "s"}.
                       </p>
-                      <p className="mt-1 text-sm text-muted">
+                      <p className="panel-note">
                         Members need to opt in, verify their handle, and complete a sync.
                       </p>
                     </div>

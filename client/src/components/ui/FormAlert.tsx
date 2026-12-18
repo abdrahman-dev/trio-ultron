@@ -19,7 +19,7 @@ export function FormAlert({ tone, children }: FormAlertProps) {
   return (
     <div
       role={tone === "error" ? "alert" : "status"}
-      className={`flex gap-2 rounded-md border p-3 text-sm font-medium ${TONE_CLASSES[tone]}`}
+      className={`flex gap-2.5 rounded-[12px] border p-3.5 text-sm font-medium leading-relaxed ${TONE_CLASSES[tone]}`}
     >
       <Icon aria-hidden="true" className="mt-0.5 shrink-0" size={18} strokeWidth={1.65} />
       <div>{children}</div>

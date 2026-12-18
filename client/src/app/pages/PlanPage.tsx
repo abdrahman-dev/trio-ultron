@@ -102,9 +102,9 @@ export function PlanPage() {
     const isForbidden = detailsError instanceof ApiError && detailsError.status === 403;
 
     return (
-      <div className="space-y-4">
+      <div className="page">
         {backLink}
-        <div className="rounded-md border border-edge bg-raised p-4">
+        <div className="panel">
           <p className="text-sm text-muted">
             {isForbidden
               ? "Only the group owner can view plan progress."
@@ -135,8 +135,8 @@ export function PlanPage() {
   if (detailsPending) {
     return (
       <div className="space-y-3" aria-hidden="true">
-        <div className="h-10 w-64 rounded-md border border-edge bg-raised" />
-        <div className="h-32 rounded-md border border-edge bg-raised" />
+        <div className="skeleton h-10 w-64 max-w-full" />
+        <div className="skeleton h-32" />
       </div>
     );
   }
@@ -151,31 +151,31 @@ export function PlanPage() {
       : (progressQuery.data?.planStatus ?? "PENDING");
 
   return (
-    <div className="space-y-6">
-      <div>
+    <div className="page">
+      <header className="page-head">
         {backLink}
-        <div className="mt-2 flex flex-wrap items-center gap-3">
-          <h1 className="font-heading text-3xl font-bold">{plan?.title ?? "Plan"}</h1>
+        <div className="mt-1 flex flex-wrap items-center gap-3">
+          <h1 className="page-title">{plan?.title ?? "Plan"}</h1>
           <PlanStatusBadge status={planStatus} />
         </div>
         {plan ? (
-          <p className="mt-2 text-muted">
+          <p className="page-lede">
             {plan.description ?? "No description"} · Deadline: {formatDate(plan.deadline)}
           </p>
         ) : null}
-      </div>
+      </header>
 
       {role === "STUDENT" && studentPlanQuery.data ? (
-        <section className="rounded-md border border-edge bg-raised p-4 sm:p-6">
-          <h2 className="font-heading text-lg font-bold">Your tasks</h2>
+        <section className="panel">
+          <h2 className="panel-title">Your tasks</h2>
           {studentPlanQuery.data.tasks.length === 0 ? (
             <p className="mt-3 text-sm text-muted">No tasks are assigned to you yet.</p>
           ) : (
-            <ul className="mt-3 space-y-2">
+            <ul className="inset-list mt-4">
               {studentPlanQuery.data.tasks.map((task) => (
                 <li
                   key={task.taskId}
-                  className="flex flex-wrap items-center gap-2 rounded-md border border-edge bg-surface p-3"
+                  className="flex flex-wrap items-center gap-2"
                 >
                   <span className="min-w-0 flex-1">
                     <ProblemLink problem={task.problem} />
@@ -189,7 +189,7 @@ export function PlanPage() {
       ) : null}
 
       {role === "COACH" && progressQuery.data ? (
-        <section className="rounded-md border border-edge bg-raised p-4 sm:p-6">
+        <section className="panel">
           {progressQuery.data.groupProgress === null ? (
             <p className="text-sm text-muted">No group tasks yet.</p>
           ) : (
@@ -197,9 +197,9 @@ export function PlanPage() {
           )}
 
           {progressQuery.data.tasks.length === 0 ? null : (
-            <ul className="mt-4 space-y-2">
+            <ul className="inset-list mt-4">
               {progressQuery.data.tasks.map((task) => (
-                <li key={task.taskId} className="rounded-md border border-edge bg-surface p-3">
+                <li key={task.taskId}>
                   <div className="flex flex-wrap items-center gap-2">
                     <ProblemLink problem={task.problem} />
                     <span className="text-sm text-muted">
@@ -226,8 +226,8 @@ export function PlanPage() {
       ) : null}
 
       {canManage && group ? (
-        <section className="rounded-md border border-edge bg-raised p-4 sm:p-6">
-          <h2 className="font-heading text-lg font-bold">Assign problems</h2>
+        <section className="panel">
+          <h2 className="panel-title">Assign problems</h2>
           <div className="mt-4 max-w-xl">
             <AssignTasksForm
               planId={planId}

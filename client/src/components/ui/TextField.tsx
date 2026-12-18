@@ -29,7 +29,7 @@ export function TextField({
       <label htmlFor={id} className="block text-sm font-semibold text-ink">
         {label}
       </label>
-      <div className="relative mt-1">
+      <div className="relative mt-1.5">
         <input
           {...inputProps}
           id={id}
@@ -37,7 +37,7 @@ export function TextField({
           type={isPassword ? (showPassword ? "text" : "password") : type}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
-          className={`min-h-[44px] w-full rounded-md border bg-surface px-2.5 py-1.5 text-base text-ink transition-colors duration-150 ease-out placeholder:text-muted hover:border-brand disabled:cursor-not-allowed disabled:border-edge disabled:bg-raised disabled:text-muted ${
+          className={`min-h-[44px] w-full rounded-lg border bg-surface px-3 py-2 text-[15px] text-ink transition-colors duration-150 ease-out placeholder:text-muted hover:border-brand disabled:cursor-not-allowed disabled:border-edge disabled:bg-raised disabled:text-muted ${
             error ? "border-danger" : "border-control-edge"
           } ${isPassword ? "pr-12" : ""}`}
         />
@@ -47,7 +47,7 @@ export function TextField({
             aria-label={showPassword ? "Hide password" : "Show password"}
             aria-pressed={showPassword}
             onClick={() => setShowPassword((current) => !current)}
-            className="absolute inset-y-0 right-0 inline-flex w-11 items-center justify-center rounded-r-md text-muted transition-colors duration-150 ease-out hover:text-ink"
+            className="absolute inset-y-0 right-0 inline-flex w-11 items-center justify-center rounded-r-[10px] text-muted transition-colors duration-150 ease-out hover:text-ink"
           >
             {showPassword ? (
               <EyeOff aria-hidden="true" size={18} strokeWidth={1.65} />
@@ -58,11 +58,11 @@ export function TextField({
         ) : null}
       </div>
       {error ? (
-        <p id={`${id}-error`} role="alert" className="mt-1 text-sm font-medium text-danger">
+        <p id={`${id}-error`} role="alert" className="mt-1.5 text-sm font-medium text-danger">
           {error}
         </p>
       ) : hint ? (
-        <p id={`${id}-hint`} className="mt-1 text-sm text-muted">
+        <p id={`${id}-hint`} className="mt-1.5 text-sm text-muted">
           {hint}
         </p>
       ) : null}
