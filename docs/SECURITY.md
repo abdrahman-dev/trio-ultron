@@ -1,6 +1,6 @@
 # Trio Security Specification
 
-**Status:** Normative pre-implementation specification (written during preparation, Dec 2026). No application code exists yet; every **MUST** below is an acceptance criterion to implement and test during the sprint, **not** a claim that a control already exists. The Day 5 final version of this file must be updated with the controls actually implemented and the test evidence actually produced, and must not claim controls that do not exist.
+**Status:** Normative specification, now in its end-of-sprint revision (Dec 19, 2026). The application is implemented and deployed, and the notes marked with a date record what is actually implemented and evidenced. Requirements without such a note, and the items listed in §13, are still open and are not claimed as done. The Day 5 final revision must list only the Sprint Core results that passed.
 
 **Language:** **MUST** = release-blocking requirement. **SHOULD** = required unless a documented, dated exception with compensating controls is recorded in section 13. **MAY** = optional.
 
@@ -168,7 +168,7 @@ References: OWASP Authorization Cheat Sheet (deny by default); OWASP API Securit
 
 ### 4.5 Request smuggling, redirects, traversal
 
-- **SEC-4.5.1 (MUST — POST-MVP):** exactly one proxy hop (Nginx → Express on loopback, §8); ambiguous `Content-Length`/`Transfer-Encoding` requests are rejected by Nginx defaults — do not add custom proxy buffering that changes this.
+- **SEC-4.5.1 (MUST — POST-MVP):** exactly one proxy hop (Nginx → Express on loopback, §8); ambiguous `Content-Length`/`Transfer-Encoding` requests are rejected by Nginx defaults — do not add custom proxy buffering that changes this. *Deployment note (Dec 19, 2026): the public path is now Vercel → Quick Tunnel → Nginx → Express, so more than one hop exists in front of Nginx; see §8.3.2 for the trust-proxy implication.*
 - **SEC-4.5.2 (MUST — POST-MVP):** no open redirects: the MVP has no `next`/`returnTo` parameters; if one is ever added it must be an allowlist of internal paths. Post-login navigation is fixed by the SPA router.
 - **SEC-4.5.3 (MUST — POST-MVP):** no user-controlled file paths, uploads, or downloads exist in the MVP; static assets are served only from the client build directory, and dotfiles/`.env` paths are denied at the proxy.
 
@@ -255,6 +255,7 @@ References: Express production best practices (official Express docs); OpenSSH `
 
 - **SEC-8.3.1 (MUST — POST-MVP):** app containers run as non-root users; the server process reads secrets only from its environment (file `0600`, owner = deploy user) and writes nothing to the repository tree at runtime.
 - **SEC-8.3.2 (MUST — POST-MVP):** Express `trust proxy` is enabled **only** for the single Nginx hop (`TRUST_PROXY_HOPS=1` in production, `0` in local development where no Nginx exists), so rate limiting sees real client IPs without trusting spoofed `X-Forwarded-*` from direct callers (none can reach Express per SEC-8.1.1).
+  - *Deployment note (Dec 19, 2026):* the public frontend is served by **Vercel**, which proxies `/api/*` through the existing Cloudflare Quick Tunnel to Nginx → Express. `TRUST_PROXY_HOPS` remains `1`, so Express trusts only the Nginx hop and per-IP limits key on a proxy address instead of each visitor's IP. This narrows per-IP throttling (visitors share proxy buckets) but does not bypass authentication, authorization, or the per-email failure delays. Revisit before any use beyond the sprint.
 
 ### 8.4 HTTPS and reverse proxy
 
@@ -352,7 +353,7 @@ All tests run with Vitest/Supertest against a test database with a **mocked** Co
 | ST-DB-03 | POST-MVP | SEC-6.4 | Inspect every API response shape in tests (auth, members, analytics) | No `passwordHash`/`tokenHash`/session fields anywhere |
 | ST-DB-04 | POST-MVP | SEC-8.6.2 | Restore latest backup into a scratch database on the VPS | Restore succeeds; row counts sane (evidence recorded Day 5, see §11 acceptance) |
 | ST-DB-05 | POST-MVP | SEC-6.5 | Inspect stored rows and API DTOs after a sync | Only TECH §3 fields stored; no CF profile extras/sources/test-level detail; no raw Prisma row serialized |
-| ST-API-01 | CORE | SEC-7.2/7.8 | Burst login/register/challenge beyond configured limits; a second sync while one is queued or running; the 51st queued job globally | 429s at the configured thresholds with `retryAfterSeconds`; the second per-user sync and the over-cap job are refused before any Codeforces call. **Login/register/change-password implemented Dec 17, 2026; challenge limit remains pending** |
+| ST-API-01 | CORE | SEC-7.2/7.8 | Burst login/register/challenge beyond configured limits; a second sync while one is queued or running; the 51st queued job globally | 429s at the configured thresholds with `retryAfterSeconds`; the second per-user sync and the over-cap job are refused before any Codeforces call. **Login/register/change-password (Dec 17, 2026) and the per-user/per-IP challenge and verify limits (Dec 17, 2026) are implemented and tested; the sync admission caps are implemented in the sync module** |
 | ST-API-02 | POST-MVP | SEC-7.3/7.4 | `pageSize=10000`, `page=0`, 20 KB JSON body, 101 problemIds | 400/413 as specified; defaults behave (pageSize 20) |
 | ST-API-03 | POST-MVP | SEC-7.5 | Trigger validation, not-found, conflict, and upstream-failure errors | Standard shape, generic messages, no stack/SQL/upstream text |
 | ST-API-04 | POST-MVP | SEC-7.6 | PUT/DELETE on a GET-only path; POST with `text/plain` | 405 / 400-or-415 before handler logic |
@@ -368,6 +369,8 @@ All tests run with Vitest/Supertest against a test database with a **mocked** Co
 | ST-SUP-02 | CORE | SEC-10.4 | Secret scan over repo + full git history | Zero findings (any past finding = incident per §12) |
 | ST-SUP-03 | POST-MVP | SEC-10.5 | CI workflow file review | `permissions:` least-privilege; no prod secrets in GitHub config |
 | ST-SUP-04 | POST-MVP | SEC-10.2 | Review the sprint's dependency diff | Only official npm registry packages; every new direct dependency has a one-line justification; no single-helper dependency added |
+
+**Deployment notes for CORE rows (Dec 19, 2026):** ST-INF-02 passes over IPv6 - `https://trio-icpc.cloud-ip.cc` serves the VPS with a valid certificate, HSTS, and an HTTP→HTTPS redirect, and the domain resolves to AAAA only because the provider NAT forwards only SSH on IPv4. The Vercel frontend `https://trio-ultron.vercel.app` carries the same security headers and produced no CSP violations in the browser end-to-end run. ST-SUP-02 passed on Dec 19, 2026: neither the working tree nor the full git history contains a secret (only placeholder values in `.env.example`). ST-SUP-01 triage is recorded in §13.
 
 ### Sprint Core (hackathon release gate)
 
@@ -429,7 +432,7 @@ Applies during the sprint and judging window; there is no separate security team
 
 ### Residual risks and decisions still open
 
-1. **HTTPS domain (Sprint Core gate):** SEC-8.4.1 is CORE and gated by ST-INF-02 — TLS valid on the real domain, HTTP redirecting to HTTPS, and HSTS present, verified from outside the VPS. This is why Day 2 owns the domain and hardening work: the `Secure` session cookie (SEC-2.7) cannot function over plain HTTP, so an unavailable domain blocks the Sprint Core set rather than being discovered on Day 5.
+1. **HTTPS domain (Sprint Core gate):** SEC-8.4.1 is CORE and gated by ST-INF-02 — TLS valid on the real domain, HTTP redirecting to HTTPS, and HSTS present, verified from outside the VPS. This is why Day 2 owns the domain and hardening work: the `Secure` session cookie (SEC-2.7) cannot function over plain HTTP, so an unavailable domain blocks the Sprint Core set rather than being discovered on Day 5. *(Dec 19, 2026: verified over IPv6. The provider's NAT blocks IPv4 80/443, so an IPv4-only external check of the domain cannot pass - see item 10.)*
 2. **No MFA, CAPTCHA, or email verification/reset in MVP (confirmed decisions, with production requirements):** accepted for the event scope; compensated by Argon2id cost, pair-scoped progressive throttling (SEC-2.5), generic errors for both login and duplicate registration (SEC-2.4), and CF handle proof for data trust. Password recovery is developer-assisted manual recovery (SEC-2.3), gated by a fresh compile-error challenge on the verified handle — an intentional MVP limitation, **not** production-ready recovery. **Future production requirements:** MFA **mandatory for ADMIN**, **mandatory for COACH before public production use**, **optional for STUDENT**, each introduced only with designed enrolment/recovery. CAPTCHA is not planned without evidence it outperforms throttling for Trio's traffic; revisit triggers for any of these are sustained stuffing defeating throttling, post-MVP production use, or an event requirement.
 3. **Throttling implementation (Dec 17, 2026):** `rate-limiter-flexible` fixed windows allow 60 logins/15 minutes, 20 registrations/hour, and 30 password changes/15 minutes per IP; failed-login pair delays grow 1s→30s and reset on success. In-memory counters (single-instance MVP) reset on restart; the DB-backed sync cooldown (D2) is the durable control. Horizontal scaling would require shared counters — out of scope. Shared-NAT flood exhaustion briefly returns 429 + `Retry-After` for new attempts from that source — bounded, explicit degradation, never a bypass and never a failure-counter increment.
 4. **Session lifetimes are confirmed at 24h absolute / 3h idle** (SEC-2.8, with the recorded AAL2-inactivity exceedance rationale) and **rate-limit numbers** (SEC-7.2) are stated defaults; retuning either requires recording the change here and in tests together. Friction risk accepted: a student returning after >3h idle re-logs in — mitigated by preserve-state/re-login UX, not by a remember-me extension.
@@ -437,6 +440,9 @@ Applies during the sprint and judging window; there is no separate security team
 6. **Env-file secrets on a single VPS** carry the exposure caveats in the OWASP Secrets Management Cheat Sheet (process listing, crash dumps). Accepted for MVP scale with `0600` file permissions, non-root process, and no secret logging; a managed secrets store is out of scope.
 7. **Badge background tints** (D6) and the **challenge problem choice** (TECH D7 env vars, Day 1 CE-visibility probe) remain implementation-time specifics under the constraints above.
 8. **Codeforces-side risks are not controllable:** handle renames/re-registration (mitigated by SEC-5.3), API downtime or VPS blocking (Day 1 probe, D8), and handle-squatting of *unverified* platform accounts (no CF data is trusted or exposed for unverified users, SEC-3.7).
+9. **Dependency audit (Dec 19, 2026):** `npm audit --omit=dev` reports 3 high advisories in `effect` through `@prisma/config` → `prisma` (ReDoS in `Schema.TemplateLiteral`). Reachability: the Prisma CLI runs only in deliberate developer/CI operations on trusted input, never in the API runtime. The offered fix downgrades Prisma to 6.12, a breaking change, so the finding is accepted until Prisma ships a compatible release; it is revisited then.
+10. **Public ingress (Dec 19, 2026):** the hosting provider's NAT forwards only the SSH port on IPv4, so the team domain serves IPv6 clients only. The IPv4-capable public entry is the Vercel frontend, whose `/api/*` proxy depends on the Cloudflare Quick Tunnel staying up; if that container is recreated its hostname changes and the proxy target must be updated in `vercel.json`.
+11. **Session-expiry UX restoration (SEC-2.8) is still pending:** the SPA currently redirects to login without preserving the intended destination or ordinary form state.
 
 ---
 

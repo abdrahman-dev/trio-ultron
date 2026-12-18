@@ -22,6 +22,8 @@ You may use the preparation days to test the Codeforces API from a scratch scrip
 
 Day 1 starts at 6 PM, so it is a half day. Plan it that way. The organizers do not provide a ready domain: the developer registers the free one-year `.xyz` domain on Day 1 so DNS has time to propagate. Public HTTPS is not required on Day 1 — TLS on the team domain lands on Day 2.
 
+**Progress (Dec 19, 2026):** every Day 1–4 implementation item is complete, and the public site is `https://trio-ultron.vercel.app`. Of the P1 list, dark mode and the recent activity feed are shipped; rating history remains. Still open: the Codeforces probe results recorded in `CODEFORCES_API_GUIDE.md`, the Day 5 close-out (final deploy smoke check, Sprint Core evidence, README, demo recording, final submission), the database dump before the Dec 23 wipe, and the remaining GitHub testing issues. The checkboxes below are the original plan; `WORK_LOG.md` is the live state.
+
 ### Day 1, Wed Dec 16: Foundation (6 PM onward)
 - [ ] **Register the team domain** and create its **A record** at the team server (address held by the developer): free one-year `.xyz` from gen.xyz, the registration code came in the team WhatsApp group — never write the code in the repository. Add an AAAA record too if an IPv6 address was given. Do this first so DNS has time to propagate
 - [ ] Create repo, structure, Docker Compose, `.env.example`, `.gitignore`

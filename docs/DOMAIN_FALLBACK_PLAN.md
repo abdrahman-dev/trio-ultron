@@ -2,7 +2,15 @@
 
 **Date:** Dec 18, 2026
 
-**Status:** Production is live at `https://family-duke-posted-overcome.trycloudflare.com`. VPS hardening, GHCR image deployment, migrations, catalogue import, and the ClouDNS DNS-01 certificate are complete. Direct public ports 80/443 still fail at the provider/NAT layer, so the documented emergency Cloudflare Quick Tunnel is the active public ingress.
+**Status (updated Dec 19, 2026):** the public entry is `https://trio-ultron.vercel.app` - Vercel serves the frontend and proxies `/api/*` to the VPS through the Quick Tunnel. The team domain `trio-icpc.cloud-ip.cc` resolves to AAAA only and reaches the VPS directly over IPv6; its IPv4 80/443 remain blocked at the provider/NAT layer. VPS hardening, GHCR image deployment, migrations, catalogue import, and the ClouDNS DNS-01 certificate are complete.
+
+### Update - Dec 19, 2026
+
+- The provider NAT forwards only the SSH port on IPv4, so direct IPv4 ingress to 80/443 cannot be achieved from the team side. The domain's A record was removed and an AAAA record added, so IPv6 clients reach Nginx directly (verified from an external reader service).
+- Vercel's rewrite egress is IPv4-only (proven with an AAAA-only probe returning `DNS_HOSTNAME_EMPTY`), so the Vercel API proxy targets the Quick Tunnel instead of the domain.
+- The Vercel frontend is required because the session cookie is `SameSite=Strict`: the frontend and API must share one origin, so Vercel proxies `/api/*`.
+- `FRONTEND_ORIGIN` on the VPS is `https://trio-ultron.vercel.app`.
+- If the `cloudflared` container is recreated, its hostname changes and the proxy target in `vercel.json` must be updated.
 
 ## 1. Goal
 

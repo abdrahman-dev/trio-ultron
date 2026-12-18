@@ -184,3 +184,13 @@ The authenticated workspace and auth pages carry the Landing's typography and br
 - **Team preference:** the existing `lookingForTeam` control, plus the two other eligibility prerequisites (verified handle and completed sync), with a link to Team Builder.
 - **Security:** a clear path to the existing change-password form. Passwords remain write-only and are never displayed on Profile.
 - **Behavior:** updates use the authenticated `PATCH /users/me` endpoint and existing CSRF handling. Successful updates refresh the shared auth query so the sidebar/top bar and Team Builder stay in sync; failures retain the form and show a plain-language error.
+
+## 17. Dark Theme (shipped Dec 19, 2026)
+
+Dark mode is implemented for the workspace and auth pages through the semantic tokens in `tokens.css` (`[data-theme="dark"]`), not a second set of components.
+
+- **Default and persistence:** light remains the default; the toggle stores the choice in `localStorage` (`trio-theme`) and it is restored before the first render.
+- **Toggle placement:** workspace top bar, workspace mobile menu, and the auth header. It is a 44px icon button labelled "Switch to dark/light theme" with `aria-pressed`, showing a moon in light mode and a sun in dark mode.
+- **Scoping:** the attribute is set on the app shells (`.workspace-shell`, `.app-shell`), so the approved Landing keeps its fixed light brand palette. The browser `theme-color` follows the chosen theme.
+- **Surfaces:** panels stay flat and information-first; borders, muted text, badges, notices, scrollbars, skeletons, and the sticky top bars all use theme-aware values. Warning notices derive their tint from `--warning` with `color-mix` so they stay legible in both themes.
+- **Verification:** every workspace page, the auth pages, and the mobile menu were checked at 1440px and 390px in both themes with no horizontal overflow, no runtime exceptions, and no console errors.

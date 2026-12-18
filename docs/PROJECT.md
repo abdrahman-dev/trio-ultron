@@ -122,6 +122,8 @@ Scheduling and priority are in `ROADMAP.md` (Days 3–4, before P1 where possibl
 3. Dark mode, theme toggle, and dark theme verification
 4. Sync status UI polish (a basic sync indicator is P0)
 
+*Status (Dec 19, 2026): item 2 (recent activity feed) and item 3 (dark mode with a persisted toggle) are shipped; item 1 (rating history) remains.*
+
 ### Conditional stretch proposal (not committed)
 - **My Practice** — a student-facing experience that aggregates assigned tasks, weakness-based recommendations, onboarding/sync status, and direct actions into one view. It is considered only after existing P0 work (including the Day 4 exit criterion), the approved product polish, and the P1 order are complete, and only if sufficient time remains before freeze. It is not part of P0 or P1, is not required for the demo, and is cut first. **Status:** implemented as a client-only `/practice` page on Dec 17 by explicit owner authorization, ahead of the remaining P1 items; no schema, scoring, or API expansion was made.
 

@@ -168,3 +168,14 @@ No sync, verification, or catalogue code may depend on an item below until its p
 - [ ] **`user.status` count:** probe the maximum accepted `count` (the documentation states no default or maximum). Lock the sync page size and the verification recent window to a verified value.
 - [ ] **Catalogue size/latency:** measure the `problemset.problems` response size and latency to set the client timeout and refresh schedule.
 - [ ] **Compile-error visibility:** with a real test account, submit a deliberate compile error and measure how long it takes to appear in `user.status`; this validates the D1 acceptance window in `TECH_STRUCTURE.md` section 9.
+
+## Verified
+
+Probed Dec 16-19, 2026 against the live API from the VPS and the developer machine. Only observed facts are recorded; anything not listed remains open.
+
+- **VPS reachability - verified:** `https://codeforces.com/api` answers from the VPS; the production sync for a real verified handle completed, so the official host is not blocked and `CF_API_BASE_URL` stayed unchanged.
+- **Unknown-handle error - partially verified:** Codeforces answers **HTTP 400** for an unknown handle. The exact `comment` text was not recorded, and the shared client currently maps any non-2xx response to `CFUnavailable`, so the UI reports "Codeforces is unreachable" instead of a handle-not-found message (open follow-up).
+- **Unrated users:** not probed. The four rating fields stay optional in the schemas.
+- **`user.status` count:** not probed. The sync page size stays at its conservative configured value.
+- **Catalogue size/latency - partially verified:** `problemset.problems` imported **11,598 problems in 44.2 s** during the issue #21 catalogue run; the raw response size was not measured.
+- **Compile-error visibility:** challenge creation, supersession, generic failure messages, and rate limits were verified on the live API; the success path (a real compile-error submission appearing in `user.status`) is still pending (issue #11).

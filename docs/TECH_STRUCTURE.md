@@ -4,7 +4,7 @@
 
 | Layer | Choice |
 |---|---|
-| Frontend | React, TypeScript (TSX only), Vite, Tailwind CSS 4 (CSS-first), Recharts, TanStack Query, lucide-react |
+| Frontend | React, TypeScript (TSX only), Vite, Tailwind CSS 4 (CSS-first), TanStack Query, lucide-react |
 | Backend | Node.js **24** (pinned major), Express, TypeScript |
 | DB | PostgreSQL **18**, Prisma ORM **7.x** (latest stable 7 release, exact pin) |
 | Validation | Zod (shared schemas where possible) |
@@ -328,6 +328,7 @@ The server is **1 vCPU, 2 GB RAM, 20 GB disk**. That is the budget every deploym
 **Team server (given by the organizers, Dec 16, 2026).** One Ubuntu machine at Fondation Simafri, **1 vCPU, 2 GB RAM, 20 GB disk**, reachable by SSH with the team key only (no password). Initial login is `root` on a non-standard port; **the address and port are held by the developer and are never written into the repository** — in every document and chat it is "the team server (address held by the developer)". The provider **wipes the server on Dec 23, 2026**: all code must live on GitHub, and anything needed after Dec 23 is exported before then (see `ROADMAP.md` Phase 2). Abuse — mass scanning, crypto mining, anything abusive — means immediate suspension. The team domain is registered by the developer through gen.xyz and pointed at this server with an A record; the first-boot hardening order (non-root sudo user first, then disable root login and passwords) and the root-login exception are in `SECURITY.md` §8.
 
 - Docker Compose: `server`, `client` (static build served by Nginx), `postgres`.
+- Public origin (Dec 19, 2026): the Vercel deployment `https://trio-ultron.vercel.app` serves the client and proxies `/api/*` to the VPS. The team domain reaches the VPS directly over IPv6 (AAAA only) because the provider NAT forwards only SSH on IPv4. `FRONTEND_ORIGIN` names the Vercel origin.
 - **Application images are never built on the VPS.** Build them in GitHub Actions or on the developer machine, push them to a registry, and pull them on the VPS; the box only runs `docker compose pull` plus `up -d`. A build on 2 GB risks the OOM killer taking Postgres down with it.
 - **2 GB swap file** created during the Day 2 hardening, so a spike pages instead of OOM-killing a container.
 - **Docker log rotation** configured (e.g. `json-file` with `max-size: 10m`, `max-file: 3`) so a chatty container cannot fill 20 GB.
