@@ -1,7 +1,8 @@
 # Trio: Domain Fallback Plan
 
-**Date:** Dec 17, 2026  
-**Status:** ClouDNS Free Zone and A record are publicly verified. GitHub Actions successfully built and published both production images to GHCR; VPS deployment and TLS are next.
+**Date:** Dec 18, 2026
+
+**Status:** Production is live at `https://family-duke-posted-overcome.trycloudflare.com`. VPS hardening, GHCR image deployment, migrations, catalogue import, and the ClouDNS DNS-01 certificate are complete. Direct public ports 80/443 still fail at the provider/NAT layer, so the documented emergency Cloudflare Quick Tunnel is the active public ingress.
 
 ## 1. Goal
 
@@ -31,9 +32,9 @@ Nginx on the team VPS (ports 80 and 443)
 
 Use **DuckDNS** as the first fallback and **sslip.io** as the second fallback. Use a **Cloudflare Quick Tunnel** only as an emergency demo URL. Vercel remains optional for the frontend, but is not necessary for this deployment.
 
-## Implementation Record — Dec 17, 2026
+## Implementation Record — Dec 17–18, 2026
 
-### Completed
+### DNS completed — Dec 17
 
 1. The owner used the existing hackathon-sponsored six-month **ClouDNS Premium** account; no additional DNS provider account was created.
 2. The owner created a **Free Zone** with the public hostname **`trio-icpc.cloud-ip.cc`**.
@@ -43,7 +44,21 @@ Use **DuckDNS** as the first fallback and **sslip.io** as the second fallback. U
 
 The VPS IPv4 address is intentionally not repeated in this committed document: it remains in the local-only `HANDOFF_FOR_EXTERNAL_AI.md`, following the repository rule for server addresses. Its appearance in public DNS is expected and does not make it a credential.
 
-### Production Docker and CI prepared (files only)
+### VPS hardening and deployment completed — Dec 18
+
+1. Created the non-root **`trio`** sudo user with the existing team SSH key, proved a fresh key-based SSH session and `sudo`, and only then disabled root and password SSH login and reloaded sshd. The original session was preserved during the change, so no reboot or recovery access was needed.
+2. Enabled **UFW** with IPv4/IPv6 rules for the organizer-approved external SSH port, internal `22/tcp`, `80/tcp`, and `443/tcp`. The provider forwards the approved external SSH port to sshd on internal 22, which is why both SSH rules are required; direct public 22 timed out. PostgreSQL and Express remain private to the Compose network.
+3. Added a persistent **2 GB `/swapfile`** and installed/enabled Ubuntu's **`docker.io`** and **`docker-compose-v2`** packages. Docker is enabled for startup; no application image was built on the VPS or developer machine.
+4. Created **`/opt/trio`**, copied `docker-compose.yml` and `docker-compose.prod.yml`, and created the VPS-only `.env` with a generated PostgreSQL password and Codeforces verification problem **4A**. No environment file, password, server address, SSH port, or key was committed.
+5. Pulled the PostgreSQL, Certbot, and GHCR server/client images published by GitHub Actions. Started PostgreSQL and applied all Prisma migrations with `prisma migrate deploy` before starting the application.
+6. Issued a Let's Encrypt certificate for **`trio-icpc.cloud-ip.cc`** using a manual Certbot **DNS-01** challenge and the ClouDNS `_acme-challenge` TXT record. DNS-01 was necessary because public port 80 returned a provider-generated 404 instead of reaching the VPS. The certificate expires **Mar 18, 2027**, after this temporary VPS is wiped.
+7. Started `trio-postgres-1`, `trio-server-1`, and `trio-client-1`; PostgreSQL and Express became healthy and Nginx served the local HTTPS endpoint. Local `GET /api/v1/health` returned **200** with `{ "data": { "status": "ok" } }`.
+8. Rechecked direct public ingress: port 80 returned the same external 404 and port 443 did not complete a TLS handshake with this VPS. Kept UFW and the containers unchanged rather than repeatedly rebooting or reissuing the certificate.
+9. Started the **`trio-cloudflared`** container against the Nginx HTTP listener, changed the VPS-only `FRONTEND_ORIGIN` to the generated Quick Tunnel origin, and recreated Express. The active public URL is **https://family-duke-posted-overcome.trycloudflare.com**. The tunnel and other containers must stay running; recreating a Quick Tunnel can change the hostname and requires the same origin update.
+10. Browser production checks passed the landing page, `/register` deep link, register → login → authenticated Dashboard reload → logout, and same-origin API requests. Logout returned 200 through the CSRF-protected mutation, and no session token appeared in `localStorage`.
+11. Ran the deliberate catalogue import inside the deployed server container. Problem Hub then returned **11,598 problems across 967 pages**, loaded all tags, and returned 200 for its problem list, tags, and recommendations requests. Recommendations were empty for the new smoke account because it had not yet verified/synced a Codeforces handle.
+
+### Production Docker and CI prepared — Dec 17
 
 - `server/Dockerfile` builds the Prisma client and TypeScript server, then retains the production dependencies, migrations, source needed by Prisma/catalogue commands, and compiled server.
 - `client/Dockerfile` builds React and packages the static files with Nginx; `client/nginx.conf` defines the same-origin `/api/` proxy, SPA fallback, security headers, HTTPS redirect, and HSTS for `trio-icpc.cloud-ip.cc`.
@@ -52,14 +67,14 @@ The VPS IPv4 address is intentionally not repeated in this committed document: i
 - `.github/workflows/ci.yml` retains the existing checks, then builds both images on every push/pull request. Pushes to `main` also publish `latest` and commit-SHA tags to GitHub Container Registry (GHCR); pull-request images are built but not published.
 - `prisma` and `tsx` moved from server development dependencies to production dependencies so the same image can run deliberate migrations and the existing catalogue-import command. No package or runtime service was added.
 - GitHub Actions run [`50103343815`](https://github.com/abdrahman-dev/trio-ultron/actions/runs/50103343815) completed successfully on commit `79279aa`: the existing `check` job and both `Build and publish client image` / `Build and publish server image` jobs passed.
-- GHCR now has `ghcr.io/abdrahman-dev/trio-server` and `ghcr.io/abdrahman-dev/trio-client`, tagged with `latest` and the full commit SHA. No Docker build or image pull ran on the developer machine; the images have not been pulled to the VPS yet.
+- GHCR has `ghcr.io/abdrahman-dev/trio-server` and `ghcr.io/abdrahman-dev/trio-client`, tagged with `latest` and the full commit SHA. No Docker build ran on the developer machine or VPS; the published images were pulled and deployed on the VPS on Dec 18.
 
-### Not done yet
+### Current limitations and remaining production checks
 
-- The prepared Nginx and production application containers have not been deployed on the VPS.
-- No Let's Encrypt certificate has been requested yet.
-- HTTP → HTTPS redirect and HSTS have not been enabled or verified yet.
-- The public register/login, Codeforces, coaching, and Team Builder smoke checks have not been run yet.
+- Direct ClouDNS ingress remains blocked at the provider/NAT layer even though its certificate and local Nginx HTTPS endpoint are valid. The Quick Tunnel is therefore the submitted public path for now, not proof that direct ports 80/443 were fixed.
+- The manual DNS-01 certificate has no authentication hook, so the original webroot autorenewal plan is not reliable without restoring direct port 80 or adding a ClouDNS DNS hook. Its Mar 18, 2027 expiry is safely after the Dec 23 VPS wipe.
+- Public Codeforces handle verification/sync, coaching, and Team Builder smoke checks remain; their implementation was already browser-tested locally.
+- Repeated Helmet/Nginx security headers are harmless. No application code, dependency, schema, or infrastructure file changed during this deployment.
 
 ## 3. Options Compared
 
@@ -109,7 +124,7 @@ There is no need to wait an arbitrary 24–48 hours. Continue when authoritative
 This is deployment work, not a change to the application architecture:
 
 1. Complete the documented SSH hardening while preserving the existing root session until the non-root sudo session is proven.
-2. Add the planned 2 GB swap and default-deny firewall; expose only the organizer-assigned SSH port, 80, and 443.
+2. Add the planned 2 GB swap and default-deny firewall; allow the organizer-assigned external SSH port, internal 22/tcp (the provider's forwarding target), 80, and 443. Do not expose PostgreSQL or Express.
 3. Run PostgreSQL, Express, and Nginx with Docker Compose. Do not publish PostgreSQL or Express directly to the internet.
 4. Let GitHub Actions build `ghcr.io/abdrahman-dev/trio-server` and `ghcr.io/abdrahman-dev/trio-client` after the checks pass. Make both GHCR packages public after their first publication, or authenticate the VPS with a locally stored read-only registry credential; never commit that credential.
 5. Copy `docker-compose.yml`, `docker-compose.prod.yml`, and the production `.env` to the VPS. Set `FRONTEND_ORIGIN=https://trio-icpc.cloud-ip.cc`, use the Compose service name `postgres` as the database host in `DATABASE_URL` (not `localhost`), and retain `TRUST_PROXY_HOPS=1` as supplied by the production override.
@@ -126,6 +141,10 @@ This is deployment work, not a change to the application architecture:
 No serverless migration, managed database, new runtime dependency, or second public API origin is introduced. There is no automatic VPS deployment from CI: after verifying an Actions run, the operator pulls its published images and runs Compose deliberately.
 
 ### Step 4 — Issue and verify TLS
+
+**Actual Dec 18 deployment:** manual **DNS-01** replaced standalone HTTP-01 because the provider returned its own 404 on public port 80. The operator added the requested `_acme-challenge` TXT value in ClouDNS, completed issuance, and verified the local Nginx certificate/health endpoint. The public TXT record is not a credential.
+
+The standalone HTTP-01 commands below remain the normal path once direct port 80 reaches the VPS:
 
 1. Before starting Nginx, use the prepared Certbot container in standalone mode to issue the initial certificate through HTTP-01. Replace the email placeholder with the owner's email:
 
@@ -152,7 +171,7 @@ No serverless migration, managed database, new runtime dependency, or second pub
    docker compose -f docker-compose.yml -f docker-compose.prod.yml kill --signal HUP client
    ```
 
-   Do not use `--service-ports` for webroot renewal; Nginx already owns port 80. Run Certbot's dry-run renewal check as deployment evidence. The 90-day certificate comfortably covers judging, but renewal must still be automatic and functional.
+   Do not use `--service-ports` for webroot renewal; Nginx already owns port 80. Run Certbot's dry-run renewal check as deployment evidence when direct ingress works. The current manual DNS-01 certificate instead needs a ClouDNS authentication hook for unattended renewal; without that hook, webroot autorenewal is not considered functional. Its 90-day lifetime covers judging and the Dec 23 VPS wipe, so this limitation does not block the current demo.
 7. Run the existing catalogue import deliberately after migration and startup when the production database needs its initial problem catalogue:
 
    ```sh
@@ -195,15 +214,15 @@ Use this if both ClouDNS and DuckDNS are unavailable or certificate issuance is 
 4. If Let's Encrypt reports a shared-domain rate limit, try the equivalent `nip.io` hostname rather than repeatedly submitting the same failing order.
 5. Keep the real IP-based URL in local deployment configuration and the local-only handoff; committed files use a placeholder because the server address must not be committed.
 
-### Emergency — Cloudflare Quick Tunnel
+### Emergency — Cloudflare Quick Tunnel (active since Dec 18)
 
-Use this only if normal inbound HTTP-01 cannot be made to work in time.
+Normal inbound HTTP/HTTPS did not reach the VPS in time, so this documented emergency path is now the active public ingress.
 
-1. Run `cloudflared` on the VPS and point it at the local Nginx HTTP listener.
-2. Use the generated `trycloudflare.com` HTTPS URL as the temporary frontend origin.
-3. Verify the complete authenticated flow and keep the tunnel process supervised and running throughout the demo.
-4. Record the temporary URL locally and expect it to change if the tunnel is recreated.
-5. Replace it with ClouDNS, DuckDNS, sslip.io, or gen.xyz before judging whenever possible; Quick Tunnel has no uptime guarantee and is documented for testing/development.
+1. The `trio-cloudflared` Docker container runs on the VPS and points at the Nginx HTTP listener on the Compose network.
+2. The generated URL **https://family-duke-posted-overcome.trycloudflare.com** is the exact `FRONTEND_ORIGIN` in the VPS-only `.env`; Express was recreated after that change. Browser and API stay on this one origin, preserving the Strict session-cookie model.
+3. Register → login → authenticated reload → logout, `/api/v1/health`, and Problem Hub were verified through this URL. Keep `cloudflared` and the application containers running throughout judging.
+4. Expect the hostname to change if the Quick Tunnel is recreated. In that case, update `FRONTEND_ORIGIN`, recreate Express, and repeat the authentication/health checks before sharing the new URL. Closing the operator's local PowerShell window does not stop the remote containers.
+5. Replace it with repaired ClouDNS ingress, DuckDNS, sslip.io, or gen.xyz before judging if a stable inbound path becomes available; Quick Tunnel has no uptime guarantee. Do not disrupt the working tunnel merely to retry the provider connection.
 
 ### Optional — Vercel frontend
 
@@ -240,12 +259,11 @@ This is deliberately not the primary plan: it adds another proxy and platform wh
 
 ## 8. Approved Implementation Order
 
-The selected direction is approved; implementation remains separate from this documentation change:
-
-1. **Owner — done:** created the Free Zone and configured `trio-icpc.cloud-ip.cc` in the existing ClouDNS account.
-2. **Agent — DNS checks and repository configuration done, deployment next:** verified the public A record and reachability on ports 80/443; prepared Docker, Nginx, Compose, and GHCR CI; review/push them and prepare the VPS next.
-3. **Agent — pending:** issue TLS, enable redirect and HSTS, and verify the public app.
-4. **Both — later:** keep or replace the fallback with gen.xyz after it becomes active.
+1. **Owner — done Dec 17:** created the Free Zone and configured `trio-icpc.cloud-ip.cc` in the existing ClouDNS account.
+2. **Agent — done Dec 17:** verified the public A record, prepared Docker/Nginx/Compose and GHCR CI, and confirmed successful publication of both application images.
+3. **Owner and agent — done Dec 18:** hardened SSH/UFW, added persistent swap, installed Docker/Compose, configured `/opt/trio`, pulled images, applied migrations, issued the DNS-01 certificate, started healthy application containers, imported the catalogue, and enabled the Quick Tunnel.
+4. **Agent — core smoke checks done Dec 18:** verified the public health endpoint, register/login/reload/logout, and populated Problem Hub. Codeforces verification/sync, coaching, and Team Builder remain public smoke checks.
+5. **Both — before/through judging:** keep the tunnel running, complete remaining smoke checks and forms, and replace the ingress only if a stable direct path is proven. Export and verify a database dump before the Dec 23 wipe; gen.xyz remains a later canonical-domain option.
 
 ## 9. Sources
 
