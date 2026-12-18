@@ -14,7 +14,7 @@ import {
   X,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { Link, Navigate, NavLink, Outlet, useLocation } from "react-router-dom";
 import { TrioMark, TrioMarkDefinitions } from "../../features/landing/TrioMark";
 import { useAuth } from "../../features/auth/AuthContext";
 import { ThemeToggle } from "../../features/theme/ThemeToggle";
@@ -55,6 +55,8 @@ function currentSection(pathname: string): string {
   if (pathname.startsWith("/profile")) return "Profile";
   if (pathname.startsWith("/codeforces")) return "Codeforces account";
   if (pathname.startsWith("/change-password")) return "Change password";
+  if (pathname === "/login") return "Log in";
+  if (pathname === "/register") return "Create account";
 
   return (
     ALL_WORKSPACE_LINKS.find((link) =>
@@ -128,6 +130,25 @@ export function AppLayout() {
 
   if (location.pathname === "/") return <Outlet />;
 
+  if (status === "loading") {
+    return (
+      <div className="app-loading" role="status" aria-live="polite">
+        <TrioMarkDefinitions />
+        <span className="app-loading-mark">
+          <TrioMark />
+        </span>
+        <p className="app-loading-text">Checking your session</p>
+      </div>
+    );
+  }
+
+  if (
+    status === "authenticated" &&
+    (location.pathname === "/login" || location.pathname === "/register")
+  ) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
   if (status === "authenticated" && user) {
     const initial = user.displayName.trim().charAt(0).toUpperCase() || "T";
 
@@ -155,13 +176,15 @@ export function AppLayout() {
               <div className="workspace-cf-heading">
                 <Link2 aria-hidden="true" size={17} strokeWidth={1.75} />
                 <span>Codeforces</span>
-                <span className={`status-dot${user.cfVerified ? " is-verified" : ""}`}>
-                  <span className="sr-only">{user.cfVerified ? "Verified" : "Not verified"}</span>
+                <span className={`workspace-cf-pill${user.cfVerified ? " is-verified" : ""}`}>
+                  {user.cfVerified ? "Verified" : "Not connected"}
                 </span>
               </div>
-              <p className="workspace-cf-handle">{user.cfHandle ?? "No handle connected"}</p>
+              {user.cfVerified && user.cfHandle ? (
+                <p className="workspace-cf-handle">{user.cfHandle}</p>
+              ) : null}
               <Link to="/codeforces" className="workspace-cf-link">
-                {user.cfVerified ? "Manage account" : "Connect your handle"}
+                {user.cfVerified ? "Manage account" : "Connect Codeforces"}
               </Link>
             </div>
             <NavLink
@@ -309,18 +332,12 @@ export function AppLayout() {
           </Link>
           <div className="auth-header-actions">
             <ThemeToggle />
-            {status === "loading" ? (
-              <div aria-hidden="true" className="skeleton h-10 w-40" />
-            ) : (
-              <>
-                <Link to="/login" className="link-button link-button-ghost">
-                  Log in
-                </Link>
-                <Link to="/register" className="link-button link-button-primary">
-                  Create account
-                </Link>
-              </>
-            )}
+            <Link to="/login" className="link-button link-button-ghost">
+              Log in
+            </Link>
+            <Link to="/register" className="link-button link-button-primary">
+              Create account
+            </Link>
           </div>
         </div>
       </header>
@@ -331,7 +348,7 @@ export function AppLayout() {
 
       <footer className="auth-footer">
         <span>{PRODUCT_NAME} · BATU ICPC</span>
-        <span>Built for students and coaches.</span>
+        <span>Practice with purpose.</span>
       </footer>
     </div>
   );

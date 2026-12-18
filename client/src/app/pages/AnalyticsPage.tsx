@@ -83,6 +83,21 @@ function TopicRow({ topic }: { topic: TopicStats }) {
   );
 }
 
+function TopicsEmptyState() {
+  return (
+    <div className="empty-state">
+      <span className="empty-state-icon">
+        <BarChart3 aria-hidden="true" size={24} strokeWidth={1.65} />
+      </span>
+      <p className="empty-state-title">No submissions yet</p>
+      <p className="empty-state-text">Verify your handle and sync Codeforces to see topic stats.</p>
+      <Link to="/codeforces" className="link-button empty-state-action">
+        Connect Codeforces
+      </Link>
+    </div>
+  );
+}
+
 export function AnalyticsPage() {
   const analyticsQuery = useQuery({
     queryKey: analyticsKeys.me,
@@ -135,7 +150,7 @@ export function AnalyticsPage() {
                     </Link>
                   ))
                 ) : (
-                  <p className="text-sm text-muted">Not enough data yet</p>
+                  <TopicsEmptyState />
                 )}
               </div>
             </div>
@@ -149,7 +164,7 @@ export function AnalyticsPage() {
                     </Badge>
                   ))
                 ) : (
-                  <p className="text-sm text-muted">Not enough data yet</p>
+                  <TopicsEmptyState />
                 )}
               </div>
             </div>
@@ -162,18 +177,7 @@ export function AnalyticsPage() {
               Topics
             </h2>
             {analyticsQuery.data.topics.length === 0 ? (
-              <div className="empty-state">
-                <span className="empty-state-icon">
-                  <BarChart3 aria-hidden="true" size={24} strokeWidth={1.65} />
-                </span>
-                <p className="empty-state-title">No submissions yet</p>
-                <p className="empty-state-text">
-                  Verify your handle and sync Codeforces to see topic stats.
-                </p>
-                <Link to="/codeforces" className="link-button empty-state-action">
-                  Connect Codeforces
-                </Link>
-              </div>
+              <TopicsEmptyState />
             ) : (
               <ul className="grid gap-3 lg:grid-cols-2">
                 {analyticsQuery.data.topics.map((topic) => (

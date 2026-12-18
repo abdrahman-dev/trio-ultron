@@ -143,7 +143,7 @@ export function VerifyHandlePanel() {
             disabled={challengeMutation.isPending}
             aria-busy={challengeMutation.isPending}
           >
-            {challengeMutation.isPending ? "Preparing..." : "Start verification"}
+            {challengeMutation.isPending ? "Preparing..." : "Verify handle"}
           </Button>
         </form>
       ) : (

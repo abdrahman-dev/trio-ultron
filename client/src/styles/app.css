@@ -247,6 +247,68 @@
   box-shadow: 0 0 0 3px var(--success-bg);
 }
 
+.workspace-cf-pill {
+  margin-left: auto;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--raised);
+  color: var(--neutral-500);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.workspace-cf-pill.is-verified {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.app-loading {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.app-loading-mark svg {
+  width: 56px;
+  height: auto;
+  animation: app-loading-float 1.6s ease-in-out infinite;
+}
+
+.app-loading-text {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+@keyframes app-loading-float {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.85;
+  }
+
+  50% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-loading-mark svg {
+    animation: none;
+  }
+}
+
 .workspace-cf-handle {
   overflow: hidden;
   margin: 9px 0 0;
@@ -831,6 +893,10 @@
   line-height: 1.45;
 }
 
+.cf-sync-locked-status {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
 .cf-sync-locked-action {
   min-height: 44px;
   display: inline-flex;
@@ -1296,10 +1362,21 @@
   gap: 20px;
 }
 
-.profile-email-field input {
-  background: var(--raised);
+.profile-signin-email {
+  margin: 12px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
   color: var(--muted);
-  cursor: default;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.profile-signin-email strong {
+  color: var(--ink);
+  font-weight: 650;
+  overflow-wrap: anywhere;
 }
 
 .profile-preference {

@@ -23,6 +23,7 @@ export function RecentActivityPanel() {
   const activityQuery = useQuery({
     queryKey: analyticsKeys.activity(ACTIVITY_LIMIT),
     queryFn: ({ signal }) => getMyActivity(ACTIVITY_LIMIT, signal),
+    retry: 1,
   });
 
   const items = activityQuery.data?.items ?? [];

@@ -46,7 +46,10 @@ export function GroupsPage() {
                 <Users aria-hidden="true" size={24} strokeWidth={1.65} />
               </span>
               <p className="empty-state-title">No groups yet</p>
-              <p className="empty-state-text">Create a group, then add students by email.</p>
+              <p className="empty-state-text">
+                Create a group, then add students by email. Each group holds your training plans,
+                the assigned problems, and every member&apos;s progress.
+              </p>
             </div>
           ) : (
             <ul className="space-y-2">

@@ -10,7 +10,7 @@ import {
   SlidersHorizontal,
   X,
 } from "lucide-react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { TextField } from "../../components/ui/TextField";
@@ -30,6 +30,10 @@ const EMPTY_FILTERS: ProblemFilters = {
   ratingMin: "",
   ratingMax: "",
 };
+
+const DEFAULT_RATING_MIN = "800";
+const DEFAULT_RATING_MAX = "1600";
+const TAGS_VISIBLE_LIMIT = 12;
 
 const TAG_QUERY_PARAM = "tag";
 
@@ -56,7 +60,7 @@ function ProblemCard({ problem }: { problem: Problem | RecommendedProblem }) {
             {problem.name}
           </h3>
           <p className="mt-1 text-sm text-muted">
-            {problem.rating === null ? "Unrated" : `Rating ${problem.rating}`}
+            {problem.rating === null ? "New" : `Rating ${problem.rating}`}
             {"score" in problem ? ` · Score ${problem.score.toFixed(2)}` : ""}
           </p>
         </div>
@@ -94,13 +98,18 @@ export function ProblemsPage() {
   const [draftFilters, setDraftFilters] = useState<ProblemFilters>(() => ({
     ...EMPTY_FILTERS,
     tags: initialTags,
+    ratingMin: DEFAULT_RATING_MIN,
+    ratingMax: DEFAULT_RATING_MAX,
   }));
   const [filters, setFilters] = useState<ProblemFilters>(() => ({
     ...EMPTY_FILTERS,
     tags: initialTags,
+    ratingMin: DEFAULT_RATING_MIN,
+    ratingMax: DEFAULT_RATING_MAX,
   }));
   const [page, setPage] = useState(1);
   const [tagSearch, setTagSearch] = useState("");
+  const [showAllTags, setShowAllTags] = useState(false);
   const [ratingError, setRatingError] = useState("");
   const ratingMinRef = useRef<HTMLInputElement>(null);
 
@@ -142,6 +151,7 @@ export function ProblemsPage() {
   const visibleTags = (tagsQuery.data ?? []).filter((tag) =>
     tag.toLowerCase().includes(normalizedTagSearch),
   );
+  const displayedTags = showAllTags ? visibleTags : visibleTags.slice(0, TAGS_VISIBLE_LIMIT);
 
   function updateTagParams(tags: string[]) {
     const nextParams = new URLSearchParams(search);
@@ -193,6 +203,34 @@ export function ProblemsPage() {
     }));
   }
 
+  const normalizedDraft: ProblemFilters = {
+    ...draftFilters,
+    search: draftFilters.search.trim(),
+  };
+  const invalidRatingRange = Boolean(
+    normalizedDraft.ratingMin &&
+    normalizedDraft.ratingMax &&
+    Number(normalizedDraft.ratingMin) > Number(normalizedDraft.ratingMax),
+  );
+
+  // Apply filter changes shortly after typing stops; an invalid rating range waits for Apply.
+  useEffect(() => {
+    if (invalidRatingRange) {
+      return;
+    }
+
+    const handle = window.setTimeout(() => {
+      setFilters((current) =>
+        JSON.stringify(current) === JSON.stringify(normalizedDraft) ? current : normalizedDraft,
+      );
+      setPage(1);
+      updateTagParams(normalizedDraft.tags);
+    }, 400);
+
+    return () => window.clearTimeout(handle);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [normalizedDraft.search, normalizedDraft.ratingMin, normalizedDraft.ratingMax, normalizedDraft.tags, search]);
+
   return (
     <div className="page">
       <header className="page-head">
@@ -234,6 +272,9 @@ export function ProblemsPage() {
             <p className="empty-state-text">
               Sync your submissions to build your weak-topic profile, then check again.
             </p>
+            <Link to="/codeforces" className="link-button empty-state-action">
+              Connect Codeforces
+            </Link>
           </div>
         ) : (
           <ul className="grid gap-2 lg:grid-cols-2">
@@ -346,7 +387,10 @@ export function ProblemsPage() {
                 id="problem-tag-search"
                 type="search"
                 value={tagSearch}
-                onChange={(event) => setTagSearch(event.target.value)}
+                onChange={(event) => {
+                  setTagSearch(event.target.value);
+                  setShowAllTags(false);
+                }}
                 placeholder="Find a tag..."
                 autoComplete="off"
               />
@@ -361,12 +405,7 @@ export function ProblemsPage() {
               ) : null}
             </div>
 
-            <div
-              className="problem-tag-list-scroll"
-              role="region"
-              aria-label="Problem tag options"
-              tabIndex={0}
-            >
+            <div role="group" aria-label="Problem tag options">
               {tagsQuery.isPending ? (
                 <div className="problem-tag-options" role="status" aria-live="polite">
                   <span className="sr-only">Loading tags</span>
@@ -390,7 +429,7 @@ export function ProblemsPage() {
                 </div>
               ) : (
                 <ul className="problem-tag-options">
-                  {visibleTags.map((tag) => {
+                  {displayedTags.map((tag) => {
                     const selected = draftFilters.tags.includes(tag);
                     return (
                       <li key={tag}>
@@ -409,6 +448,11 @@ export function ProblemsPage() {
                 </ul>
               )}
             </div>
+            {visibleTags.length > TAGS_VISIBLE_LIMIT ? (
+              <Button variant="ghost" onClick={() => setShowAllTags((current) => !current)}>
+                {showAllTags ? "Show fewer topics" : `Show all topics (${visibleTags.length})`}
+              </Button>
+            ) : null}
           </div>
 
           <div className="problem-filter-actions">

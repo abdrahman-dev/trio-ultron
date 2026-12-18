@@ -228,7 +228,7 @@ export function LandingPage() {
               </div>
               <p className="hero-note">
                 <CheckCircle2 aria-hidden="true" />
-                Built for BATU ICPC students and coaches
+                Built by BATU ICPC competitors
               </p>
             </div>
             <HeroMark />
@@ -519,7 +519,7 @@ export function LandingPage() {
               <TrioMark />
               {PRODUCT_NAME}
             </Link>
-            <span>Built for BATU ICPC students and coaches.</span>
+            <span>Practice with purpose.</span>
           </div>
           <div className="footer-meta">Hackathon project · BATU ICPC</div>
         </div>

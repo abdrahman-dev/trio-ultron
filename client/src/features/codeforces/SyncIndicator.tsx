@@ -25,9 +25,10 @@ function syncErrorMessage(errorCode: string | null): string | null {
 
 interface SyncIndicatorProps {
   focusVerification?: boolean;
+  showAction?: boolean;
 }
 
-export function SyncIndicator({ focusVerification = false }: SyncIndicatorProps) {
+export function SyncIndicator({ focusVerification = false, showAction = true }: SyncIndicatorProps) {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const statusQuery = useQuery({
@@ -58,35 +59,23 @@ export function SyncIndicator({ focusVerification = false }: SyncIndicatorProps)
 
   if (!user?.cfVerified) {
     const message = focusVerification
-      ? "Complete step 1 first, then return here and select Sync now to import your submissions."
+      ? "Import your results once your handle is verified."
       : "Verify your handle to enable sync.";
 
     return (
-      <div className={`cf-sync-locked${focusVerification ? "" : " cf-sync-locked-compact"}`}>
+      <div
+        className={`cf-sync-locked${focusVerification ? "" : " cf-sync-locked-compact"}${
+          showAction ? "" : " cf-sync-locked-status"
+        }`}
+      >
         {focusVerification ? (
           <>
             <p className="text-sm text-muted">{message}</p>
-            <Button
-              variant="secondary"
-              onClick={() => {
-                const panel = document.getElementById("cf-verification-panel");
-                const handleInput = document.getElementById("cf-handle");
-                panel?.scrollIntoView({
-                  block: "center",
-                  behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-                    ? "auto"
-                    : "smooth",
-                });
-                if (handleInput instanceof HTMLInputElement) {
-                  handleInput.focus({ preventScroll: true });
-                } else {
-                  panel?.focus({ preventScroll: true });
-                }
-              }}
-            >
-              Go to handle verification
-              <ArrowRight aria-hidden="true" size={16} strokeWidth={1.75} />
+            <Button variant="secondary" disabled>
+              <RefreshCw aria-hidden="true" size={16} strokeWidth={1.65} />
+              Sync now
             </Button>
+            <p className="text-xs text-muted">Sync unlocks after your handle is verified.</p>
           </>
         ) : (
           <>
@@ -97,10 +86,12 @@ export function SyncIndicator({ focusVerification = false }: SyncIndicatorProps)
               <strong>Codeforces sync</strong>
               <p>{message}</p>
             </div>
-            <Link to="/codeforces" className="cf-sync-locked-action">
-              Verify handle
-              <ArrowRight aria-hidden="true" size={15} strokeWidth={1.75} />
-            </Link>
+            {showAction ? (
+              <Link to="/codeforces" className="cf-sync-locked-action">
+                Connect Codeforces
+                <ArrowRight aria-hidden="true" size={15} strokeWidth={1.75} />
+              </Link>
+            ) : null}
           </>
         )}
       </div>

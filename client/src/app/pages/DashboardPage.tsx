@@ -8,7 +8,6 @@ import {
   CircleAlert,
   ClipboardList,
   CloudOff,
-  ShieldAlert,
   Users,
   UsersRound,
 } from "lucide-react";
@@ -68,11 +67,11 @@ export function DashboardPage() {
   if (user) {
     if (!user.cfVerified) {
       nextStep = {
-        title: "Verify your Codeforces handle",
+        title: "Connect your Codeforces account",
         description:
           "Confirm ownership with a one-time compile-error challenge so Trio can use your real submissions.",
         to: "/codeforces",
-        cta: "Verify handle",
+        cta: "Connect Codeforces",
       };
     } else if (syncStatusQuery.isPending) {
       nextStepPending = true;
@@ -119,22 +118,12 @@ export function DashboardPage() {
             Your next step, assigned tasks, and every module in one place.
           </p>
         </div>
-        <SyncIndicator />
+        <SyncIndicator showAction={false} />
       </header>
 
       {passwordChanged ? (
         <div className="max-w-xl">
           <FormAlert tone="success">Password updated.</FormAlert>
-        </div>
-      ) : null}
-
-      {user && !user.cfVerified ? (
-        <div className="notice max-w-2xl">
-          <ShieldAlert aria-hidden="true" size={20} strokeWidth={1.65} className="text-warning" />
-          <p>Verify your Codeforces handle to unlock analytics.</p>
-          <Link to="/codeforces" className={SECONDARY_LINK_CLASS}>
-            Verify handle
-          </Link>
         </div>
       ) : null}
 

@@ -8,6 +8,7 @@ import {
   CircleDashed,
   KeyRound,
   Link2,
+  Lock,
   ShieldCheck,
   Users,
 } from "lucide-react";
@@ -110,6 +111,11 @@ function ProfileContent({ user }: { user: AuthUser }) {
               Account details
             </h2>
             <p className="panel-note">Choose the name your coaches and teammates see.</p>
+            <p className="profile-signin-email">
+              <Lock aria-hidden="true" size={14} strokeWidth={1.75} />
+              Sign-in email
+              <strong>{user.email}</strong>
+            </p>
 
             <form onSubmit={saveProfile} className="mt-5 space-y-4" noValidate>
               {saved ? <FormAlert tone="success">Profile updated.</FormAlert> : null}
@@ -138,18 +144,6 @@ function ProfileContent({ user }: { user: AuthUser }) {
                 autoComplete="name"
                 required
               />
-              <div className="profile-email-field">
-                <TextField
-                  id="profile-email"
-                  label="Email"
-                  type="email"
-                  value={user.email}
-                  hint="Used to sign in to your Trio account."
-                  readOnly
-                  aria-readonly="true"
-                />
-              </div>
-
               <div className="flex flex-wrap gap-2">
                 <Button
                   type="submit"

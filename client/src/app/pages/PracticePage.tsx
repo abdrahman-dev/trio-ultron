@@ -193,7 +193,7 @@ export function PracticePage() {
               <p className="mt-4 text-sm text-muted">
                 Verify your Codeforces handle to build your weak-topic profile.{" "}
                 <Link to="/codeforces" className="font-semibold text-brand hover:underline">
-                  Verify handle
+                  Connect Codeforces
                 </Link>
               </p>
             ) : analyticsQuery.isPending ? (
