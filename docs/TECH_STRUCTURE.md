@@ -86,7 +86,7 @@ trio/
         └── types/
 ```
 
-Each backend module contains `routes.ts`, `controller.ts`, `service.ts`, `schemas.ts`. Controllers are thin. Business logic lives in services. Codeforces HTTP details stay inside `integrations/codeforces`.
+Each backend module contains `routes.ts`, `controller.ts`, `service.ts`, `schemas.ts`. Controllers are thin. Business logic lives in services. Application Codeforces HTTP details stay inside `integrations/codeforces`. The public Landing demo is the intentional browser-only exception: it makes credential-free, read-only `user.info` and `user.status` requests, paced about two seconds apart, for a recent submission window, validates the returned shapes before rendering, and falls back to a labeled sample when Codeforces is unavailable. It does not replace authenticated verification or incremental server sync; Nginx CSP explicitly allows `https://codeforces.com` as a connection source.
 
 ## 3. Database Schema
 
@@ -272,6 +272,7 @@ Route ordering: register `/problems/recommended` and `/problems/tags` before `/p
 Payload notes (MVP contracts):
 - `POST /groups/:id/members` body: `{ "email": string }` for a registered user (decision D4, section 9). Returns the member summary (full fields only if verified, per the rule above).
 - `POST /plans/:id/tasks` body: `{ "problemIds": string[], "assignedToUserId": string | null }`; `null` creates a group task.
+- `GET /auth/me` returns the current user's explicit DTO, including `createdAt` for the Profile join date. `PATCH /users/me` accepts a strict object with at least one of `{ displayName, lookingForTeam }`; `displayName` is trimmed and validated to 1–80 characters, and neither field is required when the other is present. Unknown account fields are rejected (SECURITY.md SEC-3.5).
 - `POST /users/me/codeforces/challenge` returns `{ contestId, index, url, expiresAt }`. `POST /users/me/codeforces/verify` returns `{ verified: true, handle }` on success.
 - `POST /auth/change-password` body: `{ "currentPassword": string, "newPassword": string }`; requires the current session, validates the new password against the SECURITY.md SEC-2.2 policy, rotates the session token, invalidates the user's other sessions, and clears `must_change_password` / `temp_password_expires_at` (SECURITY.md SEC-2.11). It is the only route that sets a password after registration.
 - `POST /users/me/sync` returns the started job summary; `GET /users/me/sync/status` returns `{ status, lastSyncedAt, retryAfterSeconds }` (decision D2, section 9). A refused start (cooldown, SEC-7.8 job caps) returns 429 with `retryAfterSeconds`.
@@ -284,10 +285,11 @@ Payload notes (MVP contracts):
 
 Current routes (`client/src/app/router.tsx`):
 
-- Landing (`/`; currently a placeholder)
+- Landing (`/`; public student-focused React page with always-visible floating header, live pointer-reactive 3D hero mark, product sections, and interactive Codeforces, Graph Lab, and Team Builder demos; uses the dedicated public layout without app chrome)
 - Register (`/register`), Login (`/login`)
 - Dashboard (`/dashboard`; guarded entry point and module links)
 - My Practice (`/practice`; student-facing aggregate of open assigned tasks, weak topics, recommended problems, sync status, and quick actions)
+- Profile (`/profile`; editable display name, read-only email and join date, Codeforces identity/rating, team-search preference and readiness, and change-password access)
 - Codeforces account and handle verification (`/codeforces`)
 - Change password (`/change-password`)
 - Analytics (`/analytics`; topic stats, verdict shares, weak/strong tags, weak-topic links to filtered Problem Hub)

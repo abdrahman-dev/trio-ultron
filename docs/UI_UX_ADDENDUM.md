@@ -4,7 +4,7 @@ Read `UI_UX_GUIDE.md` first. This addendum overrides it where they conflict and 
 
 ## 1. Overrides
 
-- **Radius:** use `8px` for buttons, fields, cards, toasts, and dialogs.
+- **Radius:** workspace controls use `8px` and panels `12px`; Landing/product cards may use `16–20px`; dialogs `16px`; badges, tags, and progress tracks are pills (`999px`). The Landing and workspace share the same restrained scale, with section 15 defining the compact workspace values.
 - **Info token:** add `--info` (`#6240B2` light, `#C6B3FF` dark) and use it for informational states.
 - **Product name:** the name is a placeholder. Use a single `PRODUCT_NAME` constant in the frontend set to "Trio" for now, so it can be renamed in one place.
 - **Source code:** never copy code from the Figma-generated style guide into the repository. Build components from this guide and addendum only.
@@ -14,14 +14,14 @@ Read `UI_UX_GUIDE.md` first. This addendum overrides it where they conflict and 
 
 Always show icon + text label. Color is never the only signal. Use the existing status badge pattern (pill, `12px`, weight `700`).
 
-| Verdict | Label | Color token |
-|---|---|---|
-| AC | Accepted | success |
-| WA | Wrong Answer | danger |
-| TLE | Time Limit | warning |
-| RTE | Runtime Error | info |
-| MLE | Memory Limit | secondary |
-| CE | Compile Error | neutral 500 |
+| Verdict | Label         | Color token |
+| ------- | ------------- | ----------- |
+| AC      | Accepted      | success     |
+| WA      | Wrong Answer  | danger      |
+| TLE     | Time Limit    | warning     |
+| RTE     | Runtime Error | info        |
+| MLE     | Memory Limit  | secondary   |
+| CE      | Compile Error | neutral 500 |
 
 Warning (orange) and secondary (amber) are close in hue, so the label and icon must always be present.
 
@@ -49,7 +49,7 @@ Used on the analytics page and in coach views.
 
 - Problem row or card shows: problem ID in JetBrains Mono (for example `1700A`), name, rating, tag chips (max 3 visible, then `+N`), and an `Open on Codeforces` link that opens in a new tab with `rel="noopener noreferrer"`.
 - Recommended problems show a short reason chip such as `Weak: graphs`.
-- Filters: search input, tag multi-select, rating min/max. Filters sit above the list, stack on narrow screens, and show a `Clear filters` ghost button when any filter is active. Applied tag filters are deep-linkable through `?tag=` query parameters; `Clear filters` removes them.
+- Filters: search input, searchable checkbox-based tag multi-select, and rating min/max. The tag list has its own vertical scroll, a selected count, and removable selected-tag chips; it requires no Ctrl/Cmd shortcut and remains touch-friendly. Filters sit above the list, stack on narrow screens, and show a `Clear filters` ghost button when any filter is active. Applied tag filters remain deep-linkable through `?tag=` query parameters; `Clear filters` removes them.
 - Pagination controls at the bottom, with page size fixed.
 
 ## 5. Team Builder
@@ -68,9 +68,9 @@ Used on the analytics page and in coach views.
 
 A step-by-step panel inside the profile or onboarding page:
 
-1. Enter handle.
-2. Show the challenge: problem link, instruction to submit a non-compiling solution, and a visible 5-minute countdown.
-3. `Check now` primary button. States: waiting, checking, verified (success badge showing the linked handle), expired, failed (danger with plain guidance — "Make sure you submitted a non-compiling solution to the challenge problem, then check again" — and retry; never reveal internal failure reasons).
+1. Enter the public Codeforces handle; explain that Trio never asks for the account email or password. On the Codeforces page, the unverified sync card's action scrolls to and focuses this step instead of linking to the page already open.
+2. Show the challenge in plain numbered steps: open the problem, submit code with an intentional mistake from the same handle, wait for a **Compilation Error** verdict, then return to Trio. State explicitly that the student does not need to solve the problem and show the visible 5-minute countdown.
+3. `Check now` primary button. States: waiting, checking, verified (success badge showing the linked handle), expired, failed (danger with plain guidance — "Make sure you submitted a non-compiling solution to the challenge problem, then check again" — and retry; never reveal internal failure reasons). After verification, step 2 explains that `Sync now` imports the submissions.
 4. Keep `Check now` usable until the countdown reaches zero; a compile error may take a moment to appear, so the failed state must say to wait/retry rather than implying the submission was wrong.
 5. **Expired state (after the countdown ends):** an expired window is not a failure and must never say the submission was wrong, because the user may have submitted in time. Show the muted/warning text "Time is up. If you submitted before it ended, you can check once more." with one `Check once more` button that performs the check, plus a ghost `Start again` button that starts a new challenge. `Check once more` uses the same checking, verified, and failed states as above; only a real check result can move the panel out of the expired state.
 
@@ -108,10 +108,18 @@ A compact indicator in the dashboard header:
 
 ## 10. Landing Page
 
-- Sections: hero (name, one-sentence value proposition, primary `Get started` and ghost `Log in`), three feature cards (Analytics, Problem Hub, Coach Workspace) plus one for Team Builder, a short "how it works" row (Analyze, Practice, Train, Team up), and a footer.
-- Flat colors only, no gradients and no stock illustrations, **except** the approved Trio 3D mark treatment in `TRIO_3D_BRAND.md` for the hero and Team Builder formation; the rest of the page and workspace stay flat. Use product-like previews (a static topic strength card, a verdict badge row) as visual interest.
-- Landing page ships in light theme. A theme toggle is P1.
-- **Implementation status:** the current client Landing page is a placeholder; the 3D direction and prototype are design inputs pending team feedback and production integration.
+- The Landing is Trio's own student-focused page on the calm white/brand-blue palette and a single left-aligned `1160px` shell. It keeps the dedicated landing header/footer, hero, value strip, "Today / With Trio" comparison, feature lead + stacked rows, steps timeline, live Codeforces demo, dark graph lab, Team Builder stage, final blue CTA, and footer. Header `Log in` / `Create account` and the hero/final primary CTA use the real application routes; signed-in visitors go to Dashboard.
+- Header: always visible. At the top it sits in place at the page width; after scrolling past 24px it becomes a floating translucent capsule with blur, border, and shadow, and returns smoothly at the top. Navigation links collapse below 900px while auth actions stay visible.
+- Hero: headline "Built for the grind. Made for your team.", one short supporting paragraph, primary CTA ("Start training" signed out / "Open dashboard" signed in), "See how it works" anchor, and "Built for BATU ICPC students and coaches" note. The large inline SVG 3D mark sits beside the copy on desktop and centered below it on narrower screens, with no animation canvas behind it. A one-time piece assembly and gentle CSS float play on load. On fine pointers only, the mark tilts with the pointer and each of the three pieces moves and separates independently, settling back on leave. Coarse pointers keep the assembled mark with the gentle float; under `prefers-reduced-motion: reduce` all of it is static with no pointer tracking.
+- Features: one large Analytics lead card with sample topic bars, then compact stacked rows for Problem Hub, Coach Workspace, and Team Builder. No eyebrows or uppercase micro-labels.
+- How it works: a drawn vertical timeline whose brand rail fills and numbers light up as it scrolls into view: `01 See your profile`, `02 Solve with purpose`, `03 Follow the plan`, `04 Complete each other`.
+- Graph lab: dark section whose canvas extends to the right viewport edge on wide screens and stacks in its own rounded panel on narrow screens. Drag or arrow keys rotate the graph, `Run BFS` animates a solve path, and `New graph` regenerates it.
+- Team Builder: on desktop the demo card is split into a blue-wash formation stage on the left (three pieces separated at `0 / 3` with the status pill) and the controls on the right (`Build your Trio`, candidate buttons, `Suggest a team`, reset, result score/reason, and `Use real Codeforces handles`). At 960px and below the stage stacks above the controls. Each selected or suggested candidate connects its piece, and suggestions assemble the three in sequence. Real-handle scoring follows `TECH_STRUCTURE.md` §4.7; insufficient candidates keep the pieces separated.
+- Final CTA: full-width brand-blue band with large type, white primary button, outline ghost button, and an oversized decorative Trio mark. Subtle scroll reveals are used across sections and disabled under reduced motion. The page ships in light theme only; a theme toggle is P1.
+- Flat colors remain the default for controls and cards. Approved exceptions are the Trio 3D mark (`TRIO_3D_BRAND.md`), subtle blue washes, the dark graph-lab canvas, and the final blue CTA band; the authenticated workspace keeps its information-first flat presentation.
+- The public Codeforces demo is read-only and needs no Trio account. Loading, invalid-handle, unavailable API, and empty-topic states are visible; an unavailable API falls back to a clearly labeled sample rather than presenting sample data as the requested handle.
+- Accessibility and motion: `prefers-reduced-motion` disables CSS animation/transitions, scroll reveals, graph rotation, and hero pointer motion while keeping correct static states; interactive controls keep 44px-class touch targets; layouts were checked from 320px to 1440px with no horizontal page overflow.
+- **Implementation status:** implemented in React in `client/src/app/pages/LandingPage.tsx` and `client/src/features/landing/` on Dec 18, replacing the placeholder. Local browser checks covered responsive layouts, floating header, pointer-reactive hero, BFS lab, Team Builder, reduced motion, and auth routes. Production deployment remains a separate release step.
 
 ## 11. Motion
 
@@ -141,10 +149,9 @@ A signed-in student hub at `/practice` that aggregates existing information; it 
 
 ### Persistent navigation
 
-- The signed-in header exposes persistent links to Dashboard, Analytics, Problem Hub, My groups, and Team Builder. Account and change-password actions can remain in the Dashboard/account area.
-- Mark the current section as active; keep the display name and `Log out` in the header.
-- Navigation is keyboard accessible with 44px touch targets, wraps or overflows cleanly on narrow screens without horizontal page overflow, and uses existing tokens and components.
-- The signed-out header keeps `Log in` and `Create account`; Landing header and footer follow section 10.
+- The signed-in desktop shell uses a fixed/sticky left sidebar grouped into **Training** and **Your teams**, with Codeforces, Profile, and change-password actions below. A compact top bar shows the current section, the student's profile link, and `Log out`.
+- At `960px` and below, the sidebar becomes a sticky mobile header and collapsible navigation menu. Mark the current section as active and keep every module reachable.
+- Navigation is keyboard accessible with 44px touch targets and causes no horizontal page overflow. The signed-out header keeps `Log in` and `Create account`; Landing header and footer follow section 10.
 
 ### Dashboard next steps and assigned tasks
 
@@ -152,3 +159,28 @@ A signed-in student hub at `/practice` that aggregates existing information; it 
 - Add an **Assigned to you** area aggregating open tasks from the student's groups, with group/plan context, deadline when present, status badge, and `ProblemLink`; show an empty state when nothing is assigned.
 - Keep the unverified-handle and Codeforces-unavailable banners from this addendum; do not hide cached data.
 - Keep links to all modules available; loading, empty, and error states follow section 8.
+
+## 15. Workspace Design Language (Landing echo)
+
+The authenticated workspace and auth pages carry the Landing's typography and brand color into quieter, information-first screens. The Landing remains the expressive marketing page; workspace pages do not reuse its oversized hero scale or floating marketing navigation.
+
+- **Shell:** a `244px` desktop sidebar, `68px` compact top bar, and centered content column up to `1180px`. Sidebar navigation is grouped into **Training** and **Your teams**; Codeforces and account actions stay together below. The viewport-height sidebar scrolls independently when its content is taller than the screen, so Profile and change-password remain reachable by mouse, touch, and keyboard. At `960px` and below, use the sticky mobile header and collapsible menu.
+- **Hierarchy:** page titles are `32px` (`28px` on small phones), panel titles `17px`, and body text `13–15px`. Standard page and panel-stack gaps are `20px`, tightening to `16px` below `560px`. Group related content into primary/sidebar columns rather than spreading every module across the page.
+- **Typography:** Manrope for page and section titles with tight tracking, Inter for body and controls, JetBrains Mono for problem IDs, counters, handles, and technical metadata.
+- **Surfaces:** a quiet `#F7F9FC` workspace background, white panels, restrained neutral borders, `12px` panel radius, `20px` panel padding, and minimal shadow. Nested rows use `8–10px` radius and `#F9FBFD`; blue washes are reserved for the next step, active navigation, selected states, and small icon surfaces.
+- **Controls:** `8px` radius and `44px` minimum height, with compact `13.5px` labels. Primary, secondary, ghost, and danger variants keep their existing meanings; links that behave as buttons reuse the same shape. Avoid hover movement in the workspace.
+- **Page organization:** Dashboard and My Practice use primary/sidebar columns; Groups places its list beside creation; Codeforces and Team Builder setup use two-column grids. Remove redundant quick-action rows when persistent navigation already provides the same destination.
+- **States:** loading skeletons use the blue-wash gradient; empty states are a dashed card with a small icon tile, direct title, and one next action; error cards keep a plain-language message and `Try again`. Badges remain semantic pill labels with icon or text, never color alone.
+- **Auth pages:** one centered form card up to `460px`, with the existing compact signed-out header and footer. Do not use a large marketing illustration or split-screen aside.
+- **Accessibility and motion:** 44px targets, visible focus, no color-only meaning, and `prefers-reduced-motion` disables transitions and animations. Layouts must not introduce horizontal page overflow from 320px to 1440px.
+
+## 16. Student Profile
+
+`/profile` is the student's account home, not a second analytics dashboard. It uses the same workspace shell and compact panel hierarchy.
+
+- **Account summary:** display name, email, join date, and Codeforces verification state.
+- **Editable details:** display name uses the existing 1–80 character trimmed validation. Email is read-only; no email-change or email-verification subsystem is added in the MVP.
+- **Codeforces:** verified handle, rating, max rating, rank, last sync state, and a link to the existing verification/sync page. Unverified accounts see a direct connection prompt instead of empty metrics.
+- **Team preference:** the existing `lookingForTeam` control, plus the two other eligibility prerequisites (verified handle and completed sync), with a link to Team Builder.
+- **Security:** a clear path to the existing change-password form. Passwords remain write-only and are never displayed on Profile.
+- **Behavior:** updates use the authenticated `PATCH /users/me` endpoint and existing CSRF handling. Successful updates refresh the shared auth query so the sidebar/top bar and Team Builder stay in sync; failures retain the form and show a plain-language error.

@@ -104,6 +104,7 @@ All permissions are enforced in the backend.
 - Problem Hub: search, filter, recommendations
 - Groups, plans, tasks, progress
 - Team Builder (light)
+- Student Profile: account identity, editable display name, Codeforces summary, team-search preference, and password access
 - Landing page
 - Deployment on team VPS, SECURITY.md, README, demo video
 
