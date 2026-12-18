@@ -4,6 +4,7 @@
   "buildCommand": "npm run build --workspace client",
   "outputDirectory": "client/dist",
   "rewrites": [
+    { "source": "/ipv6-check", "destination": "https://ipv6.google.com/" },
     { "source": "/api/:path*", "destination": "https://trio-icpc.cloud-ip.cc/api/:path*" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
