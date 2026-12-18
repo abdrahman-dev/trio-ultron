@@ -1,6 +1,10 @@
 import { prisma } from "../../database/index.js";
 import { NotFoundError, UnauthorizedError } from "../../common/errors/index.js";
 import {
+  toTrioVerdict,
+  type TrioVerdict,
+} from "../../integrations/codeforces/verdicts.js";
+import {
   computeAnalytics,
   type AnalyticsComputation,
 } from "./computation.js";
@@ -59,6 +63,57 @@ export async function getMyAnalytics(userId: string): Promise<AnalyticsDto> {
   }
 
   return buildAnalytics(user);
+}
+
+export interface ActivityItemDto {
+  cfSubmissionId: number;
+  verdict: TrioVerdict;
+  language: string;
+  submittedAt: string;
+  problem: {
+    name: string;
+    rating: number | null;
+    url: string;
+    contestId: number;
+    index: string;
+  };
+}
+
+export interface ActivityFeedDto {
+  items: ActivityItemDto[];
+}
+
+export async function getMyActivity(userId: string, limit: number): Promise<ActivityFeedDto> {
+  const submissions = await prisma.submission.findMany({
+    where: { userId },
+    orderBy: [{ submittedAt: "desc" }, { cfSubmissionId: "desc" }],
+    take: limit,
+    select: {
+      cfSubmissionId: true,
+      verdict: true,
+      language: true,
+      submittedAt: true,
+      problem: {
+        select: { name: true, rating: true, url: true, cfContestId: true, cfIndex: true },
+      },
+    },
+  });
+
+  return {
+    items: submissions.map((submission) => ({
+      cfSubmissionId: submission.cfSubmissionId,
+      verdict: toTrioVerdict(submission.verdict),
+      language: submission.language,
+      submittedAt: submission.submittedAt.toISOString(),
+      problem: {
+        name: submission.problem.name,
+        rating: submission.problem.rating,
+        url: submission.problem.url,
+        contestId: submission.problem.cfContestId,
+        index: submission.problem.cfIndex,
+      },
+    })),
+  };
 }
 
 export async function getUserAnalytics(

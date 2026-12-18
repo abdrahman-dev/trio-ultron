@@ -231,6 +231,7 @@ The Team Builder page derives its owner-visible member readiness from existing o
 | Method | Endpoint | Purpose |
 |---|---|---|
 | GET | /analytics/me | Own analytics: profile, topic/verdict stats, weak/strong tags |
+| GET | /analytics/me/activity | Own recent submissions feed (`limit` 1–20, default 8) |
 | GET | /analytics/users/:id | Coach view (authorized only) |
 
 **Problems**

@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { Button } from "../../components/ui/Button";
 import { FormAlert } from "../../components/ui/FormAlert";
+import { RecentActivityPanel } from "../../features/analytics/RecentActivityPanel";
 import { useAuth } from "../../features/auth/AuthContext";
 import { getOpenAssignedTasks } from "../../features/coaching/api";
 import { TaskStatusBadge } from "../../features/coaching/TaskStatusBadge";
@@ -272,6 +273,8 @@ export function DashboardPage() {
               )}
             </div>
           </section>
+
+          <RecentActivityPanel />
         </div>
 
         <aside className="dashboard-aside" aria-label="Dashboard shortcuts">

@@ -269,6 +269,73 @@ describe("analytics routes", () => {
     expect(response.body).toEqual({ error: { code: "NOT_FOUND", message: "User not found" } });
   });
 
+  it("returns the current user's latest submissions newest first with normalized verdicts", async () => {
+    const account = await createAccount("activity", "Activity Owner");
+    const other = await createAccount("activity-other");
+    const firstProblem = await createProblem(["graphs"], "Activity One");
+    const secondProblem = await createProblem(["dp"], "Activity Two");
+
+    await addSubmission(account.id, firstProblem, "OK");
+    await addSubmission(account.id, secondProblem, "WRONG_ANSWER");
+    await addSubmission(account.id, firstProblem, "TIME_LIMIT_EXCEEDED");
+    await addSubmission(other.id, secondProblem, "OK");
+
+    const limited = await request(app)
+      .get("/api/v1/analytics/me/activity?limit=2")
+      .set("Cookie", account.cookie);
+
+    expect(limited.status).toBe(200);
+    expect(limited.body.data.items).toHaveLength(2);
+    expect(limited.body.data.items[0]).toMatchObject({
+      verdict: "TLE",
+      language: "GNU C++20",
+      problem: { name: "Activity One", rating: null, index: "A" },
+    });
+    expect(typeof limited.body.data.items[0].submittedAt).toBe("string");
+    expect(limited.body.data.items[1]).toMatchObject({
+      verdict: "WA",
+      problem: { name: "Activity Two" },
+    });
+
+    const all = await request(app)
+      .get("/api/v1/analytics/me/activity")
+      .set("Cookie", account.cookie);
+
+    expect(all.status).toBe(200);
+    expect(all.body.data.items.map((item: { verdict: string }) => item.verdict)).toEqual([
+      "TLE",
+      "WA",
+      "AC",
+    ]);
+  });
+
+  it("returns an empty activity feed when the user has no submissions", async () => {
+    const account = await createAccount("activity-empty");
+
+    const response = await request(app)
+      .get("/api/v1/analytics/me/activity")
+      .set("Cookie", account.cookie);
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ data: { items: [] } });
+  });
+
+  it("requires authentication and a valid activity limit", async () => {
+    const unauthenticated = await request(app).get("/api/v1/analytics/me/activity");
+    expect(unauthenticated.status).toBe(401);
+    expect(unauthenticated.body.error.code).toBe("UNAUTHORIZED");
+
+    const account = await createAccount("activity-limit");
+
+    for (const limit of ["0", "21", "abc"]) {
+      const response = await request(app)
+        .get(`/api/v1/analytics/me/activity?limit=${limit}`)
+        .set("Cookie", account.cookie);
+      expect(response.status).toBe(400);
+      expect(response.body.error.code).toBe("VALIDATION_ERROR");
+    }
+  });
+
   it("returns only the unverified-member shape for an unverified target", async () => {
     const coach = await createAccount("unverified-coach");
     const target = await createAccount("unverified-target", "Unverified Member");

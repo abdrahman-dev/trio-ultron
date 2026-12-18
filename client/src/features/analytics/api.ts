@@ -31,3 +31,27 @@ export interface MyAnalytics {
 export function getMyAnalytics(signal?: AbortSignal): Promise<MyAnalytics> {
   return apiFetch<MyAnalytics>("/analytics/me", { signal });
 }
+
+export type ActivityVerdict = "AC" | "WA" | "TLE" | "RTE" | "MLE" | "CE" | "OTHER";
+
+export interface ActivityItem {
+  cfSubmissionId: number;
+  verdict: ActivityVerdict;
+  language: string;
+  submittedAt: string;
+  problem: {
+    name: string;
+    rating: number | null;
+    url: string;
+    contestId: number;
+    index: string;
+  };
+}
+
+export interface ActivityFeed {
+  items: ActivityItem[];
+}
+
+export function getMyActivity(limit = 8, signal?: AbortSignal): Promise<ActivityFeed> {
+  return apiFetch<ActivityFeed>(`/analytics/me/activity?limit=${limit}`, { signal });
+}
