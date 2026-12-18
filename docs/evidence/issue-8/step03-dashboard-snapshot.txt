@@ -1,0 +1,32 @@
+- generic [ref=e3]:
+  - link "Skip to content" [ref=e4] [cursor=pointer]:
+    - /url: "#main-content"
+  - banner [ref=e5]:
+    - generic [ref=e6]:
+      - link "Trio" [ref=e7] [cursor=pointer]:
+        - /url: /
+      - generic [ref=e8]:
+        - link "Log in" [ref=e9] [cursor=pointer]:
+          - /url: ""
+        - link "Create account" [ref=e10] [cursor=pointer]:
+          - /url: /register
+  - main [ref=e11]:
+    - generic [ref=e12]:
+      - heading "Log in" [level=1] [ref=e13]
+      - paragraph [ref=e14]: Welcome back. Log in to continue to Trio.
+      - generic [ref=e16]:
+        - generic [ref=e17]:
+          - generic [ref=e18]: Email
+          - textbox "Email" [required] [ref=e20]
+        - generic [ref=e21]:
+          - generic [ref=e22]: Password
+          - generic [ref=e23]:
+            - textbox "Password" [required] [ref=e24]
+            - button "Show password" [ref=e25]
+        - button "Log in" [ref=e29]
+      - paragraph [ref=e30]:
+        - text: New to Trio?
+        - link "Create an account" [ref=e31] [cursor=pointer]:
+          - /url: /register
+  - contentinfo [ref=e32]:
+    - generic [ref=e33]: Trio footer placeholder
