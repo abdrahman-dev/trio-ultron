@@ -570,3 +570,11 @@ Running handoff record. The **Current State** section below is rewritten at ever
 - **Verification:** server and client builds pass; the focused analytics suite passes 9/9 (including cross-user isolation, ordering, normalization, empty feed, 401, and invalid limits); root lint has zero errors. Headless Edge on the Dashboard at 1440px confirmed the panel in light and dark themes with the empty state, correct toggle labels, and no overflow or runtime exceptions.
 - **Known issues / follow-ups:** relative times are computed at render, so the list does not tick while the page stays open. The populated list was verified through the API tests, not with seeded browser data.
 - **Next:** owner review; rating history is the last remaining P1 item.
+
+### 2026-12-19 01:03 Cairo — Full-project verification round and production header fix — done
+
+- **Checked:** server suite 96/96 across 12 files; root build and lint (zero errors, existing Fast Refresh warning); `npm audit`; a secret scan of the working tree and all git history; security headers; a production browser E2E.
+- **Fixed:** `vercel.json` now sets HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options: DENY`, and the same CSP as Nginx on the Vercel deployment (previously only Vercel's HSTS was present). Confirmed live on the deployed frontend.
+- **Results:** the audit reports 3 high advisories in `effect` through `prisma`/`@prisma/config` (a CLI-only ReDoS whose offered fix downgrades Prisma to 6.12, a breaking change, so it is accepted for now). The secret scan found only placeholder values in the tracked `.env.example`; no key, token, or real connection string exists in the tree or history. The production E2E passed Landing, login, Dashboard with the activity panel and a persisted dark-mode toggle, Problem Hub tag filtering (`?tag=binary+search`, 12 cards), the read-only Profile email, the Codeforces steps, and the 390px mobile menu, with no runtime exceptions or console errors.
+- **Known issues:** API responses carry both Helmet and Nginx headers with conflicting `X-Frame-Options` and `Referrer-Policy` values (harmless but untidy); the audit finding stays until Prisma ships a compatible fix.
+- **Next:** rating history (last P1), demo video, and the final submission.
