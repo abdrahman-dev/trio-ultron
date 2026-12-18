@@ -111,6 +111,9 @@ training_tasks     id, plan_id, problem_id, assigned_to (nullable), created_at
 sessions           id, user_id, token_hash, expires_at
 sync_jobs          id, user_id, status, next_from, started_at, finished_at, error,
                    submissions_seen, submissions_stored
+rating_changes     id, user_id, cf_contest_id, contest_name, rank, old_rating,
+                   new_rating, rating_update_time
+                   unique(user_id, cf_contest_id)
 ```
 
 `*` = unique. Indexes: `submissions(user_id, submitted_at)`, `submissions(user_id, problem_id)`, `group_members(user_id)`, `training_tasks(plan_id)`, `problems(rating)`, GIN on `problems.tags`. Uniqueness enforced by the database: `users(email)` (normalized, case-insensitive), `users(lower(cf_handle))` when set, `users(cf_registration_time_seconds)` among verified users only (partial unique index `WHERE cf_verified_at IS NOT NULL`), `submissions(user_id, cf_submission_id)`, and `group_members(group_id, user_id)`. There is no `cf_links` table in the MVP (account relinking is post-MVP, SECURITY.md §14).
@@ -232,6 +235,7 @@ The Team Builder page derives its owner-visible member readiness from existing o
 |---|---|---|
 | GET | /analytics/me | Own analytics: profile, topic/verdict stats, weak/strong tags |
 | GET | /analytics/me/activity | Own recent submissions feed (`limit` 1–20, default 8) |
+| GET | /analytics/me/rating-history | Own Codeforces contest rating changes, oldest first |
 | GET | /analytics/users/:id | Coach view (authorized only) |
 
 **Problems**

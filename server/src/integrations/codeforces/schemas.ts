@@ -42,6 +42,18 @@ export const cfSubmissionSchema = z.object({
 
 export const cfUserStatusResultSchema = z.array(cfSubmissionSchema).max(10000);
 
+export const cfRatingChangeSchema = z.object({
+  contestId: z.number().int().positive(),
+  contestName: z.string().min(1).max(200),
+  handle: z.string().min(1).max(64),
+  rank: z.number().int().positive(),
+  ratingUpdateTimeSeconds: z.number().int().nonnegative(),
+  oldRating: z.number().int().nonnegative(),
+  newRating: z.number().int().nonnegative(),
+});
+
+export const cfUserRatingResultSchema = z.array(cfRatingChangeSchema).max(2000);
+
 export const cfProblemsetResultSchema = z.object({
   problems: z.array(cfProblemSchema).max(100000),
   problemStatistics: z

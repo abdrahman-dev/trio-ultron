@@ -61,7 +61,8 @@ export const ModelName = {
   GroupMember: 'GroupMember',
   TrainingPlan: 'TrainingPlan',
   TrainingTask: 'TrainingTask',
-  SyncJob: 'SyncJob'
+  SyncJob: 'SyncJob',
+  RatingChange: 'RatingChange'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -222,6 +223,20 @@ export const SyncJobScalarFieldEnum = {
 } as const
 
 export type SyncJobScalarFieldEnum = (typeof SyncJobScalarFieldEnum)[keyof typeof SyncJobScalarFieldEnum]
+
+
+export const RatingChangeScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  cfContestId: 'cfContestId',
+  contestName: 'contestName',
+  rank: 'rank',
+  oldRating: 'oldRating',
+  newRating: 'newRating',
+  ratingUpdateTime: 'ratingUpdateTime'
+} as const
+
+export type RatingChangeScalarFieldEnum = (typeof RatingChangeScalarFieldEnum)[keyof typeof RatingChangeScalarFieldEnum]
 
 
 export const SortOrder = {

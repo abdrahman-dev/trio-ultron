@@ -314,6 +314,7 @@ export type UserWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   handleVerifications?: Prisma.HandleVerificationListRelationFilter
   submissions?: Prisma.SubmissionListRelationFilter
+  ratingChanges?: Prisma.RatingChangeListRelationFilter
   sessions?: Prisma.SessionListRelationFilter
   syncJobs?: Prisma.SyncJobListRelationFilter
   ownedGroups?: Prisma.TrainingGroupListRelationFilter
@@ -341,6 +342,7 @@ export type UserOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   handleVerifications?: Prisma.HandleVerificationOrderByRelationAggregateInput
   submissions?: Prisma.SubmissionOrderByRelationAggregateInput
+  ratingChanges?: Prisma.RatingChangeOrderByRelationAggregateInput
   sessions?: Prisma.SessionOrderByRelationAggregateInput
   syncJobs?: Prisma.SyncJobOrderByRelationAggregateInput
   ownedGroups?: Prisma.TrainingGroupOrderByRelationAggregateInput
@@ -371,6 +373,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   handleVerifications?: Prisma.HandleVerificationListRelationFilter
   submissions?: Prisma.SubmissionListRelationFilter
+  ratingChanges?: Prisma.RatingChangeListRelationFilter
   sessions?: Prisma.SessionListRelationFilter
   syncJobs?: Prisma.SyncJobListRelationFilter
   ownedGroups?: Prisma.TrainingGroupListRelationFilter
@@ -444,6 +447,7 @@ export type UserCreateInput = {
   createdAt?: Date | string
   handleVerifications?: Prisma.HandleVerificationCreateNestedManyWithoutUserInput
   submissions?: Prisma.SubmissionCreateNestedManyWithoutUserInput
+  ratingChanges?: Prisma.RatingChangeCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   syncJobs?: Prisma.SyncJobCreateNestedManyWithoutUserInput
   ownedGroups?: Prisma.TrainingGroupCreateNestedManyWithoutOwnerInput
@@ -471,6 +475,7 @@ export type UserUncheckedCreateInput = {
   createdAt?: Date | string
   handleVerifications?: Prisma.HandleVerificationUncheckedCreateNestedManyWithoutUserInput
   submissions?: Prisma.SubmissionUncheckedCreateNestedManyWithoutUserInput
+  ratingChanges?: Prisma.RatingChangeUncheckedCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   syncJobs?: Prisma.SyncJobUncheckedCreateNestedManyWithoutUserInput
   ownedGroups?: Prisma.TrainingGroupUncheckedCreateNestedManyWithoutOwnerInput
@@ -498,6 +503,7 @@ export type UserUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   handleVerifications?: Prisma.HandleVerificationUpdateManyWithoutUserNestedInput
   submissions?: Prisma.SubmissionUpdateManyWithoutUserNestedInput
+  ratingChanges?: Prisma.RatingChangeUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   syncJobs?: Prisma.SyncJobUpdateManyWithoutUserNestedInput
   ownedGroups?: Prisma.TrainingGroupUpdateManyWithoutOwnerNestedInput
@@ -525,6 +531,7 @@ export type UserUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   handleVerifications?: Prisma.HandleVerificationUncheckedUpdateManyWithoutUserNestedInput
   submissions?: Prisma.SubmissionUncheckedUpdateManyWithoutUserNestedInput
+  ratingChanges?: Prisma.RatingChangeUncheckedUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   syncJobs?: Prisma.SyncJobUncheckedUpdateManyWithoutUserNestedInput
   ownedGroups?: Prisma.TrainingGroupUncheckedUpdateManyWithoutOwnerNestedInput
@@ -815,6 +822,20 @@ export type UserUpdateOneRequiredWithoutSyncJobsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSyncJobsInput, Prisma.UserUpdateWithoutSyncJobsInput>, Prisma.UserUncheckedUpdateWithoutSyncJobsInput>
 }
 
+export type UserCreateNestedOneWithoutRatingChangesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutRatingChangesInput, Prisma.UserUncheckedCreateWithoutRatingChangesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutRatingChangesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutRatingChangesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutRatingChangesInput, Prisma.UserUncheckedCreateWithoutRatingChangesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutRatingChangesInput
+  upsert?: Prisma.UserUpsertWithoutRatingChangesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutRatingChangesInput, Prisma.UserUpdateWithoutRatingChangesInput>, Prisma.UserUncheckedUpdateWithoutRatingChangesInput>
+}
+
 export type UserCreateWithoutHandleVerificationsInput = {
   id?: string
   email: string
@@ -833,6 +854,7 @@ export type UserCreateWithoutHandleVerificationsInput = {
   tempPasswordExpiresAt?: Date | string | null
   createdAt?: Date | string
   submissions?: Prisma.SubmissionCreateNestedManyWithoutUserInput
+  ratingChanges?: Prisma.RatingChangeCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   syncJobs?: Prisma.SyncJobCreateNestedManyWithoutUserInput
   ownedGroups?: Prisma.TrainingGroupCreateNestedManyWithoutOwnerInput
@@ -859,6 +881,7 @@ export type UserUncheckedCreateWithoutHandleVerificationsInput = {
   tempPasswordExpiresAt?: Date | string | null
   createdAt?: Date | string
   submissions?: Prisma.SubmissionUncheckedCreateNestedManyWithoutUserInput
+  ratingChanges?: Prisma.RatingChangeUncheckedCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   syncJobs?: Prisma.SyncJobUncheckedCreateNestedManyWithoutUserInput
   ownedGroups?: Prisma.TrainingGroupUncheckedCreateNestedManyWithoutOwnerInput
@@ -901,6 +924,7 @@ export type UserUpdateWithoutHandleVerificationsInput = {
   tempPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   submissions?: Prisma.SubmissionUpdateManyWithoutUserNestedInput
+  ratingChanges?: Prisma.RatingChangeUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   syncJobs?: Prisma.SyncJobUpdateManyWithoutUserNestedInput
   ownedGroups?: Prisma.TrainingGroupUpdateManyWithoutOwnerNestedInput
@@ -927,6 +951,7 @@ export type UserUncheckedUpdateWithoutHandleVerificationsInput = {
   tempPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   submissions?: Prisma.SubmissionUncheckedUpdateManyWithoutUserNestedInput
+  ratingChanges?: Prisma.RatingChangeUncheckedUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   syncJobs?: Prisma.SyncJobUncheckedUpdateManyWithoutUserNestedInput
   ownedGroups?: Prisma.TrainingGroupUncheckedUpdateManyWithoutOwnerNestedInput
@@ -953,6 +978,7 @@ export type UserCreateWithoutSubmissionsInput = {
   tempPasswordExpiresAt?: Date | string | null
   createdAt?: Date | string
   handleVerifications?: Prisma.HandleVerificationCreateNestedManyWithoutUserInput
+  ratingChanges?: Prisma.RatingChangeCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   syncJobs?: Prisma.SyncJobCreateNestedManyWithoutUserInput
   ownedGroups?: Prisma.TrainingGroupCreateNestedManyWithoutOwnerInput
@@ -979,6 +1005,7 @@ export type UserUncheckedCreateWithoutSubmissionsInput = {
   tempPasswordExpiresAt?: Date | string | null
   createdAt?: Date | string
   handleVerifications?: Prisma.HandleVerificationUncheckedCreateNestedManyWithoutUserInput
+  ratingChanges?: Prisma.RatingChangeUncheckedCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   syncJobs?: Prisma.SyncJobUncheckedCreateNestedManyWithoutUserInput
   ownedGroups?: Prisma.TrainingGroupUncheckedCreateNestedManyWithoutOwnerInput
@@ -1021,6 +1048,7 @@ export type UserUpdateWithoutSubmissionsInput = {
   tempPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   handleVerifications?: Prisma.HandleVerificationUpdateManyWithoutUserNestedInput
+  ratingChanges?: Prisma.RatingChangeUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   syncJobs?: Prisma.SyncJobUpdateManyWithoutUserNestedInput
   ownedGroups?: Prisma.TrainingGroupUpdateManyWithoutOwnerNestedInput
@@ -1047,6 +1075,7 @@ export type UserUncheckedUpdateWithoutSubmissionsInput = {
   tempPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   handleVerifications?: Prisma.HandleVerificationUncheckedUpdateManyWithoutUserNestedInput
+  ratingChanges?: Prisma.RatingChangeUncheckedUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   syncJobs?: Prisma.SyncJobUncheckedUpdateManyWithoutUserNestedInput
   ownedGroups?: Prisma.TrainingGroupUncheckedUpdateManyWithoutOwnerNestedInput
@@ -1074,6 +1103,7 @@ export type UserCreateWithoutSessionsInput = {
   createdAt?: Date | string
   handleVerifications?: Prisma.HandleVerificationCreateNestedManyWithoutUserInput
   submissions?: Prisma.SubmissionCreateNestedManyWithoutUserInput
+  ratingChanges?: Prisma.RatingChangeCreateNestedManyWithoutUserInput
   syncJobs?: Prisma.SyncJobCreateNestedManyWithoutUserInput
   ownedGroups?: Prisma.TrainingGroupCreateNestedManyWithoutOwnerInput
   groupMemberships?: Prisma.GroupMemberCreateNestedManyWithoutUserInput
@@ -1100,6 +1130,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   createdAt?: Date | string
   handleVerifications?: Prisma.HandleVerificationUncheckedCreateNestedManyWithoutUserInput
   submissions?: Prisma.SubmissionUncheckedCreateNestedManyWithoutUserInput
+  ratingChanges?: Prisma.RatingChangeUncheckedCreateNestedManyWithoutUserInput
   syncJobs?: Prisma.SyncJobUncheckedCreateNestedManyWithoutUserInput
   ownedGroups?: Prisma.TrainingGroupUncheckedCreateNestedManyWithoutOwnerInput
   groupMemberships?: Prisma.GroupMemberUncheckedCreateNestedManyWithoutUserInput
@@ -1142,6 +1173,7 @@ export type UserUpdateWithoutSessionsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   handleVerifications?: Prisma.HandleVerificationUpdateManyWithoutUserNestedInput
   submissions?: Prisma.SubmissionUpdateManyWithoutUserNestedInput
+  ratingChanges?: Prisma.RatingChangeUpdateManyWithoutUserNestedInput
   syncJobs?: Prisma.SyncJobUpdateManyWithoutUserNestedInput
   ownedGroups?: Prisma.TrainingGroupUpdateManyWithoutOwnerNestedInput
   groupMemberships?: Prisma.GroupMemberUpdateManyWithoutUserNestedInput
@@ -1168,6 +1200,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   handleVerifications?: Prisma.HandleVerificationUncheckedUpdateManyWithoutUserNestedInput
   submissions?: Prisma.SubmissionUncheckedUpdateManyWithoutUserNestedInput
+  ratingChanges?: Prisma.RatingChangeUncheckedUpdateManyWithoutUserNestedInput
   syncJobs?: Prisma.SyncJobUncheckedUpdateManyWithoutUserNestedInput
   ownedGroups?: Prisma.TrainingGroupUncheckedUpdateManyWithoutOwnerNestedInput
   groupMemberships?: Prisma.GroupMemberUncheckedUpdateManyWithoutUserNestedInput
@@ -1194,6 +1227,7 @@ export type UserCreateWithoutOwnedGroupsInput = {
   createdAt?: Date | string
   handleVerifications?: Prisma.HandleVerificationCreateNestedManyWithoutUserInput
   submissions?: Prisma.SubmissionCreateNestedManyWithoutUserInput
+  ratingChanges?: Prisma.RatingChangeCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   syncJobs?: Prisma.SyncJobCreateNestedManyWithoutUserInput
   groupMemberships?: Prisma.GroupMemberCreateNestedManyWithoutUserInput
@@ -1220,6 +1254,7 @@ export type UserUncheckedCreateWithoutOwnedGroupsInput = {
   createdAt?: Date | string
   handleVerifications?: Prisma.HandleVerificationUncheckedCreateNestedManyWithoutUserInput
   submissions?: Prisma.SubmissionUncheckedCreateNestedManyWithoutUserInput
+  ratingChanges?: Prisma.RatingChangeUncheckedCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   syncJobs?: Prisma.SyncJobUncheckedCreateNestedManyWithoutUserInput
   groupMemberships?: Prisma.GroupMemberUncheckedCreateNestedManyWithoutUserInput
@@ -1262,6 +1297,7 @@ export type UserUpdateWithoutOwnedGroupsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   handleVerifications?: Prisma.HandleVerificationUpdateManyWithoutUserNestedInput
   submissions?: Prisma.SubmissionUpdateManyWithoutUserNestedInput
+  ratingChanges?: Prisma.RatingChangeUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   syncJobs?: Prisma.SyncJobUpdateManyWithoutUserNestedInput
   groupMemberships?: Prisma.GroupMemberUpdateManyWithoutUserNestedInput
@@ -1288,6 +1324,7 @@ export type UserUncheckedUpdateWithoutOwnedGroupsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   handleVerifications?: Prisma.HandleVerificationUncheckedUpdateManyWithoutUserNestedInput
   submissions?: Prisma.SubmissionUncheckedUpdateManyWithoutUserNestedInput
+  ratingChanges?: Prisma.RatingChangeUncheckedUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   syncJobs?: Prisma.SyncJobUncheckedUpdateManyWithoutUserNestedInput
   groupMemberships?: Prisma.GroupMemberUncheckedUpdateManyWithoutUserNestedInput
@@ -1314,6 +1351,7 @@ export type UserCreateWithoutGroupMembershipsInput = {
   createdAt?: Date | string
   handleVerifications?: Prisma.HandleVerificationCreateNestedManyWithoutUserInput
   submissions?: Prisma.SubmissionCreateNestedManyWithoutUserInput
+  ratingChanges?: Prisma.RatingChangeCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   syncJobs?: Prisma.SyncJobCreateNestedManyWithoutUserInput
   ownedGroups?: Prisma.TrainingGroupCreateNestedManyWithoutOwnerInput
@@ -1340,6 +1378,7 @@ export type UserUncheckedCreateWithoutGroupMembershipsInput = {
   createdAt?: Date | string
   handleVerifications?: Prisma.HandleVerificationUncheckedCreateNestedManyWithoutUserInput
   submissions?: Prisma.SubmissionUncheckedCreateNestedManyWithoutUserInput
+  ratingChanges?: Prisma.RatingChangeUncheckedCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   syncJobs?: Prisma.SyncJobUncheckedCreateNestedManyWithoutUserInput
   ownedGroups?: Prisma.TrainingGroupUncheckedCreateNestedManyWithoutOwnerInput
@@ -1382,6 +1421,7 @@ export type UserUpdateWithoutGroupMembershipsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   handleVerifications?: Prisma.HandleVerificationUpdateManyWithoutUserNestedInput
   submissions?: Prisma.SubmissionUpdateManyWithoutUserNestedInput
+  ratingChanges?: Prisma.RatingChangeUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   syncJobs?: Prisma.SyncJobUpdateManyWithoutUserNestedInput
   ownedGroups?: Prisma.TrainingGroupUpdateManyWithoutOwnerNestedInput
@@ -1408,6 +1448,7 @@ export type UserUncheckedUpdateWithoutGroupMembershipsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   handleVerifications?: Prisma.HandleVerificationUncheckedUpdateManyWithoutUserNestedInput
   submissions?: Prisma.SubmissionUncheckedUpdateManyWithoutUserNestedInput
+  ratingChanges?: Prisma.RatingChangeUncheckedUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   syncJobs?: Prisma.SyncJobUncheckedUpdateManyWithoutUserNestedInput
   ownedGroups?: Prisma.TrainingGroupUncheckedUpdateManyWithoutOwnerNestedInput
@@ -1434,6 +1475,7 @@ export type UserCreateWithoutCreatedPlansInput = {
   createdAt?: Date | string
   handleVerifications?: Prisma.HandleVerificationCreateNestedManyWithoutUserInput
   submissions?: Prisma.SubmissionCreateNestedManyWithoutUserInput
+  ratingChanges?: Prisma.RatingChangeCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   syncJobs?: Prisma.SyncJobCreateNestedManyWithoutUserInput
   ownedGroups?: Prisma.TrainingGroupCreateNestedManyWithoutOwnerInput
@@ -1460,6 +1502,7 @@ export type UserUncheckedCreateWithoutCreatedPlansInput = {
   createdAt?: Date | string
   handleVerifications?: Prisma.HandleVerificationUncheckedCreateNestedManyWithoutUserInput
   submissions?: Prisma.SubmissionUncheckedCreateNestedManyWithoutUserInput
+  ratingChanges?: Prisma.RatingChangeUncheckedCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   syncJobs?: Prisma.SyncJobUncheckedCreateNestedManyWithoutUserInput
   ownedGroups?: Prisma.TrainingGroupUncheckedCreateNestedManyWithoutOwnerInput
@@ -1502,6 +1545,7 @@ export type UserUpdateWithoutCreatedPlansInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   handleVerifications?: Prisma.HandleVerificationUpdateManyWithoutUserNestedInput
   submissions?: Prisma.SubmissionUpdateManyWithoutUserNestedInput
+  ratingChanges?: Prisma.RatingChangeUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   syncJobs?: Prisma.SyncJobUpdateManyWithoutUserNestedInput
   ownedGroups?: Prisma.TrainingGroupUpdateManyWithoutOwnerNestedInput
@@ -1528,6 +1572,7 @@ export type UserUncheckedUpdateWithoutCreatedPlansInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   handleVerifications?: Prisma.HandleVerificationUncheckedUpdateManyWithoutUserNestedInput
   submissions?: Prisma.SubmissionUncheckedUpdateManyWithoutUserNestedInput
+  ratingChanges?: Prisma.RatingChangeUncheckedUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   syncJobs?: Prisma.SyncJobUncheckedUpdateManyWithoutUserNestedInput
   ownedGroups?: Prisma.TrainingGroupUncheckedUpdateManyWithoutOwnerNestedInput
@@ -1554,6 +1599,7 @@ export type UserCreateWithoutAssignedTasksInput = {
   createdAt?: Date | string
   handleVerifications?: Prisma.HandleVerificationCreateNestedManyWithoutUserInput
   submissions?: Prisma.SubmissionCreateNestedManyWithoutUserInput
+  ratingChanges?: Prisma.RatingChangeCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   syncJobs?: Prisma.SyncJobCreateNestedManyWithoutUserInput
   ownedGroups?: Prisma.TrainingGroupCreateNestedManyWithoutOwnerInput
@@ -1580,6 +1626,7 @@ export type UserUncheckedCreateWithoutAssignedTasksInput = {
   createdAt?: Date | string
   handleVerifications?: Prisma.HandleVerificationUncheckedCreateNestedManyWithoutUserInput
   submissions?: Prisma.SubmissionUncheckedCreateNestedManyWithoutUserInput
+  ratingChanges?: Prisma.RatingChangeUncheckedCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   syncJobs?: Prisma.SyncJobUncheckedCreateNestedManyWithoutUserInput
   ownedGroups?: Prisma.TrainingGroupUncheckedCreateNestedManyWithoutOwnerInput
@@ -1622,6 +1669,7 @@ export type UserUpdateWithoutAssignedTasksInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   handleVerifications?: Prisma.HandleVerificationUpdateManyWithoutUserNestedInput
   submissions?: Prisma.SubmissionUpdateManyWithoutUserNestedInput
+  ratingChanges?: Prisma.RatingChangeUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   syncJobs?: Prisma.SyncJobUpdateManyWithoutUserNestedInput
   ownedGroups?: Prisma.TrainingGroupUpdateManyWithoutOwnerNestedInput
@@ -1648,6 +1696,7 @@ export type UserUncheckedUpdateWithoutAssignedTasksInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   handleVerifications?: Prisma.HandleVerificationUncheckedUpdateManyWithoutUserNestedInput
   submissions?: Prisma.SubmissionUncheckedUpdateManyWithoutUserNestedInput
+  ratingChanges?: Prisma.RatingChangeUncheckedUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   syncJobs?: Prisma.SyncJobUncheckedUpdateManyWithoutUserNestedInput
   ownedGroups?: Prisma.TrainingGroupUncheckedUpdateManyWithoutOwnerNestedInput
@@ -1674,6 +1723,7 @@ export type UserCreateWithoutSyncJobsInput = {
   createdAt?: Date | string
   handleVerifications?: Prisma.HandleVerificationCreateNestedManyWithoutUserInput
   submissions?: Prisma.SubmissionCreateNestedManyWithoutUserInput
+  ratingChanges?: Prisma.RatingChangeCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   ownedGroups?: Prisma.TrainingGroupCreateNestedManyWithoutOwnerInput
   groupMemberships?: Prisma.GroupMemberCreateNestedManyWithoutUserInput
@@ -1700,6 +1750,7 @@ export type UserUncheckedCreateWithoutSyncJobsInput = {
   createdAt?: Date | string
   handleVerifications?: Prisma.HandleVerificationUncheckedCreateNestedManyWithoutUserInput
   submissions?: Prisma.SubmissionUncheckedCreateNestedManyWithoutUserInput
+  ratingChanges?: Prisma.RatingChangeUncheckedCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   ownedGroups?: Prisma.TrainingGroupUncheckedCreateNestedManyWithoutOwnerInput
   groupMemberships?: Prisma.GroupMemberUncheckedCreateNestedManyWithoutUserInput
@@ -1742,6 +1793,7 @@ export type UserUpdateWithoutSyncJobsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   handleVerifications?: Prisma.HandleVerificationUpdateManyWithoutUserNestedInput
   submissions?: Prisma.SubmissionUpdateManyWithoutUserNestedInput
+  ratingChanges?: Prisma.RatingChangeUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   ownedGroups?: Prisma.TrainingGroupUpdateManyWithoutOwnerNestedInput
   groupMemberships?: Prisma.GroupMemberUpdateManyWithoutUserNestedInput
@@ -1768,7 +1820,132 @@ export type UserUncheckedUpdateWithoutSyncJobsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   handleVerifications?: Prisma.HandleVerificationUncheckedUpdateManyWithoutUserNestedInput
   submissions?: Prisma.SubmissionUncheckedUpdateManyWithoutUserNestedInput
+  ratingChanges?: Prisma.RatingChangeUncheckedUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  ownedGroups?: Prisma.TrainingGroupUncheckedUpdateManyWithoutOwnerNestedInput
+  groupMemberships?: Prisma.GroupMemberUncheckedUpdateManyWithoutUserNestedInput
+  createdPlans?: Prisma.TrainingPlanUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.TrainingTaskUncheckedUpdateManyWithoutAssignedToNestedInput
+}
+
+export type UserCreateWithoutRatingChangesInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  displayName: string
+  systemRole?: $Enums.SystemRole
+  cfHandle?: string | null
+  cfVerifiedAt?: Date | string | null
+  cfRegistrationTimeSeconds?: number | null
+  cfRating?: number | null
+  cfMaxRating?: number | null
+  cfRank?: string | null
+  lookingForTeam?: boolean
+  lastSyncedAt?: Date | string | null
+  mustChangePassword?: boolean
+  tempPasswordExpiresAt?: Date | string | null
+  createdAt?: Date | string
+  handleVerifications?: Prisma.HandleVerificationCreateNestedManyWithoutUserInput
+  submissions?: Prisma.SubmissionCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  syncJobs?: Prisma.SyncJobCreateNestedManyWithoutUserInput
+  ownedGroups?: Prisma.TrainingGroupCreateNestedManyWithoutOwnerInput
+  groupMemberships?: Prisma.GroupMemberCreateNestedManyWithoutUserInput
+  createdPlans?: Prisma.TrainingPlanCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.TrainingTaskCreateNestedManyWithoutAssignedToInput
+}
+
+export type UserUncheckedCreateWithoutRatingChangesInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  displayName: string
+  systemRole?: $Enums.SystemRole
+  cfHandle?: string | null
+  cfVerifiedAt?: Date | string | null
+  cfRegistrationTimeSeconds?: number | null
+  cfRating?: number | null
+  cfMaxRating?: number | null
+  cfRank?: string | null
+  lookingForTeam?: boolean
+  lastSyncedAt?: Date | string | null
+  mustChangePassword?: boolean
+  tempPasswordExpiresAt?: Date | string | null
+  createdAt?: Date | string
+  handleVerifications?: Prisma.HandleVerificationUncheckedCreateNestedManyWithoutUserInput
+  submissions?: Prisma.SubmissionUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  syncJobs?: Prisma.SyncJobUncheckedCreateNestedManyWithoutUserInput
+  ownedGroups?: Prisma.TrainingGroupUncheckedCreateNestedManyWithoutOwnerInput
+  groupMemberships?: Prisma.GroupMemberUncheckedCreateNestedManyWithoutUserInput
+  createdPlans?: Prisma.TrainingPlanUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.TrainingTaskUncheckedCreateNestedManyWithoutAssignedToInput
+}
+
+export type UserCreateOrConnectWithoutRatingChangesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutRatingChangesInput, Prisma.UserUncheckedCreateWithoutRatingChangesInput>
+}
+
+export type UserUpsertWithoutRatingChangesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutRatingChangesInput, Prisma.UserUncheckedUpdateWithoutRatingChangesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutRatingChangesInput, Prisma.UserUncheckedCreateWithoutRatingChangesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutRatingChangesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutRatingChangesInput, Prisma.UserUncheckedUpdateWithoutRatingChangesInput>
+}
+
+export type UserUpdateWithoutRatingChangesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  systemRole?: Prisma.EnumSystemRoleFieldUpdateOperationsInput | $Enums.SystemRole
+  cfHandle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cfVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cfRegistrationTimeSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  cfRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  cfMaxRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  cfRank?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lookingForTeam?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tempPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  handleVerifications?: Prisma.HandleVerificationUpdateManyWithoutUserNestedInput
+  submissions?: Prisma.SubmissionUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  syncJobs?: Prisma.SyncJobUpdateManyWithoutUserNestedInput
+  ownedGroups?: Prisma.TrainingGroupUpdateManyWithoutOwnerNestedInput
+  groupMemberships?: Prisma.GroupMemberUpdateManyWithoutUserNestedInput
+  createdPlans?: Prisma.TrainingPlanUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.TrainingTaskUpdateManyWithoutAssignedToNestedInput
+}
+
+export type UserUncheckedUpdateWithoutRatingChangesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  systemRole?: Prisma.EnumSystemRoleFieldUpdateOperationsInput | $Enums.SystemRole
+  cfHandle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cfVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cfRegistrationTimeSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  cfRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  cfMaxRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  cfRank?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lookingForTeam?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tempPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  handleVerifications?: Prisma.HandleVerificationUncheckedUpdateManyWithoutUserNestedInput
+  submissions?: Prisma.SubmissionUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  syncJobs?: Prisma.SyncJobUncheckedUpdateManyWithoutUserNestedInput
   ownedGroups?: Prisma.TrainingGroupUncheckedUpdateManyWithoutOwnerNestedInput
   groupMemberships?: Prisma.GroupMemberUncheckedUpdateManyWithoutUserNestedInput
   createdPlans?: Prisma.TrainingPlanUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -1783,6 +1960,7 @@ export type UserUncheckedUpdateWithoutSyncJobsInput = {
 export type UserCountOutputType = {
   handleVerifications: number
   submissions: number
+  ratingChanges: number
   sessions: number
   syncJobs: number
   ownedGroups: number
@@ -1794,6 +1972,7 @@ export type UserCountOutputType = {
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   handleVerifications?: boolean | UserCountOutputTypeCountHandleVerificationsArgs
   submissions?: boolean | UserCountOutputTypeCountSubmissionsArgs
+  ratingChanges?: boolean | UserCountOutputTypeCountRatingChangesArgs
   sessions?: boolean | UserCountOutputTypeCountSessionsArgs
   syncJobs?: boolean | UserCountOutputTypeCountSyncJobsArgs
   ownedGroups?: boolean | UserCountOutputTypeCountOwnedGroupsArgs
@@ -1824,6 +2003,13 @@ export type UserCountOutputTypeCountHandleVerificationsArgs<ExtArgs extends runt
  */
 export type UserCountOutputTypeCountSubmissionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.SubmissionWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountRatingChangesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RatingChangeWhereInput
 }
 
 /**
@@ -1888,6 +2074,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   createdAt?: boolean
   handleVerifications?: boolean | Prisma.User$handleVerificationsArgs<ExtArgs>
   submissions?: boolean | Prisma.User$submissionsArgs<ExtArgs>
+  ratingChanges?: boolean | Prisma.User$ratingChangesArgs<ExtArgs>
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
   syncJobs?: boolean | Prisma.User$syncJobsArgs<ExtArgs>
   ownedGroups?: boolean | Prisma.User$ownedGroupsArgs<ExtArgs>
@@ -1958,6 +2145,7 @@ export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = run
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   handleVerifications?: boolean | Prisma.User$handleVerificationsArgs<ExtArgs>
   submissions?: boolean | Prisma.User$submissionsArgs<ExtArgs>
+  ratingChanges?: boolean | Prisma.User$ratingChangesArgs<ExtArgs>
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
   syncJobs?: boolean | Prisma.User$syncJobsArgs<ExtArgs>
   ownedGroups?: boolean | Prisma.User$ownedGroupsArgs<ExtArgs>
@@ -1974,6 +2162,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   objects: {
     handleVerifications: Prisma.$HandleVerificationPayload<ExtArgs>[]
     submissions: Prisma.$SubmissionPayload<ExtArgs>[]
+    ratingChanges: Prisma.$RatingChangePayload<ExtArgs>[]
     sessions: Prisma.$SessionPayload<ExtArgs>[]
     syncJobs: Prisma.$SyncJobPayload<ExtArgs>[]
     ownedGroups: Prisma.$TrainingGroupPayload<ExtArgs>[]
@@ -2394,6 +2583,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   readonly [Symbol.toStringTag]: "PrismaPromise"
   handleVerifications<T extends Prisma.User$handleVerificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$handleVerificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$HandleVerificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   submissions<T extends Prisma.User$submissionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$submissionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SubmissionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  ratingChanges<T extends Prisma.User$ratingChangesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$ratingChangesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RatingChangePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   sessions<T extends Prisma.User$sessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   syncJobs<T extends Prisma.User$syncJobsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$syncJobsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SyncJobPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   ownedGroups<T extends Prisma.User$ownedGroupsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$ownedGroupsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TrainingGroupPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2883,6 +3073,30 @@ export type User$submissionsArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.SubmissionScalarFieldEnum | Prisma.SubmissionScalarFieldEnum[]
+}
+
+/**
+ * User.ratingChanges
+ */
+export type User$ratingChangesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RatingChange
+   */
+  select?: Prisma.RatingChangeSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RatingChange
+   */
+  omit?: Prisma.RatingChangeOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RatingChangeInclude<ExtArgs> | null
+  where?: Prisma.RatingChangeWhereInput
+  orderBy?: Prisma.RatingChangeOrderByWithRelationInput | Prisma.RatingChangeOrderByWithRelationInput[]
+  cursor?: Prisma.RatingChangeWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RatingChangeScalarFieldEnum | Prisma.RatingChangeScalarFieldEnum[]
 }
 
 /**

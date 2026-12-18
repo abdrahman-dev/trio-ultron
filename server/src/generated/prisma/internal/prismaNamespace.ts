@@ -407,7 +407,8 @@ export const ModelName = {
   GroupMember: 'GroupMember',
   TrainingPlan: 'TrainingPlan',
   TrainingTask: 'TrainingTask',
-  SyncJob: 'SyncJob'
+  SyncJob: 'SyncJob',
+  RatingChange: 'RatingChange'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -423,7 +424,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "handleVerification" | "problem" | "catalogueImport" | "submission" | "session" | "trainingGroup" | "groupMember" | "trainingPlan" | "trainingTask" | "syncJob"
+    modelProps: "user" | "handleVerification" | "problem" | "catalogueImport" | "submission" | "session" | "trainingGroup" | "groupMember" | "trainingPlan" | "trainingTask" | "syncJob" | "ratingChange"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1241,6 +1242,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    RatingChange: {
+      payload: Prisma.$RatingChangePayload<ExtArgs>
+      fields: Prisma.RatingChangeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.RatingChangeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RatingChangePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.RatingChangeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RatingChangePayload>
+        }
+        findFirst: {
+          args: Prisma.RatingChangeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RatingChangePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.RatingChangeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RatingChangePayload>
+        }
+        findMany: {
+          args: Prisma.RatingChangeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RatingChangePayload>[]
+        }
+        create: {
+          args: Prisma.RatingChangeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RatingChangePayload>
+        }
+        createMany: {
+          args: Prisma.RatingChangeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.RatingChangeCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RatingChangePayload>[]
+        }
+        delete: {
+          args: Prisma.RatingChangeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RatingChangePayload>
+        }
+        update: {
+          args: Prisma.RatingChangeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RatingChangePayload>
+        }
+        deleteMany: {
+          args: Prisma.RatingChangeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.RatingChangeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.RatingChangeUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RatingChangePayload>[]
+        }
+        upsert: {
+          args: Prisma.RatingChangeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RatingChangePayload>
+        }
+        aggregate: {
+          args: Prisma.RatingChangeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRatingChange>
+        }
+        groupBy: {
+          args: Prisma.RatingChangeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RatingChangeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.RatingChangeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RatingChangeCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1422,6 +1497,20 @@ export const SyncJobScalarFieldEnum = {
 } as const
 
 export type SyncJobScalarFieldEnum = (typeof SyncJobScalarFieldEnum)[keyof typeof SyncJobScalarFieldEnum]
+
+
+export const RatingChangeScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  cfContestId: 'cfContestId',
+  contestName: 'contestName',
+  rank: 'rank',
+  oldRating: 'oldRating',
+  newRating: 'newRating',
+  ratingUpdateTime: 'ratingUpdateTime'
+} as const
+
+export type RatingChangeScalarFieldEnum = (typeof RatingChangeScalarFieldEnum)[keyof typeof RatingChangeScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1720,6 +1809,7 @@ export type GlobalOmitConfig = {
   trainingPlan?: Prisma.TrainingPlanOmit
   trainingTask?: Prisma.TrainingTaskOmit
   syncJob?: Prisma.SyncJobOmit
+  ratingChange?: Prisma.RatingChangeOmit
 }
 
 /* Types for Logging */

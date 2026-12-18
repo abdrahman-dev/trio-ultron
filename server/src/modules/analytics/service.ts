@@ -116,6 +116,45 @@ export async function getMyActivity(userId: string, limit: number): Promise<Acti
   };
 }
 
+export interface RatingHistoryItemDto {
+  contestId: number;
+  contestName: string;
+  rank: number;
+  oldRating: number;
+  newRating: number;
+  ratingUpdateTime: string;
+}
+
+export interface RatingHistoryDto {
+  items: RatingHistoryItemDto[];
+}
+
+export async function getMyRatingHistory(userId: string): Promise<RatingHistoryDto> {
+  const changes = await prisma.ratingChange.findMany({
+    where: { userId },
+    orderBy: [{ ratingUpdateTime: "asc" }, { cfContestId: "asc" }],
+    select: {
+      cfContestId: true,
+      contestName: true,
+      rank: true,
+      oldRating: true,
+      newRating: true,
+      ratingUpdateTime: true,
+    },
+  });
+
+  return {
+    items: changes.map((change) => ({
+      contestId: change.cfContestId,
+      contestName: change.contestName,
+      rank: change.rank,
+      oldRating: change.oldRating,
+      newRating: change.newRating,
+      ratingUpdateTime: change.ratingUpdateTime.toISOString(),
+    })),
+  };
+}
+
 export async function getUserAnalytics(
   actorId: string,
   targetUserId: string,

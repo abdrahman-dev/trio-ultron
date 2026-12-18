@@ -107,6 +107,7 @@ function submissionFixture(id: number, contest: number, verdict: string, seconds
 interface FakeCodeforces {
   profile: unknown;
   pages: unknown[][];
+  ratings?: unknown[];
 }
 
 function createFakeClient(fake: FakeCodeforces): {
@@ -122,6 +123,9 @@ function createFakeClient(fake: FakeCodeforces): {
     calls.push({ method, params });
     if (method === "user.info") {
       return schema.parse(fake.profile);
+    }
+    if (method === "user.rating") {
+      return schema.parse(fake.ratings ?? []);
     }
     return schema.parse(fake.pages.shift() ?? []);
   };
@@ -431,6 +435,26 @@ describe("users Codeforces routes", () => {
       .set("Cookie", account.cookie)
       .expect(202);
 
+    const ratings = [
+      {
+        contestId: contest,
+        contestName: "Round One",
+        handle: "Tester",
+        rank: 120,
+        ratingUpdateTimeSeconds: 1000,
+        oldRating: 1400,
+        newRating: 1460,
+      },
+      {
+        contestId: contest + 1,
+        contestName: "Round Two",
+        handle: "Tester",
+        rank: 90,
+        ratingUpdateTimeSeconds: 2000,
+        oldRating: 1460,
+        newRating: 1510,
+      },
+    ];
     const firstRun = createFakeClient({
       profile: [{ handle, registrationTimeSeconds: registrationTime }],
       pages: [
@@ -440,10 +464,12 @@ describe("users Codeforces routes", () => {
           submissionFixture(298, contest, "TESTING", 800),
         ],
       ],
+      ratings,
     });
     await runSyncJob(firstJob.body.data.id, firstRun.client);
 
     expect(await prisma.submission.count({ where: { userId: account.id } })).toBe(2);
+    expect(await prisma.ratingChange.count({ where: { userId: account.id } })).toBe(2);
     const job = await prisma.syncJob.findUniqueOrThrow({ where: { id: firstJob.body.data.id } });
     expect(job.status).toBe("COMPLETED");
     expect(job.nextFrom).toBeNull();
@@ -467,10 +493,12 @@ describe("users Codeforces routes", () => {
         [submissionFixture(301, contest, "OK", 1100), submissionFixture(300, contest, "OK", 1000)],
         [submissionFixture(100, contest, "OK", 100)],
       ],
+      ratings,
     });
     await runSyncJob(followUp.id, secondRun.client);
 
     expect(await prisma.submission.count({ where: { userId: account.id } })).toBe(3);
+    expect(await prisma.ratingChange.count({ where: { userId: account.id } })).toBe(2);
     expect(secondRun.calls.filter((call) => call.method === "user.status")).toHaveLength(1);
   });
 

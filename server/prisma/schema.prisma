@@ -45,6 +45,7 @@ model User {
 
   handleVerifications HandleVerification[]
   submissions         Submission[]
+  ratingChanges       RatingChange[]
   sessions            Session[]
   syncJobs            SyncJob[]
   ownedGroups         TrainingGroup[]    @relation("GroupOwner")
@@ -202,4 +203,21 @@ model SyncJob {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("sync_jobs")
+}
+
+model RatingChange {
+  id                 String   @id @default(uuid()) @db.Uuid
+  userId             String   @map("user_id") @db.Uuid
+  cfContestId        Int      @map("cf_contest_id")
+  contestName        String   @map("contest_name")
+  rank               Int
+  oldRating          Int      @map("old_rating")
+  newRating          Int      @map("new_rating")
+  ratingUpdateTime   DateTime @map("rating_update_time") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, cfContestId])
+  @@index([userId, ratingUpdateTime])
+  @@map("rating_changes")
 }

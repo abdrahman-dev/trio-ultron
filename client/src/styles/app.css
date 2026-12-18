@@ -1797,6 +1797,44 @@
 
 /* Responsive workspace */
 
+.rating-chart {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.rating-chart-grid {
+  stroke: var(--edge);
+  stroke-width: 1;
+  stroke-dasharray: 3 5;
+}
+
+.rating-chart-label {
+  fill: var(--muted);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.rating-chart-area {
+  fill: var(--soft);
+}
+
+.rating-chart-line {
+  fill: none;
+  stroke: var(--brand);
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.rating-chart-point {
+  fill: var(--brand);
+  stroke: var(--surface);
+  stroke-width: 1.5;
+}
+
 .theme-toggle {
   width: 44px;
   height: 44px;

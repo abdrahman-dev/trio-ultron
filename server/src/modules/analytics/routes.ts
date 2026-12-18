@@ -15,6 +15,7 @@ analyticsRouter.get(
   validateQuery(analyticsActivityQuerySchema),
   asyncHandler(analyticsController.activity),
 );
+analyticsRouter.get("/me/rating-history", asyncHandler(analyticsController.ratingHistory));
 analyticsRouter.get(
   "/users/:id",
   validateParams(analyticsUserParamsSchema),

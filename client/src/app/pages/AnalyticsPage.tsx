@@ -5,6 +5,7 @@ import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { getMyAnalytics, type TopicStats } from "../../features/analytics/api";
 import { analyticsKeys } from "../../features/analytics/analyticsKeys";
+import { RatingHistoryPanel } from "../../features/analytics/RatingHistoryPanel";
 
 const VERDICTS = [
   { key: "WA", label: "Wrong Answer", shortLabel: "WA", className: "bg-danger" },
@@ -153,6 +154,8 @@ export function AnalyticsPage() {
               </div>
             </div>
           </section>
+
+          <RatingHistoryPanel />
 
           <section aria-labelledby="topics-heading" className="section-block">
             <h2 id="topics-heading" className="section-title">

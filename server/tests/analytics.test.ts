@@ -309,6 +309,65 @@ describe("analytics routes", () => {
     ]);
   });
 
+  it("returns the current user's rating history oldest first", async () => {
+    const account = await createAccount("rating-history");
+    const other = await createAccount("rating-history-other");
+    await prisma.ratingChange.createMany({
+      data: [
+        {
+          userId: account.id,
+          cfContestId: 20,
+          contestName: "Round 20",
+          rank: 100,
+          oldRating: 1300,
+          newRating: 1380,
+          ratingUpdateTime: new Date("2026-02-01T00:00:00Z"),
+        },
+        {
+          userId: account.id,
+          cfContestId: 10,
+          contestName: "Round 10",
+          rank: 200,
+          oldRating: 1200,
+          newRating: 1300,
+          ratingUpdateTime: new Date("2026-01-01T00:00:00Z"),
+        },
+        {
+          userId: other.id,
+          cfContestId: 10,
+          contestName: "Round 10",
+          rank: 1,
+          oldRating: 2000,
+          newRating: 2100,
+          ratingUpdateTime: new Date("2025-12-01T00:00:00Z"),
+        },
+      ],
+    });
+
+    const response = await request(app)
+      .get("/api/v1/analytics/me/rating-history")
+      .set("Cookie", account.cookie);
+
+    expect(response.status).toBe(200);
+    expect(response.body.data.items.map((item: { contestId: number }) => item.contestId)).toEqual([
+      10, 20,
+    ]);
+    expect(response.body.data.items[0]).toEqual({
+      contestId: 10,
+      contestName: "Round 10",
+      rank: 200,
+      oldRating: 1200,
+      newRating: 1300,
+      ratingUpdateTime: "2026-01-01T00:00:00.000Z",
+    });
+  });
+
+  it("requires authentication for the rating history", async () => {
+    const response = await request(app).get("/api/v1/analytics/me/rating-history");
+    expect(response.status).toBe(401);
+    expect(response.body.error.code).toBe("UNAUTHORIZED");
+  });
+
   it("returns an empty activity feed when the user has no submissions", async () => {
     const account = await createAccount("activity-empty");
 

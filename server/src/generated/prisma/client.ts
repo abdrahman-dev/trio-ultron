@@ -58,7 +58,7 @@ export type HandleVerification = Prisma.HandleVerificationModel
 export type Problem = Prisma.ProblemModel
 /**
  * Model CatalogueImport
- *
+ * 
  */
 export type CatalogueImport = Prisma.CatalogueImportModel
 /**
@@ -96,3 +96,8 @@ export type TrainingTask = Prisma.TrainingTaskModel
  * 
  */
 export type SyncJob = Prisma.SyncJobModel
+/**
+ * Model RatingChange
+ * 
+ */
+export type RatingChange = Prisma.RatingChangeModel

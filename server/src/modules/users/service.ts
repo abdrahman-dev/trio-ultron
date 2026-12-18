@@ -15,6 +15,7 @@ import {
 } from "../../integrations/codeforces/errors.js";
 import {
   cfUserInfoResultSchema,
+  cfUserRatingResultSchema,
   cfUserStatusResultSchema,
   type CFSubmission,
 } from "../../integrations/codeforces/schemas.js";
@@ -353,6 +354,45 @@ async function failSyncJob(jobId: string, errorCode: string): Promise<void> {
   });
 }
 
+async function syncRatingHistory(
+  client: CodeforcesApiClient,
+  userId: string,
+  handle: string,
+): Promise<void> {
+  // One extra paced call per sync; upserts keep reruns idempotent.
+  const changes = await client.get("user.rating", cfUserRatingResultSchema, { handle });
+
+  if (changes.length === 0) {
+    return;
+  }
+
+  await prisma.$transaction(
+    changes.map((change) =>
+      prisma.ratingChange.upsert({
+        where: {
+          userId_cfContestId: { userId, cfContestId: change.contestId },
+        },
+        create: {
+          userId,
+          cfContestId: change.contestId,
+          contestName: change.contestName,
+          rank: change.rank,
+          oldRating: change.oldRating,
+          newRating: change.newRating,
+          ratingUpdateTime: new Date(change.ratingUpdateTimeSeconds * 1000),
+        },
+        update: {
+          contestName: change.contestName,
+          rank: change.rank,
+          oldRating: change.oldRating,
+          newRating: change.newRating,
+          ratingUpdateTime: new Date(change.ratingUpdateTimeSeconds * 1000),
+        },
+      }),
+    ),
+  );
+}
+
 export async function runSyncJob(
   jobId: string,
   client: CodeforcesApiClient = codeforces,
@@ -414,6 +454,8 @@ export async function runSyncJob(
         cfRank: cfUser.rank ?? null,
       },
     });
+
+    await syncRatingHistory(client, user.id, user.cfHandle);
 
     // A resumed cursor points into older history, so rows committed on page one
     // must not become the incremental cutoff for the remaining pages.

@@ -55,3 +55,20 @@ export interface ActivityFeed {
 export function getMyActivity(limit = 8, signal?: AbortSignal): Promise<ActivityFeed> {
   return apiFetch<ActivityFeed>(`/analytics/me/activity?limit=${limit}`, { signal });
 }
+
+export interface RatingHistoryItem {
+  contestId: number;
+  contestName: string;
+  rank: number;
+  oldRating: number;
+  newRating: number;
+  ratingUpdateTime: string;
+}
+
+export interface RatingHistory {
+  items: RatingHistoryItem[];
+}
+
+export function getMyRatingHistory(signal?: AbortSignal): Promise<RatingHistory> {
+  return apiFetch<RatingHistory>("/analytics/me/rating-history", { signal });
+}
