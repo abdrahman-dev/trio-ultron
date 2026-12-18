@@ -4,7 +4,7 @@
 
 Trio is an ICPC training platform for BATU students. It turns public Codeforces submissions into focused practice, coaching progress, and balanced three-person teams.
 
-- Website: https://trio-icpc.cloud-ip.cc/
+- Website: https://trio-ultron.vercel.app/
 - Repository: https://github.com/abdrahman-dev/trio-ultron
 
 ## Features

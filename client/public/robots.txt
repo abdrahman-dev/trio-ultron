@@ -11,4 +11,4 @@ Disallow: /codeforces
 Disallow: /change-password
 Disallow: /api/
 
-Sitemap: https://trio-icpc.cloud-ip.cc/sitemap.xml
+Sitemap: https://trio-ultron.vercel.app/sitemap.xml

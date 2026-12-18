@@ -18,9 +18,9 @@
 
 ## Links
 
-- Website: https://trio-icpc.cloud-ip.cc/
+- Website: https://trio-ultron.vercel.app/
 - Source: https://github.com/abdrahman-dev/trio-ultron
-- Social preview image: https://trio-icpc.cloud-ip.cc/og-image.png
+- Social preview image: https://trio-ultron.vercel.app/og-image.png
 
 ## Page map
 
