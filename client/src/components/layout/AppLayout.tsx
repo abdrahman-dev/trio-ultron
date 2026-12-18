@@ -17,6 +17,8 @@ import type { LucideIcon } from "lucide-react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { TrioMark, TrioMarkDefinitions } from "../../features/landing/TrioMark";
 import { useAuth } from "../../features/auth/AuthContext";
+import { ThemeToggle } from "../../features/theme/ThemeToggle";
+import { useTheme } from "../../features/theme/useTheme";
 import { PRODUCT_NAME } from "../../lib/product";
 
 interface WorkspaceLink {
@@ -112,6 +114,7 @@ function pageTitle(pathname: string): string {
 
 export function AppLayout() {
   const { user, status, logout, isLoggingOut, logoutError } = useAuth();
+  const { theme } = useTheme();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -129,7 +132,7 @@ export function AppLayout() {
     const initial = user.displayName.trim().charAt(0).toUpperCase() || "T";
 
     return (
-      <div className="workspace-shell">
+      <div className="workspace-shell" data-theme={theme}>
         <TrioMarkDefinitions />
         <a href="#main-content" className="app-skip">
           Skip to content
@@ -220,6 +223,10 @@ export function AppLayout() {
                   <KeyRound aria-hidden="true" size={18} strokeWidth={1.75} />
                   Change password
                 </Link>
+                <div className="workspace-mobile-theme">
+                  <span>Theme</span>
+                  <ThemeToggle />
+                </div>
                 <button
                   type="button"
                   className="workspace-nav-link workspace-mobile-logout"
@@ -246,6 +253,7 @@ export function AppLayout() {
                     Could not log out. Try again.
                   </span>
                 ) : null}
+                <ThemeToggle />
                 <Link
                   to="/profile"
                   className="workspace-profile-link"
@@ -287,7 +295,7 @@ export function AppLayout() {
   }
 
   return (
-    <div className="app-shell auth-layout">
+    <div className="app-shell auth-layout" data-theme={theme}>
       <TrioMarkDefinitions />
       <a href="#main-content" className="app-skip">
         Skip to content
@@ -300,6 +308,7 @@ export function AppLayout() {
             <span>{PRODUCT_NAME}</span>
           </Link>
           <div className="auth-header-actions">
+            <ThemeToggle />
             {status === "loading" ? (
               <div aria-hidden="true" className="skeleton h-10 w-40" />
             ) : (

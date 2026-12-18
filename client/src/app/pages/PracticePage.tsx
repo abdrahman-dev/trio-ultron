@@ -223,7 +223,7 @@ export function PracticePage() {
                   <li key={topic.tag}>
                     <Link
                       to={problemHubTagLink(topic.tag)}
-                      className="inset flex min-h-[44px] flex-wrap items-center gap-2 transition-colors duration-150 ease-out hover:border-[#c3d5f2] hover:bg-[#f7faff]"
+                      className="inset flex min-h-[44px] flex-wrap items-center gap-2 transition-colors duration-150 ease-out hover:border-[var(--blue-edge)] hover:bg-soft"
                     >
                       <Target
                         aria-hidden="true"

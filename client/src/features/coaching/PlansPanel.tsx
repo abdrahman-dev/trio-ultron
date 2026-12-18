@@ -21,7 +21,7 @@ export function PlansPanel({ groupId, role }: PlansPanelProps) {
   return (
     <div className="space-y-6">
       {role === "COACH" ? (
-        <section className="panel-compact border border-[#e8eef8] bg-[#fbfdff]">
+        <section className="panel-compact border border-[var(--edge-soft)] bg-raised">
           <h2 className="panel-title">New plan</h2>
           <div className="mt-4">
             <CreatePlanForm groupId={groupId} />

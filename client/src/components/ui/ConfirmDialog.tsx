@@ -43,7 +43,7 @@ export function ConfirmDialog({
         event.preventDefault();
         onCancel();
       }}
-      className="w-[min(420px,calc(100%-40px))] rounded-[16px] border border-[#d6e4fb] bg-surface p-6 text-ink shadow-[0_24px_60px_rgba(15,23,42,0.22)] backdrop:bg-[#0f172a99]"
+      className="w-[min(420px,calc(100%-40px))] rounded-[16px] border border-[var(--blue-edge)] bg-surface p-6 text-ink shadow-[0_24px_60px_rgba(15,23,42,0.22)] backdrop:bg-[#0f172a99]"
     >
       <h2
         id="confirm-dialog-title"

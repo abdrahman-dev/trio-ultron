@@ -10,7 +10,7 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
     "border-brand bg-brand text-on-brand shadow-[0_1px_2px_rgba(15,23,42,0.08)] hover:border-brand-hover hover:bg-brand-hover",
-  secondary: "border-edge bg-surface text-ink hover:border-[#c3d5f2] hover:bg-[#f7faff]",
+  secondary: "border-edge bg-surface text-ink hover:border-[var(--blue-edge)] hover:bg-soft",
   ghost: "border-transparent bg-transparent text-brand hover:bg-soft",
   danger:
     "border-danger bg-danger text-on-danger hover:border-danger-hover hover:bg-danger-hover",

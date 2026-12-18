@@ -86,7 +86,7 @@ export function AssignTasksForm({ planId, ownerId, members }: AssignTasksFormPro
         ) : problemsQuery.data.data.length === 0 ? (
           <p className="text-sm text-muted">No problems match this search.</p>
         ) : (
-          <ul className="divide-y divide-edge rounded-[14px] border border-[#e8eef8] bg-surface" aria-label="Problem search results">
+          <ul className="divide-y divide-edge rounded-[14px] border border-[var(--edge-soft)] bg-surface" aria-label="Problem search results">
             {problemsQuery.data.data.map((problem) => {
               const selected = selectedProblems.some((item) => item.id === problem.id);
               return (
@@ -118,7 +118,7 @@ export function AssignTasksForm({ planId, ownerId, members }: AssignTasksFormPro
           <p className="text-sm font-semibold text-ink">Selected problems</p>
           <ul className="mt-2 space-y-2">
             {selectedProblems.map((problem) => (
-              <li key={problem.id} className="flex flex-wrap items-center gap-2 rounded-[12px] border border-[#e8eef8] bg-[#fbfdff] px-3 py-1">
+              <li key={problem.id} className="flex flex-wrap items-center gap-2 rounded-[12px] border border-[var(--edge-soft)] bg-raised px-3 py-1">
                 <span className="min-w-0 flex-1">
                   <ProblemLink problem={problem} />
                 </span>
