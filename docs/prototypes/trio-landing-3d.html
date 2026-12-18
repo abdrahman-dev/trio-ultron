@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Trio 3D landing-page concept: Codeforces analytics, focused practice, coaching, and balanced teams." />
     <title>Trio — Three strengths. One team.</title>
+    <meta name="theme-color" content="#004eeb" />
+    <meta property="og:title" content="Trio — Three strengths. One team." />
+    <meta property="og:description" content="Codeforces analytics, focused practice, coaching, and balanced ICPC teams." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23004eeb'/%3E%3Ccircle cx='16' cy='11' r='4' fill='%2363d8e8'/%3E%3Ccircle cx='10' cy='21' r='4' fill='white'/%3E%3Ccircle cx='22' cy='21' r='4' fill='%2378a1f4'/%3E%3C/svg%3E" />
     <style>
       @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Manrope:wght@500;600;700;800&display=swap");
 
@@ -327,6 +331,95 @@
       .footer-brand > span { padding-left: 12px; border-left: 1px solid var(--edge); color: var(--muted); font-size: 13px; }
       .footer-meta { color: var(--muted); font: 500 11px/1.5 var(--font-mono); letter-spacing: 0.04em; }
 
+      .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+      .hero-graph { position: absolute; z-index: -2; inset: -8%; width: 116%; height: 116%; pointer-events: none; opacity: 0.6; }
+
+      .why-grid { display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; border: 1px solid var(--edge); border-radius: 12px; }
+      .why-head { padding: 14px 26px; border-bottom: 1px solid var(--edge); background: var(--raised); color: var(--muted); font: 600 12px/1.4 var(--font-mono); }
+      .why-head.with { background: var(--soft); color: var(--brand); border-left: 1px solid var(--edge); }
+      .why-cell { padding: 24px 26px; border-bottom: 1px solid var(--edge); color: var(--muted); font-size: 15px; }
+      .why-cell.with { border-left: 1px solid var(--edge); background: #fbfdff; }
+      .why-cell.with strong { display: block; margin-bottom: 3px; color: var(--ink); font-size: 15px; }
+      .why-cell.with span { font-size: 14px; }
+      .why-cell:nth-last-child(-n+2) { border-bottom: 0; }
+
+      .try-form { display: flex; gap: 10px; max-width: 520px; margin-bottom: 26px; }
+      .try-form input { flex: 1; min-width: 0; min-height: 46px; padding: 10px 14px; border: 1px solid var(--control-edge); border-radius: 8px; background: white; color: var(--ink); font: 500 15px var(--font-mono); }
+      .try-form input:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+      .try-out { min-height: 40px; }
+      .try-msg { margin: 0; color: var(--muted); font-size: 14px; }
+      .try-card { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 36px; margin-bottom: 14px; padding: 28px; border: 1px solid var(--edge); border-radius: 12px; background: white; }
+      .try-stats { display: grid; grid-template-columns: 1fr 1fr; align-content: start; gap: 20px 16px; }
+      .try-name { grid-column: 1 / -1; font: 800 22px/1.2 var(--font-heading); letter-spacing: -0.03em; }
+      .try-stats strong { display: block; font: 800 26px/1.1 var(--font-heading); letter-spacing: -0.03em; }
+      .try-stats span { color: var(--muted); font-size: 12px; }
+      .try-focus { grid-column: 1 / -1; margin: 0; padding: 12px 14px; border-radius: 8px; background: var(--success-bg); color: var(--success); font-size: 13px; font-weight: 600; }
+      .try-bars .mini-label { font-size: 12px; }
+      .try-bars .mini-track { height: 7px; }
+
+      .lab { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 48px; align-items: center; }
+      .lab h2 { margin-bottom: 15px; font: 800 clamp(32px, 4vw, 44px)/1.15 var(--font-heading); letter-spacing: -0.04em; }
+      .lab-copy > p:not(.eyebrow) { max-width: 460px; color: var(--muted); font-size: 17px; }
+      .lab-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0 0 24px; padding: 0; list-style: none; color: var(--muted); font-size: 13px; font-weight: 600; }
+      .lab-legend li { display: flex; align-items: center; gap: 7px; }
+      .lab-legend i { width: 10px; height: 10px; border-radius: 50%; }
+      .lab-stage { position: relative; aspect-ratio: 1 / 0.82; overflow: hidden; border: 1px solid #dbe8fb; border-radius: 12px; background: var(--soft); }
+      .lab-stage canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
+      .lab-stage canvas:active { cursor: grabbing; }
+      .lab-hint, .lab-status { position: absolute; bottom: 12px; color: var(--muted); font-size: 10px; letter-spacing: 0.04em; }
+      .lab-hint { left: 16px; }
+      .lab-status { right: 16px; color: var(--brand); }
+      @media (max-width: 780px) {
+        .lab, .try-card { grid-template-columns: 1fr; gap: 28px; }
+        .why-grid { grid-template-columns: 1fr; }
+        .why-head { display: none; }
+        .why-cell, .why-cell.with { border-left: 0; }
+        .why-cell:nth-last-child(-n+2) { border-bottom: 1px solid var(--edge); }
+        .why-cell:last-child { border-bottom: 0; }
+        .why-cell::before { content: "Today"; display: block; margin-bottom: 4px; font: 600 11px/1.4 var(--font-mono); }
+        .why-cell.with::before { content: "With Trio"; color: var(--brand); }
+      }
+
+      .real-handles { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--edge); font-size: 13px; }
+      .real-handles summary { color: var(--brand); font-weight: 700; cursor: pointer; }
+      .real-handles summary:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; }
+      .real-handles form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+      .real-handles input { min-width: 0; min-height: 40px; padding: 8px 10px; border: 1px solid var(--control-edge); border-radius: 8px; background: white; color: var(--ink); font: 500 13px var(--font-mono); }
+      .real-handles input:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+      .real-handles .button { grid-column: 1 / -1; min-height: 40px; }
+      .hs-msg { min-height: 18px; margin: 8px 0 0; color: var(--muted); font-size: 12px; }
+
+      .hero::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(#c3d4f2 1.2px, transparent 1.4px); background-size: 26px 26px; -webkit-mask-image: radial-gradient(ellipse 62% 80% at 74% 50%, #000, transparent); mask-image: radial-gradient(ellipse 62% 80% at 74% 50%, #000, transparent); }
+      .hero-inner { position: relative; z-index: 1; }
+      .hero-graph { opacity: 0.95; }
+      #lab { background: #060b22; color: #fff; }
+      #lab h2 { color: #fff; }
+      #lab .eyebrow { color: #63d8e8; }
+      #lab .eyebrow::before { background: #63d8e8; }
+      #lab .lab-copy > p:not(.eyebrow), #lab .lab-legend { color: #aab6d3; }
+      #lab .button-ghost { background: transparent; border-color: rgba(255, 255, 255, 0.28); color: #fff; }
+      #lab .button-ghost:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.5); }
+      #lab button:focus-visible { outline-color: #63d8e8; }
+      #lab .lab-stage { border-color: rgba(255, 255, 255, 0.12); background: radial-gradient(circle at 50% 45%, #16255a 0%, #0a1130 55%, #060b22 100%); box-shadow: 0 0 80px rgba(37, 99, 214, 0.25); }
+      #lab .lab-hint { color: #8a98bd; }
+      #lab .lab-status { color: #63d8e8; }
+
+      body {
+        background:
+          radial-gradient(55% 380px at 88% 140px, rgba(14, 165, 196, 0.20), transparent 70%),
+          radial-gradient(50% 420px at 6% 260px, rgba(0, 78, 235, 0.13), transparent 70%),
+          linear-gradient(180deg, #ffffff 0%, #eaf2ff 22%, #f6faff 42%, #e6f0ff 64%, #f4f8ff 84%, #dfeaff 100%);
+      }
+      .site-header { background: rgba(255, 255, 255, 0.72); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+      .value-strip { background: rgba(255, 255, 255, 0.55); }
+      .section-raised { background: rgba(255, 255, 255, 0.55); }
+      .site-footer { background: rgba(255, 255, 255, 0.5); }
+
+      body { position: relative; }
+      .code-bg { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+      .code-bg > * { position: absolute; color: var(--c); opacity: var(--o); transform: rotate(var(--r)); font: 600 var(--s)/1 var(--font-mono); white-space: nowrap; }
+      .code-bg svg { display: block; width: var(--s); height: var(--s); }
+
       @media (max-width: 1020px) {
         .hero-inner { grid-template-columns: 1fr 0.88fr; min-height: 610px; }
         .feature-grid { grid-template-columns: repeat(2, 1fr); }
@@ -338,7 +431,8 @@
       }
       @media (max-width: 780px) {
         .shell { width: min(100% - 36px, 620px); }
-        .main-nav { display: none; }
+        .header-inner { flex-wrap: wrap; padding-block: 8px; }
+        .main-nav { order: 3; width: 100%; margin: 0; padding-bottom: 8px; gap: 22px; overflow-x: auto; white-space: nowrap; }
         .header-inner { min-height: 70px; }
         .header-actions .button-ghost { display: none; }
         .hero-inner { grid-template-columns: 1fr; gap: 18px; padding-block: 54px 46px; text-align: center; }
@@ -402,6 +496,7 @@
     </style>
   </head>
   <body>
+    <div class="code-bg" id="code-bg" aria-hidden="true"></div>
     <svg width="0" height="0" aria-hidden="true" style="position:absolute;overflow:hidden">
       <defs>
         <path id="trio-primary" d="M 7.0 122.0 Q 5.0 128.0 5.0 133.5 T 8.5 147.0 T 14.0 157.5 T 17.5 163.5 T 23.5 174.0 T 28.0 182.0 T 41.0 204.0 T 54.0 226.0 T 60.0 236.5 T 73.0 258.5 T 83.5 274.5 T 92.5 280.0 T 106.0 281.5 T 120.0 278.5 T 143.5 265.5 T 163.5 251.5 T 166.0 242.5 T 165.0 236.0 T 164.0 234.0 T 160.5 230.0 T 154.0 225.5 T 145.5 219.0 T 135.5 205.5 T 130.5 192.0 T 129.5 186.5 T 129.5 179.0 T 132.5 165.0 T 141.0 150.5 T 153.5 138.5 T 167.0 132.0 T 181.0 130.0 T 192.5 131.0 T 204.0 135.5 T 216.5 144.5 T 225.0 155.0 T 229.5 165.0 T 231.0 181.5 T 232.0 194.5 T 237.0 198.0 T 250.0 200.5 T 259.5 201.5 T 266.5 202.0 T 275.0 201.0 T 285.5 185.0 T 300.0 163.5 T 309.0 155.0 T 317.0 151.5 T 327.0 150.0 T 337.0 151.5 T 349.5 157.5 T 364.0 162.5 T 375.5 161.5 T 383.5 157.0 T 390.0 147.0 T 393.0 136.0 T 391.5 127.0 T 386.0 117.5 T 378.0 111.0 T 371.5 109.0 T 368.5 108.5 T 363.5 108.5 T 353.0 112.5 T 341.0 118.5 T 329.0 121.0 T 318.0 119.5 T 309.5 116.0 T 300.5 108.0 T 288.5 91.5 T 282.0 80.0 T 278.5 73.0 T 275.0 66.0 T 266.5 48.5 T 258.0 31.0 T 257.0 29.0 T 254.5 24.0 T 248.5 15.0 T 239.0 8.0 T 161.0 6.0 T 87.5 6.5 T 84.5 7.0 T 78.5 8.5 T 69.0 16.0 T 57.5 32.5 T 30.5 79.5 T 7.0 122.0 Z" />
@@ -431,10 +526,10 @@
           Trio
         </a>
         <nav class="main-nav" aria-label="Main navigation">
-          <a href="#features">Features</a><a href="#how-it-works">How it works</a><a href="#team-builder">Team Builder</a>
+          <a href="#features">Features</a><a href="#how-it-works">How it works</a><a href="#try">Live demo</a><a href="#lab">3D lab</a><a href="#team-builder">Team Builder</a>
         </nav>
         <div class="header-actions">
-          <a class="button button-ghost" href="#login">Log in</a><a class="button button-primary" href="#get-started">Get started</a>
+          <a class="button button-ghost" href="#login">Log in</a><a class="button button-primary" href="#try">Try the demo</a>
         </div>
       </div>
     </header>
@@ -447,7 +542,7 @@
             <h1>Train with clarity.<br /><span class="headline-accent">Compete as one.</span></h1>
             <p class="hero-description">Turn your Codeforces journey into focused practice, meaningful coaching, and a balanced three-person team.</p>
             <div class="hero-actions">
-              <a class="button button-primary" id="get-started" href="#features">Start training
+              <a class="button button-primary" id="get-started" href="#try">Start training
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
               </a>
               <a class="button button-ghost" href="#how-it-works">See how it works</a>
@@ -459,7 +554,7 @@
           </div>
 
           <div class="hero-art" id="hero-art" aria-label="Three dimensional Trio mark">
-            <div class="art-disc"></div><div class="art-shadow"></div>
+            <div class="art-disc"></div><canvas class="hero-graph" id="hero-graph" aria-hidden="true"></canvas><div class="art-shadow"></div>
             <div class="mark-tilt" id="mark-tilt">
               <div class="mark-float">
                 <svg class="trio-3d" viewBox="-35 -35 650 590" role="img" aria-label="Trio's three connected pieces in 3D">
@@ -498,6 +593,18 @@
           <div class="value-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="8" cy="9" r="3" /><circle cx="17" cy="8" r="2.5" /><path d="M3 20c0-4 2-6 5-6s5 2 5 6m1-5c4-1 7 1 7 5" /></svg>Teams built to complement</div>
         </div>
       </div>
+
+      <section class="section" id="why">
+        <div class="shell">
+          <div class="section-heading"><p class="eyebrow">The problem</p><h2>ICPC preparation is scattered.<br />Trio puts it in one place.</h2></div>
+          <div class="why-grid">
+            <div class="why-head">Today</div><div class="why-head with">With Trio</div>
+            <div class="why-cell">Codeforces shows what you solved, not what to solve next.</div><div class="why-cell with"><strong>Topic insights and recommended problems</strong><span>Your weak areas become your next practice list.</span></div>
+            <div class="why-cell">Coaches track plans in chats and spreadsheets.</div><div class="why-cell with"><strong>Weekly plans with progress per student</strong><span>Assign tasks and see who is on track.</span></div>
+            <div class="why-cell">Teams form by friendship, not by skill coverage.</div><div class="why-cell with"><strong>Teams built to complement</strong><span>Compare coverage, overlap and rating balance before you register.</span></div>
+          </div>
+        </div>
+      </section>
 
       <section class="section section-raised" id="features">
         <div class="shell">
@@ -538,6 +645,30 @@
             <article class="step"><span class="step-number">02 / PRACTICE</span><h3>Solve with purpose</h3><p>Choose problems that match your level and target your weak areas.</p></article>
             <article class="step"><span class="step-number">03 / TRAIN</span><h3>Follow the plan</h3><p>Get direction from your coach and make progress one task at a time.</p></article>
             <article class="step"><span class="step-number">04 / TEAM UP</span><h3>Complete each other</h3><p>Form a team whose combined strengths cover more ground.</p></article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-raised" id="try">
+        <div class="shell">
+          <div class="section-heading"><p class="eyebrow">Live Codeforces data</p><h2>Enter a handle.<br />See the profile.</h2><p>Trio reads public submissions and groups solved problems by topic. Try your own handle or any public one.</p></div>
+          <form class="try-form" id="try-form"><label class="sr" for="cf-handle">Codeforces handle</label><input id="cf-handle" value="tourist" autocomplete="off" spellcheck="false" /><button class="button button-primary" type="submit">Analyze</button></form>
+          <div class="try-out" id="try-out" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section class="section" id="lab">
+        <div class="shell lab">
+          <div class="lab-copy">
+            <p class="eyebrow">Algorithms you can touch</p>
+            <h2>Every topic is a shape.<br />Drag one to see it.</h2>
+            <p>Each node is a problem, colored by topic. Run a breadth-first search and watch a solve path spread across the graph.</p>
+            <ul class="lab-legend"><li><i style="background:#4f8bff"></i>Graphs</li><li><i style="background:#3fd0e6"></i>Dynamic programming</li><li><i style="background:#a9c1ff"></i>Greedy</li></ul>
+            <div class="hero-actions"><button class="button button-primary" id="lab-run" type="button">Run BFS</button><button class="button button-ghost" id="lab-new" type="button">New graph</button></div>
+          </div>
+          <div class="lab-stage">
+            <canvas id="lab-canvas" role="img" aria-label="Interactive 3D graph of problems. Drag to rotate."></canvas>
+            <span class="lab-hint mono">Drag to rotate</span><span class="lab-status mono" id="lab-status" role="status"></span>
           </div>
         </div>
       </section>
@@ -595,22 +726,32 @@
                 <button class="button button-ghost reset-button" id="reset-team" type="button" aria-label="Reset selected team" title="Reset team"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4v6h6M5.5 15a7 7 0 1 0 .5-7l-2 2" /></svg></button>
               </div>
               <div class="team-result" id="team-result" hidden>
-                <div class="result-score"><strong>54.8</strong><span>Team score</span></div>
-                <div class="result-copy"><strong>Your Trio is complete</strong><span>Strong coverage across graphs, dynamic programming, and greedy.</span></div>
+                <div class="result-score"><strong id="team-score">54.8</strong><span>Team score</span></div>
+                <div class="result-copy"><strong id="team-copy-title">Your Trio is complete</strong><span id="team-copy-text">Strong coverage across graphs, dynamic programming, and greedy.</span></div>
               </div>
-              <p class="builder-note">Example profiles for the team review · no account needed</p>
+              <details class="real-handles">
+                <summary>Use real Codeforces handles</summary>
+                <form id="hs-form">
+                  <label class="sr" for="hs-0">First handle</label><input id="hs-0" placeholder="Handle 1" autocomplete="off" spellcheck="false" />
+                  <label class="sr" for="hs-1">Second handle</label><input id="hs-1" placeholder="Handle 2" autocomplete="off" spellcheck="false" />
+                  <label class="sr" for="hs-2">Third handle</label><input id="hs-2" placeholder="Handle 3" autocomplete="off" spellcheck="false" />
+                  <button class="button button-ghost" type="submit">Load team</button>
+                </form>
+                <p class="hs-msg" id="hs-msg" role="status"></p>
+              </details>
+              <p class="builder-note">Example profiles · no account needed</p>
             </div>
           </div>
         </div>
       </section>
 
       <section class="final-cta" id="login">
-        <div class="shell final-cta-inner"><p class="eyebrow" style="justify-content:center">Your next session starts here</p><h2>Train better. Together.</h2><p>Bring your Codeforces profile, your goals, and your future teammates.</p><div class="hero-actions"><a class="button button-primary" href="#get-started">Create your account</a><a class="button button-ghost" href="#">Log in</a></div></div>
+        <div class="shell final-cta-inner"><p class="eyebrow" style="justify-content:center">Your next session starts here</p><h2>Train better. Together.</h2><p>Bring your Codeforces profile, your goals, and your future teammates.</p><div class="hero-actions"><a class="button button-primary" href="#try">Try it with your handle</a><a class="button button-ghost" href="#team-builder">Build a team</a></div></div>
       </section>
     </main>
 
     <footer class="site-footer">
-      <div class="shell footer-inner"><div class="footer-brand"><a class="brand" href="#"><svg viewBox="0 0 567 505" aria-hidden="true"><use href="#trio-primary" fill="#004eeb" /><use href="#trio-cyan" fill="#0ea5c4" /><use href="#trio-mid" fill="#2563d6" /></svg>Trio</a><span>ICPC training, connected.</span></div><div class="footer-meta">3D BRAND CONCEPT · TEAM REVIEW 02</div></div>
+      <div class="shell footer-inner"><div class="footer-brand"><a class="brand" href="#"><svg viewBox="0 0 567 505" aria-hidden="true"><use href="#trio-primary" fill="#004eeb" /><use href="#trio-cyan" fill="#0ea5c4" /><use href="#trio-mid" fill="#2563d6" /></svg>Trio</a><span>ICPC training, connected.</span></div><div class="footer-meta">HACKATHON PROJECT · BATU ICPC</div></div>
     </footer>
 
     <script>
@@ -695,6 +836,234 @@
       });
 
       updateTeam();
+    </script>
+    <script>
+      (() => {
+        const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const COL = ["#004eeb", "#0ea5c4", "#2563d6"], COLD = ["#4f8bff", "#3fd0e6", "#a9c1ff"];
+
+        function makeGraph(seed, n = 18) {
+          let s = (seed * 2654435761) % 2147483647 || 1;
+          const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+          const nodes = Array.from({ length: n }, (_, i) => {
+            const u = r() * 2 - 1, t = r() * 6.283, q = Math.sqrt(1 - u * u), R = 0.65 + r() * 0.35;
+            return { x: q * Math.cos(t) * R, y: u * R, z: q * Math.sin(t) * R, c: i % 3 };
+          });
+          const d2 = (a, b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2;
+          const edges = [], seen = new Set();
+          const add = (i, j) => { const k = Math.min(i, j) + "-" + Math.max(i, j); if (i !== j && !seen.has(k)) { seen.add(k); edges.push([i, j]); } };
+          nodes.forEach((a, i) => nodes.map((b, j) => [j, d2(a, b)]).filter((o) => o[0] !== i).sort((p, q) => p[1] - q[1]).slice(0, 2).forEach((o) => add(i, o[0])));
+          for (;;) {
+            const comp = nodes.map((_, i) => i);
+            const find = (x) => (comp[x] === x ? x : (comp[x] = find(comp[x])));
+            edges.forEach(([a, b]) => { comp[find(a)] = find(b); });
+            let best = null;
+            nodes.forEach((a, i) => nodes.forEach((b, j) => { if (find(i) !== find(j)) { const d = d2(a, b); if (!best || d < best[2]) best = [i, j, d]; } }));
+            if (!best) break;
+            add(best[0], best[1]);
+          }
+          return { nodes, edges };
+        }
+
+        function scene(cv, { seed = 7, passive = false, dark = false, onStatus } = {}) {
+          const ctx = cv.getContext("2d"), N = dark ? 26 : 18;
+          let g = makeGraph(seed, N), w = 0, h = 0, ry = 0.7, rx = 0.35, visible = true, drag = null;
+          let lit = new Map(), parent = [], timers = [];
+          const vy = reduce ? 0 : 0.0035;
+          const size = () => { const b = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); w = b.width; h = b.height; cv.width = w * d; cv.height = h * d; ctx.setTransform(d, 0, 0, d, 0, 0); };
+          new ResizeObserver(size).observe(cv);
+          new IntersectionObserver((e) => { visible = e[0].isIntersecting; }).observe(cv);
+
+          function draw() {
+            requestAnimationFrame(draw);
+            if (!visible || !w) return;
+            if (!drag) ry += vy;
+            ctx.clearRect(0, 0, w, h);
+            const cy = Math.cos(ry), sy = Math.sin(ry), cx = Math.cos(rx), sx = Math.sin(rx), f = Math.min(w, h) * (passive ? 0.31 : 0.33);
+            const P = g.nodes.map((n) => {
+              const x = n.x * cy + n.z * sy; let z = -n.x * sy + n.z * cy;
+              const y = n.y * cx - z * sx; z = n.y * sx + z * cx;
+              const k = 2.6 / (2.6 + z);
+              return { x: w / 2 + x * f * k, y: h / 2 + y * f * k, z, k };
+            });
+            g.edges.forEach(([a, b]) => {
+              const tree = lit.has(a) && lit.has(b) && (parent[a] === b || parent[b] === a);
+              ctx.beginPath(); ctx.moveTo(P[a].x, P[a].y); ctx.lineTo(P[b].x, P[b].y);
+              ctx.strokeStyle = tree ? (dark ? "#63d8e8" : "#004eeb") : (dark ? "#8fb2ff" : "#2563d6");
+              ctx.shadowColor = "#63d8e8"; ctx.shadowBlur = tree && dark ? 12 : 0;
+              ctx.globalAlpha = tree ? 1 : Math.max(0.2, Math.min(0.6, (P[a].k + P[b].k) / 2 - 0.4));
+              ctx.lineWidth = tree ? 2.6 : 1.2; ctx.stroke();
+            });
+            P.map((p, i) => [p, i]).sort((a, b) => b[0].z - a[0].z).forEach(([p, i]) => {
+              const r = (passive ? 5.5 : dark ? 9 : 8) * p.k;
+              ctx.globalAlpha = Math.max(0.35, Math.min(1, p.k - 0.2));
+              if (lit.has(i)) { ctx.beginPath(); ctx.arc(p.x, p.y, r * 2.3, 0, 6.283); ctx.fillStyle = dark ? "rgba(99,216,232,.22)" : "rgba(0,78,235,.16)"; ctx.fill(); }
+              ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 6.283); ctx.fillStyle = (dark ? COLD : COL)[g.nodes[i].c];
+              if (dark) { ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 16 * p.k; }
+              ctx.fill(); ctx.shadowBlur = 0;
+              ctx.lineWidth = 2; ctx.strokeStyle = "#fff"; ctx.stroke();
+            });
+            ctx.globalAlpha = 1;
+          }
+          draw();
+
+          if (!passive) {
+            cv.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); });
+            cv.addEventListener("pointermove", (e) => {
+              if (!drag) return;
+              ry += (e.clientX - drag.x) * 0.008;
+              rx = Math.max(-1.2, Math.min(1.2, rx + (e.clientY - drag.y) * 0.008));
+              drag = { x: e.clientX, y: e.clientY };
+            });
+            const end = () => { drag = null; };
+            cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
+          }
+
+          function clear() { timers.forEach(clearTimeout); timers = []; lit = new Map(); parent = []; if (onStatus) onStatus(""); }
+          return {
+            reset(newSeed) { clear(); g = makeGraph(newSeed, N); },
+            run() {
+              clear();
+              const adj = g.nodes.map(() => []);
+              g.edges.forEach(([a, b]) => { adj[a].push(b); adj[b].push(a); });
+              const order = [0], seen = new Set([0]);
+              for (let i = 0; i < order.length; i++) adj[order[i]].forEach((m) => { if (!seen.has(m)) { seen.add(m); parent[m] = order[i]; order.push(m); } });
+              order.forEach((id, i) => timers.push(setTimeout(() => { lit.set(id, 1); if (onStatus) onStatus("Visited " + (i + 1) + " / " + order.length); }, reduce ? 0 : i * 180)));
+            },
+          };
+        }
+
+        scene(document.getElementById("hero-graph"), { seed: 11, passive: true });
+        const status = document.getElementById("lab-status");
+        const lab = scene(document.getElementById("lab-canvas"), { dark: true, onStatus: (t) => { status.textContent = t; } });
+        let seed = 7;
+        document.getElementById("lab-run").addEventListener("click", () => lab.run());
+        document.getElementById("lab-new").addEventListener("click", () => lab.reset((seed = (seed * 3) % 97 + 5)));
+
+        const NAME = { dp: "Dynamic programming" };
+        const nice = (t) => (NAME[t] || String(t)).replace(/^./, (c) => c.toUpperCase());
+        const CORE = ["graphs", "dp", "greedy", "math", "implementation", "data structures", "binary search", "strings", "trees", "constructive algorithms"];
+        const TOPICS = [["graphs", "Graphs"], ["dp", "Dynamic programming"], ["greedy", "Greedy"]];
+        const SAMPLE = { handle: "sample_user", rating: 1480, maxRating: 1520, rank: "specialist", solved: 312, count: { graphs: 46, dp: 31, greedy: 58, math: 40, implementation: 70, "data structures": 22, "binary search": 18, strings: 15, trees: 12, "constructive algorithms": 9 } };
+        const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+        const fail = (code) => Object.assign(new Error(code), { code });
+        const out = document.getElementById("try-out");
+
+        async function getJson(url) {
+          const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 8000);
+          try { return await (await fetch(url, { signal: ctl.signal })).json(); }
+          catch (e) { throw fail("network"); }
+          finally { clearTimeout(timer); }
+        }
+
+        async function cfProfile(handle) {
+          const q = encodeURIComponent(handle), api = "https://codeforces.com/api/";
+          const [info, sub] = await Promise.all([getJson(api + "user.info?handles=" + q), getJson(api + "user.status?handle=" + q + "&from=1&count=3000")]);
+          if (info.status !== "OK" || sub.status !== "OK") throw fail(/limit/i.test((info.comment || "") + (sub.comment || "")) ? "network" : "notfound");
+          const u = info.result[0], solved = new Map(), count = {};
+          sub.result.forEach((x) => { if (x.verdict === "OK") solved.set(x.problem.contestId + x.problem.index, x.problem.tags); });
+          solved.forEach((tags) => tags.forEach((t) => { count[t] = (count[t] || 0) + 1; }));
+          return { handle: u.handle, rating: u.rating, maxRating: u.maxRating, rank: u.rank, solved: solved.size, count };
+        }
+
+        function renderProfile(p, note) {
+          const top = Object.entries(p.count).sort((a, b) => b[1] - a[1]).slice(0, 5);
+          const weak = CORE.map((t) => [t, p.count[t] || 0]).sort((a, b) => a[1] - b[1])[0];
+          const stats = el("div", "try-stats"), bars = el("div", "try-bars");
+          stats.append(el("div", "try-name", p.handle));
+          [[p.rating == null ? "—" : p.rating, "Rating"], [p.maxRating == null ? "—" : p.maxRating, "Peak rating"], [p.rank ? nice(p.rank) : "Unrated", "Rank"], [p.solved, "Problems solved"]].forEach(([v, l]) => {
+            const d = el("div"); d.append(el("strong", "", String(v)), el("span", "", l)); stats.append(d);
+          });
+          stats.append(el("p", "try-focus", "Next focus: " + nice(weak[0]) + " — " + weak[1] + " solved so far."));
+          const max = top.length ? top[0][1] : 1;
+          top.forEach(([t, c]) => {
+            const row = el("div", "mini-label"); row.append(el("span", "", nice(t)), el("span", "", String(c)));
+            const track = el("div", "mini-track"), fill = el("div", "mini-fill"); fill.style.width = (c / max) * 100 + "%"; track.append(fill);
+            bars.append(row, track);
+          });
+          const card = el("div", "try-card"); card.append(stats, bars);
+          out.replaceChildren(card, el("p", "try-msg", note || "Based on the latest 3,000 submissions · public Codeforces API"));
+        }
+
+        renderProfile(SAMPLE, "Example profile · enter a handle and press Analyze for live data.");
+
+        document.getElementById("try-form").addEventListener("submit", async (ev) => {
+          ev.preventDefault();
+          const handle = document.getElementById("cf-handle").value.trim();
+          if (!handle) return;
+          out.replaceChildren(el("p", "try-msg", "Reading public submissions for " + handle + "…"));
+          try { renderProfile(await cfProfile(handle)); }
+          catch (err) {
+            if (err.code === "network") renderProfile(SAMPLE, "Couldn’t reach Codeforces, so this is a sample profile, not “" + handle + "”.");
+            else out.replaceChildren(el("p", "try-msg", "Couldn’t find “" + handle + "” on Codeforces. Check the spelling and try again."));
+          }
+        });
+
+        const hs = document.getElementById("hs-form"), hsMsg = document.getElementById("hs-msg");
+        hs.addEventListener("submit", async (ev) => {
+          ev.preventDefault();
+          const handles = Array.from(hs.querySelectorAll("input")).map((i) => i.value.trim());
+          if (handles.some((h) => !h)) { hsMsg.textContent = "Enter all three handles."; return; }
+          hsMsg.textContent = "Loading…";
+          try {
+            const ps = [];
+            for (const h of handles) ps.push(await cfProfile(h));
+            ps.forEach((p, i) => {
+              const best = TOPICS.slice().sort((a, b) => (p.count[b[0]] || 0) - (p.count[a[0]] || 0))[0][1];
+              const b = memberButtons[i];
+              b.querySelector(".candidate-avatar").textContent = p.handle.slice(0, 2).toUpperCase();
+              b.querySelector(".candidate-info strong").textContent = p.handle;
+              b.querySelector(".candidate-info span").textContent = best + " · Rating " + (p.rating == null ? "—" : p.rating);
+            });
+            const cov = TOPICS.map(([k]) => Math.min(40, Math.max(...ps.map((p) => p.count[k] || 0))) / 40);
+            const rs = ps.map((p) => p.rating || 800), spread = Math.max(...rs) - Math.min(...rs);
+            const score = 100 * (0.7 * (cov[0] + cov[1] + cov[2]) / 3 + 0.3 * (1 - Math.min(1, spread / 1000)));
+            const order = TOPICS.map(([, n], i) => [n, cov[i]]).sort((a, b) => a[1] - b[1]);
+            document.getElementById("team-score").textContent = score.toFixed(1);
+            document.getElementById("team-copy-text").textContent = order[0][1] >= 0.75 ? "Strong coverage across all three topics." : "Strongest: " + order[2][0] + ". Add depth in " + order[0][0] + ".";
+            clearSuggestion(); selectedMembers.clear(); [0, 1, 2].forEach((i) => selectedMembers.add(i)); updateTeam();
+            hsMsg.textContent = "Loaded from Codeforces. Score = 70% topic coverage + 30% rating balance.";
+          } catch (err) {
+            hsMsg.textContent = err.code === "network" ? "Couldn’t reach Codeforces. The example profiles above still work." : "One of the handles wasn’t found. Check the spelling.";
+          }
+        });
+
+        (() => {
+          const host = document.getElementById("code-bg");
+          let seed = 20261218;
+          const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+          const TXT = ["{ }", "</>", "[ ]", "( )", "=>", "&&", "||", "0101", "#", ";", "//", "++", "<T>", "O(n)", "NULL", "i++", "dp[i]", "==", "!=", "::", "10", "01", "int", "for", "if"];
+          const SVG = [
+            '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="6" cy="8" r="3"/><circle cx="26" cy="10" r="3"/><circle cx="14" cy="26" r="3"/><path d="M9 9l14 1M7.5 11l5 12M24 13l-8 11"/></svg>',
+            '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="16" cy="6" r="3"/><circle cx="8" cy="17" r="3"/><circle cx="24" cy="17" r="3"/><circle cx="4" cy="28" r="2.5"/><circle cx="12" cy="28" r="2.5"/><path d="M14 8.5L9.5 14.5M18 8.5L22.5 14.5M6.5 19.5L4.8 25.5M9.5 19.5L11 25.5"/></svg>',
+            '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M16 3l11 11-11 11L5 14z"/><path d="M16 25v5"/></svg>',
+            '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="11" width="9" height="10"/><rect x="11" y="11" width="9" height="10"/><rect x="20" y="11" width="9" height="10"/></svg>',
+            '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="26" height="17" rx="2"/><path d="M12 28h8M16 22v6M11 11l-3 3 3 3M21 11l3 3-3 3M17.5 10l-3 8"/></svg>',
+            '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="7" width="20" height="14" rx="1.5"/><path d="M2 25h28l-2-4H4zM13 12.5l-2.5 2.5 2.5 2.5M19 12.5l2.5 2.5-2.5 2.5"/></svg>',
+          ];
+          const COLS = ["var(--brand)", "var(--cyan)", "var(--mid-blue)"];
+          const cols = 6, rows = 20;
+          for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) {
+            if (r() < 0.3 || (i < 3 && j < 3)) continue;
+            const e = document.createElement("span"), shape = r() < 0.28;
+            if (shape) e.innerHTML = SVG[Math.floor(r() * SVG.length)]; else e.textContent = TXT[Math.floor(r() * TXT.length)];
+            e.style.top = ((i + r()) / rows) * 100 + "%";
+            e.style.left = ((j + r() * 0.8) / cols) * 100 + "%";
+            e.style.setProperty("--s", (shape ? 22 + r() * 18 : 13 + r() * 13).toFixed(0) + "px");
+            e.style.setProperty("--o", (0.13 + r() * 0.12).toFixed(2));
+            e.style.setProperty("--r", (r() * 50 - 25).toFixed(0) + "deg");
+            e.style.setProperty("--c", COLS[Math.floor(r() * 3)]);
+            host.appendChild(e);
+          }
+          [[4, "3%", "690px", 40, "-6deg"], [5, "41%", "118px", 34, "7deg"]].forEach(([k, l, t, sz, rot]) => {
+            const e = document.createElement("span");
+            e.innerHTML = SVG[k];
+            e.style.left = l; e.style.top = t;
+            e.style.setProperty("--s", sz + "px"); e.style.setProperty("--o", "0.26"); e.style.setProperty("--r", rot); e.style.setProperty("--c", "var(--brand)");
+            host.appendChild(e);
+          });
+        })();
+      })();
     </script>
   </body>
 </html>

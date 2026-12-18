@@ -1,6 +1,7 @@
 # Trio 3D Brand Direction
 
-**Status:** Direction approved on Dec 17, 2026; design and implementation pending  
+**Status:** Direction approved on Dec 17, 2026; production Landing implementation completed locally on Dec 18, 2026
+
 **Initial scope:** Landing page hero and Team Builder  
 **Priority:** Part of the Landing P0 polish and Team Builder presentation; it must not delay deployment or the core demo
 
@@ -81,27 +82,27 @@ Both arrangements use the same camera, lighting, scale, and material. The separa
 
 **Desktop**
 
-- Two-column hero: value proposition and actions on the left, formed 3D mark on the right.
-- The mark is the main visual, larger than the feature-card icons but subordinate to the headline.
-- Give the artwork clear empty space; do not place copy over detailed parts of the render.
-- Keep the existing `Get started` and `Log in` actions visually dominant.
-- A small optional caption, **“Three strengths. One team.”**, may sit below the artwork if it does not repeat or crowd the main value proposition.
+- Two-column hero inside the `1160px` shell: headline, supporting sentence, actions, and student note on the left; the formed 3D mark on the right, slightly oversized and offset toward the right edge.
+- The mark is the main visual while the headline stays visually dominant; keep clear space between copy and artwork.
+- Keep the primary `Start training` (or `Open dashboard` when signed in), ghost `See how it works`, and header auth actions visually dominant.
+- Do not place a moving canvas, code background, or repeated cards behind the mark; only a subtle radial blue glow sits behind it.
 
 **Mobile**
 
-- Stack the artwork below the headline, supporting sentence, and actions.
-- Use a smaller centered render with a fixed aspect ratio.
-- No absolute-positioned piece may overlap the heading, actions, or viewport edges.
+- Stack the artwork below the headline, supporting sentence, actions, and note.
+- Center the mark responsively (up to about 500px on tablet, full shell width on phones) with a fixed aspect ratio.
+- No piece may overlap the heading, actions, or viewport edges, including while separated on pointer interaction.
 
 ### Motion
 
 - Resting state is always the complete, recognizable Trio mark.
-- Apply only a slow, low-amplitude float to the whole group: approximately 4–6 px over a 6–8 second loop.
-- Do not continuously rotate the logo; constant spinning makes the silhouette harder to recognize.
-- Do not make the decorative artwork clickable or require pointer tracking in the MVP.
-- Under `prefers-reduced-motion: reduce`, show a completely static formed mark.
+- On load, the three pieces assemble once (~900ms, staggered about 120ms apart) and then hold; after assembly only a slow, low-amplitude float (~6–8px over about 8 seconds) and soft glow animate the group. Do not continuously rotate the logo.
+- On fine pointers only (`pointer: fine`, never under reduced motion), pointer movement over the hero adds a gentle whole-mark perspective tilt and per-piece translation/rotation. While the pointer is over the artwork, the pieces separate slightly along distinct directions; they settle smoothly back on leave. A single `requestAnimationFrame` loop runs only while those values are changing and stops once settled.
+- The artwork is decorative and not clickable; pointer reaction is never required to understand the page. Coarse pointers keep the assembled mark and gentle CSS float.
+- Under `prefers-reduced-motion: reduce`, show a completely static formed mark and disable intro, float, glow, tilt, and per-piece motion.
+- Do not add a canvas or animation layer behind the hero artwork.
 
-The hero uses one composed render, so it has minimal implementation and loading complexity.
+The hero uses one inline-SVG render, so it needs no rendered image downloads or runtime 3D library.
 
 ## 5. Team Builder: The Formation Moment
 
@@ -109,9 +110,9 @@ The Team Builder uses the same master artwork at a smaller size, with a state-ba
 
 ### Placement
 
-- Put a compact 3D mark beside the **Team Builder** title and description on wide screens.
-- On narrow screens, center it above or below the heading without pushing the group controls far down the page.
-- Reuse the separated arrangement in the eligible-candidates empty state only if space allows; do not show several large copies on the same screen.
+- In the production demo, the mark is the centerpiece of a blue-wash formation stage on the left side of a two-column Team Builder demo card; the title, candidate controls, result, and real-handle form sit in the right column.
+- At 960px and below the stage stacks centered above the controls with a smaller mark, without pushing the controls far down the page.
+- Show only one large Team Builder formation instance on the landing page.
 
 ### Behavior
 
@@ -195,14 +196,16 @@ client/src/components/ui/TrioMark3D.tsx
 
 Its responsibility is only artwork and presentation:
 
-- `variant="hero"` renders the single composed image.
-- `variant="team-builder"` renders the three stacked piece images.
-- A `connectedCount` value from 0 to 3 controls the individual separated/formed CSS classes; suggestion playback advances it one piece at a time.
-- The component is decorative by default: `alt=""` and `aria-hidden="true"`; nearby text supplies the meaning.
+- `variant="hero"` renders the three-piece hero mark with per-piece wrappers for pointer motion.
+- `variant="builder"` renders the same three pieces in the formation frame.
+- A `connectedPieces` boolean array (one entry per candidate) controls each piece's separated/connected CSS class; suggestion playback advances it one piece at a time.
+- The inline SVG carries `role="img"` and a descriptive `aria-label`; nearby text still supplies the meaning of the team state.
 
-Use semantic `<picture>`/`<img>` elements, explicit dimensions, and async decoding. The hero image loads eagerly because it is above the fold; the Team Builder assets load with that route.
+If raster exports are ever adopted, use semantic `<picture>`/`<img>` elements, explicit dimensions, and async decoding. The hero image would load eagerly because it is above the fold; the Team Builder assets would load with that route.
 
 Styling uses the existing Tailwind/token system plus a small set of component keyframes/custom transforms. No new color system, CSS framework, or JavaScript animation library is needed.
+
+**Production implementation (Dec 18):** `client/src/features/landing/TrioMark.tsx` uses the approved SVG paths as layered inline SVG artwork, so the browser downloads no raster 3D images. `connectedPieces` reflects each selected candidate independently; Team Builder formation transitions are CSS-only. The hero adds a one-time piece assembly, gentle CSS float, and (on fine pointers, outside reduced motion) pointer-driven tilt plus per-piece parallax/separation through CSS custom properties updated by one short-lived `requestAnimationFrame` loop. There is no canvas behind the hero. The separate problem-graph canvases use the same brand colors and pause drawing while offscreen. The raster export guidance below remains a fallback option, not an additional shipped asset set.
 
 ### 7.3 No new MVP runtime dependency
 
@@ -219,12 +222,12 @@ Image delivery and CSS transforms provide the visual differentiator while keepin
 
 ### 7.4 Performance budget
 
-- Target **200 KB or less of downloaded 3D imagery per page** at the selected responsive size; AVIF/WebP alternatives must not both download.
+- Target **200 KB or less of downloaded 3D imagery per page** at the selected responsive size if raster exports are ever adopted; AVIF/WebP alternatives must not both download.
 - Reserve layout space before images load.
-- Avoid a full-viewport transparent canvas much larger than the visible artwork.
+- Avoid a full-viewport transparent canvas much larger than the visible artwork (the production hero has no canvas at all).
 - Animate only `transform` and `opacity`; avoid layout-changing animation properties.
-- Do not continuously run JavaScript for the MVP float or formation.
-- The flat SVG hero remains a usable fallback composition if the 3D renders are not ready by the landing-page freeze.
+- Hero intro, float, glow, and Team Builder formation are CSS-only. The hero pointer effect uses one `requestAnimationFrame` loop only while pointer values are smoothing, is limited to fine pointers, and stops when settled; no continuous render loop, JavaScript animation library, or runtime 3D library is used.
+- The layered inline SVG hero is the shipped composition; the static flat SVG hero remains a usable fallback if richer rendered artwork is not shipped.
 
 The budget is checked against actual exported files during implementation; source PNG/Blender files are not shipped to the browser.
 
@@ -232,7 +235,8 @@ The budget is checked against actual exported files during implementation; sourc
 
 - The 3D mark is decorative, never the only explanation of a state.
 - No keyboard focus or pointer target is added to a non-interactive image.
-- `prefers-reduced-motion` removes floating and formation movement while preserving the correct formed/separated frame.
+- `prefers-reduced-motion` removes hero intro/float/glow/pointer motion, scroll reveals, and formation movement while preserving the correct formed/separated frame.
+- Pointer tilt/separation is limited to fine pointers; touch input keeps the complete mark without requiring hover.
 - Text remains readable at 200% zoom without artwork overlap.
 - Check at narrow mobile, tablet, and desktop widths, including long Team Builder result content.
 - Transparent artwork must remain legible on `surface`, `raised`, and `soft` placements actually used by the pages.
@@ -240,13 +244,15 @@ The budget is checked against actual exported files during implementation; sourc
 
 ## 9. Delivery Order
 
+**Status (Dec 18, 2026):** steps 1–4 are implemented locally with layered inline SVG paths instead of raster exports; owner visual approval and production deployment remain separate steps.
+
 1. **Design proof:** one formed hero render and one separated Team Builder render; approve silhouette, angle, depth, material, and shadow.
 2. **Landing P0:** integrate the formed hero image and subtle float into the simple landing page required by the roadmap.
-3. **Team Builder polish:** integrate the compact three-piece component and connect `connectedCount` to existing selection/result state, including progressive suggestion playback.
+3. **Team Builder polish:** integrate the compact three-piece component and connect `connectedPieces` to existing selection/result state, including progressive suggestion playback.
 4. **Browser review:** check desktop/mobile composition, reduced motion, image loading, layout stability, and the complete formation flow.
 5. **Post-MVP only:** consider real-time drag rotation or other extensions if they add clear value.
 
-Deployment does not wait for real-time 3D. If time is tight, ship the static formed render first and retain the Team Builder formation as the next small polish step.
+Deployment does not wait for raster rendering or real-time 3D. The inline SVG hero and formation are already integrated locally; production release remains a separate deployment step.
 
 ## 10. Acceptance Checklist
 
