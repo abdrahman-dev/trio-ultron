@@ -49,7 +49,9 @@ function sessionCookie(res: request.Response): string {
   return cookie.split(";")[0] ?? cookie;
 }
 
-async function createAccount(label: string): Promise<{ cookie: string; id: string; email: string }> {
+async function createAccount(
+  label: string,
+): Promise<{ cookie: string; id: string; email: string }> {
   const email = testEmail(label);
   await request(app)
     .post("/api/v1/auth/register")
@@ -141,10 +143,7 @@ afterAll(async () => {
 describe("users Codeforces routes", () => {
   it("requires a session on every route", async () => {
     const responses = await Promise.all([
-      request(app)
-        .patch("/api/v1/users/me")
-        .set(mutationHeaders())
-        .send({ lookingForTeam: true }),
+      request(app).patch("/api/v1/users/me").set(mutationHeaders()).send({ lookingForTeam: true }),
       request(app)
         .post("/api/v1/users/me/codeforces/challenge")
         .set(mutationHeaders())
@@ -180,6 +179,42 @@ describe("users Codeforces routes", () => {
     const stored = await prisma.user.findUniqueOrThrow({ where: { id: account.id } });
     expect(stored.lookingForTeam).toBe(true);
     expect(stored.cfVerifiedAt).toBeNull();
+  });
+
+  it("updates the display name without changing other account fields", async () => {
+    const account = await createAccount("profile-name");
+
+    const updated = await request(app)
+      .patch("/api/v1/users/me")
+      .set(mutationHeaders())
+      .set("Cookie", account.cookie)
+      .send({ displayName: "  Updated Student  " });
+    expect(updated.status).toBe(200);
+    expect(updated.body.data).toMatchObject({
+      id: account.id,
+      email: account.email,
+      displayName: "Updated Student",
+      lookingForTeam: false,
+    });
+    expect(typeof updated.body.data.createdAt).toBe("string");
+
+    const emptyUpdate = await request(app)
+      .patch("/api/v1/users/me")
+      .set(mutationHeaders())
+      .set("Cookie", account.cookie)
+      .send({});
+    expect(emptyUpdate.status).toBe(400);
+
+    const massAssignment = await request(app)
+      .patch("/api/v1/users/me")
+      .set(mutationHeaders())
+      .set("Cookie", account.cookie)
+      .send({ displayName: "Another Student", email: "attacker@example.test" });
+    expect(massAssignment.status).toBe(400);
+
+    const stored = await prisma.user.findUniqueOrThrow({ where: { id: account.id } });
+    expect(stored.displayName).toBe("Updated Student");
+    expect(stored.email).toBe(account.email);
   });
 
   it("issues one pending challenge at a time and refuses verified accounts", async () => {
@@ -414,9 +449,7 @@ describe("users Codeforces routes", () => {
     expect(job.nextFrom).toBeNull();
     const user = await prisma.user.findUniqueOrThrow({ where: { id: account.id } });
     expect(user.lastSyncedAt).not.toBeNull();
-    expect(
-      await prisma.problem.count({ where: { cfContestId: contest, cfIndex: "A" } }),
-    ).toBe(1);
+    expect(await prisma.problem.count({ where: { cfContestId: contest, cfIndex: "A" } })).toBe(1);
 
     const secondJob = await request(app)
       .post("/api/v1/users/me/sync")
@@ -431,10 +464,7 @@ describe("users Codeforces routes", () => {
     const secondRun = createFakeClient({
       profile: [{ handle, registrationTimeSeconds: registrationTime }],
       pages: [
-        [
-          submissionFixture(301, contest, "OK", 1100),
-          submissionFixture(300, contest, "OK", 1000),
-        ],
+        [submissionFixture(301, contest, "OK", 1100), submissionFixture(300, contest, "OK", 1000)],
         [submissionFixture(100, contest, "OK", 100)],
       ],
     });

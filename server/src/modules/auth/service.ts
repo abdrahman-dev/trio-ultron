@@ -3,10 +3,7 @@ import argon2 from "argon2";
 import { prisma } from "../../database/index.js";
 import { Prisma, type User } from "../../generated/prisma/client.js";
 import { AppError, UnauthorizedError } from "../../common/errors/index.js";
-import {
-  SESSION_ABSOLUTE_TTL_MS,
-  SESSION_IDLE_TTL_MS,
-} from "../../common/utils/sessionCookie.js";
+import { SESSION_ABSOLUTE_TTL_MS, SESSION_IDLE_TTL_MS } from "../../common/utils/sessionCookie.js";
 import type { ChangePasswordInput, LoginInput, RegisterInput } from "./schemas.js";
 
 const PASSWORD_HASH_OPTIONS = {
@@ -33,6 +30,7 @@ export interface UserDto {
   cfRank: string | null;
   mustChangePassword: boolean;
   lastSyncedAt: string | null;
+  createdAt: string;
 }
 
 export interface LoginResult {
@@ -61,6 +59,7 @@ export function toUserDto(user: User): UserDto {
     cfRank: user.cfRank,
     mustChangePassword: user.mustChangePassword,
     lastSyncedAt: user.lastSyncedAt ? user.lastSyncedAt.toISOString() : null,
+    createdAt: user.createdAt.toISOString(),
   };
 }
 
@@ -132,9 +131,7 @@ export async function loginUser(
 
   const token = generateSessionToken();
   const tokenHash = hashSessionToken(token);
-  const existingTokenHash = existingSessionToken
-    ? hashSessionToken(existingSessionToken)
-    : null;
+  const existingTokenHash = existingSessionToken ? hashSessionToken(existingSessionToken) : null;
 
   await prisma.$transaction(async (tx) => {
     if (existingTokenHash) {
@@ -176,9 +173,7 @@ export async function authenticateSession(
     throw new UnauthorizedError();
   }
 
-  const nextExpiresAt = new Date(
-    Math.min(nowMs + SESSION_IDLE_TTL_MS, absoluteExpiryMs),
-  );
+  const nextExpiresAt = new Date(Math.min(nowMs + SESSION_IDLE_TTL_MS, absoluteExpiryMs));
   const updated = await prisma.session.updateMany({
     where: { id: session.id },
     data: { expiresAt: nextExpiresAt },

@@ -12,6 +12,7 @@ export interface AuthUser {
   cfRank: string | null;
   mustChangePassword: boolean;
   lastSyncedAt: string | null;
+  createdAt: string;
 }
 
 export interface LoginInput {
@@ -32,6 +33,11 @@ export interface ChangePasswordInput {
   newPassword: string;
 }
 
+export interface UpdateProfileInput {
+  displayName?: string;
+  lookingForTeam?: boolean;
+}
+
 export function loginUser(input: LoginInput): Promise<AuthUser> {
   return apiFetch<AuthUser>("/auth/login", { method: "POST", body: input });
 }
@@ -44,8 +50,12 @@ export function changePassword(input: ChangePasswordInput): Promise<AuthUser> {
   return apiFetch<AuthUser>("/auth/change-password", { method: "POST", body: input });
 }
 
+export function updateProfile(input: UpdateProfileInput): Promise<AuthUser> {
+  return apiFetch<AuthUser>("/users/me", { method: "PATCH", body: input });
+}
+
 export function updateLookingForTeam(lookingForTeam: boolean): Promise<AuthUser> {
-  return apiFetch<AuthUser>("/users/me", { method: "PATCH", body: { lookingForTeam } });
+  return updateProfile({ lookingForTeam });
 }
 
 export async function getCurrentUser(): Promise<AuthUser | null> {

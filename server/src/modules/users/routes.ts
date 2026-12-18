@@ -3,11 +3,8 @@ import { asyncHandler } from "../../common/middleware/asyncHandler.js";
 import { requireAuth } from "../../common/middleware/authenticate.js";
 import { validateBody } from "../../common/middleware/validate.js";
 import * as usersController from "./controller.js";
-import {
-  createUserRateLimiters,
-  type UserRateLimitOptions,
-} from "./rateLimit.js";
-import { challengeSchema, updateTeamPreferenceSchema } from "./schemas.js";
+import { createUserRateLimiters, type UserRateLimitOptions } from "./rateLimit.js";
+import { challengeSchema, updateProfileSchema } from "./schemas.js";
 
 export function createUsersRouter(options: UserRateLimitOptions = {}) {
   const usersRouter = Router();
@@ -17,8 +14,8 @@ export function createUsersRouter(options: UserRateLimitOptions = {}) {
 
   usersRouter.patch(
     "/me",
-    validateBody(updateTeamPreferenceSchema),
-    asyncHandler(usersController.updateTeamPreference),
+    validateBody(updateProfileSchema),
+    asyncHandler(usersController.updateProfile),
   );
   usersRouter.post(
     "/me/codeforces/challenge",

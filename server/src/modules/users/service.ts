@@ -19,7 +19,7 @@ import {
   type CFSubmission,
 } from "../../integrations/codeforces/schemas.js";
 import { toUserDto, type UserDto } from "../auth/service.js";
-import type { ChallengeInput, UpdateTeamPreferenceInput } from "./schemas.js";
+import type { ChallengeInput, UpdateProfileInput } from "./schemas.js";
 
 const CHALLENGE_TTL_MS = 5 * 60 * 1000;
 const RECENT_SUBMISSIONS_WINDOW = 100;
@@ -37,13 +37,13 @@ const HANDLE_UNAVAILABLE_MESSAGE = "This Codeforces handle is linked to another 
 const CHALLENGE_SUPERSEDED_MESSAGE =
   "This verification challenge is no longer active. Start again with a new challenge.";
 
-export async function updateTeamPreference(
-  userId: string,
-  input: UpdateTeamPreferenceInput,
-): Promise<UserDto> {
+export async function updateProfile(userId: string, input: UpdateProfileInput): Promise<UserDto> {
   const user = await prisma.user.update({
     where: { id: userId },
-    data: { lookingForTeam: input.lookingForTeam },
+    data: {
+      displayName: input.displayName,
+      lookingForTeam: input.lookingForTeam,
+    },
   });
 
   return toUserDto(user);
@@ -69,12 +69,7 @@ export interface SyncStartedDto {
   status: "QUEUED";
 }
 
-export type SyncStatusValue =
-  | "IDLE"
-  | "QUEUED"
-  | "RUNNING"
-  | "COMPLETED"
-  | "FAILED";
+export type SyncStatusValue = "IDLE" | "QUEUED" | "RUNNING" | "COMPLETED" | "FAILED";
 
 export interface SyncStatusDto {
   status: SyncStatusValue;
@@ -83,10 +78,7 @@ export interface SyncStatusDto {
   errorCode: string | null;
 }
 
-export async function issueChallenge(
-  userId: string,
-  input: ChallengeInput,
-): Promise<ChallengeDto> {
+export async function issueChallenge(userId: string, input: ChallengeInput): Promise<ChallengeDto> {
   const user = await prisma.user.findUnique({ where: { id: userId } });
 
   if (!user) {
@@ -221,9 +213,7 @@ export async function verifyHandle(
       cfVerifiedAt: { not: null },
       OR: [
         { cfHandle: { equals: canonicalHandle, mode: "insensitive" } },
-        ...(registrationTime !== null
-          ? [{ cfRegistrationTimeSeconds: registrationTime }]
-          : []),
+        ...(registrationTime !== null ? [{ cfRegistrationTimeSeconds: registrationTime }] : []),
       ],
     },
     select: { id: true },
@@ -427,13 +417,14 @@ export async function runSyncJob(
 
     // A resumed cursor points into older history, so rows committed on page one
     // must not become the incremental cutoff for the remaining pages.
-    const highestStored = job.nextFrom === null
-      ? await prisma.submission.findFirst({
-          where: { userId: user.id },
-          orderBy: { cfSubmissionId: "desc" },
-          select: { cfSubmissionId: true },
-        })
-      : null;
+    const highestStored =
+      job.nextFrom === null
+        ? await prisma.submission.findFirst({
+            where: { userId: user.id },
+            orderBy: { cfSubmissionId: "desc" },
+            select: { cfSubmissionId: true },
+          })
+        : null;
     const lastKnownId = highestStored?.cfSubmissionId ?? null;
 
     let from = job.nextFrom ?? 1;
