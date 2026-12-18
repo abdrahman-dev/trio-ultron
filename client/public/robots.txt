@@ -1,0 +1,14 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /practice
+Disallow: /analytics
+Disallow: /problems
+Disallow: /groups
+Disallow: /team-builder
+Disallow: /profile
+Disallow: /codeforces
+Disallow: /change-password
+Disallow: /api/
+
+Sitemap: https://trio-icpc.cloud-ip.cc/sitemap.xml

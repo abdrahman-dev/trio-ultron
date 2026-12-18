@@ -88,6 +88,28 @@ function WorkspaceNavigation({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
+const PAGE_TITLES: Record<string, string> = {
+  "/login": "Log in · Trio",
+  "/register": "Create account · Trio",
+  "/dashboard": "Dashboard · Trio",
+  "/practice": "My Practice · Trio",
+  "/analytics": "Analytics · Trio",
+  "/problems": "Problem Hub · Trio",
+  "/groups": "My groups · Trio",
+  "/team-builder": "Team Builder · Trio",
+  "/profile": "Profile · Trio",
+  "/codeforces": "Codeforces account · Trio",
+  "/change-password": "Change password · Trio",
+};
+
+function pageTitle(pathname: string): string {
+  const match = Object.entries(PAGE_TITLES)
+    .filter(([path]) => pathname === path || pathname.startsWith(`${path}/`))
+    .sort(([a], [b]) => b.length - a.length)[0];
+
+  return match?.[1] ?? "Trio — Three strengths. One team.";
+}
+
 export function AppLayout() {
   const { user, status, logout, isLoggingOut, logoutError } = useAuth();
   const location = useLocation();
@@ -95,6 +117,10 @@ export function AppLayout() {
 
   useEffect(() => {
     setMobileOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    document.title = pageTitle(location.pathname);
   }, [location.pathname]);
 
   if (location.pathname === "/") return <Outlet />;

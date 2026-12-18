@@ -1,0 +1,29 @@
+# Trio
+
+> Trio is an ICPC training platform for BATU students. It turns public Codeforces submissions into focused practice, coaching progress, and balanced three-person teams.
+
+## What it does
+
+- Codeforces analytics: after a student proves handle ownership with a one-time compile-error challenge, Trio reads public submissions and shows solved counts, verdicts, per-topic stats, and weak/strong tags.
+- Problem Hub: a searchable Codeforces catalogue with tag and rating filters plus rule-based recommendations from the student's weak topics.
+- Coaching: groups, training plans, assigned tasks, and progress computed from synced submissions.
+- Team Builder: opted-in students are scored on topic coverage, overlap, and rating spread, with a readable reason.
+- Student profile: display name, read-only email and join date, Codeforces identity, team-search preference, and password access.
+
+## Facts
+
+- Stack: React, TypeScript, Vite, TanStack Query, Tailwind CSS 4 on the frontend; Express, Prisma, PostgreSQL on the backend; Docker Compose and Nginx for deployment.
+- The product includes no AI or LLM features. The "3D" visuals are deterministic SVG and canvas graphics.
+- Workspace pages require an account and are not meant to be indexed.
+
+## Links
+
+- Website: https://trio-icpc.cloud-ip.cc/
+- Source: https://github.com/abdrahman-dev/trio-ultron
+- Social preview image: https://trio-icpc.cloud-ip.cc/og-image.png
+
+## Page map
+
+- `/`: public landing page.
+- `/login`, `/register`: public account pages.
+- `/dashboard`, `/practice`, `/analytics`, `/problems`, `/groups`, `/team-builder`, `/profile`, `/codeforces`, `/change-password`: authenticated workspace.
