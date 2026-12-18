@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "npm install",
+  "buildCommand": "npm run build --workspace client",
+  "outputDirectory": "client/dist",
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://trio-icpc.cloud-ip.cc/api/:path*" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
