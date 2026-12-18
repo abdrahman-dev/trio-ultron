@@ -28,3 +28,6 @@ Thumbs.db
 
 # Local-only handoff for external assistants (never committed)
 HANDOFF_FOR_EXTERNAL_AI.md
+
+# Local design archive, never committed
+client/src/features/landing.rar
