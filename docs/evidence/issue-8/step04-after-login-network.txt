@@ -1,0 +1,5 @@
+227. [GET] http://localhost:5173/api/v1/auth/me => [401] Unauthorized
+229. [POST] http://localhost:5173/api/v1/auth/login => [200] OK
+232. [GET] http://localhost:5173/api/v1/groups => [200] OK
+
+Note: 77 static requests not shown, run with "static" option to see them.

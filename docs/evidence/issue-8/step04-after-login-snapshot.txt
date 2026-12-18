@@ -1,0 +1,70 @@
+- generic [ref=f2e3]:
+  - link "Skip to content" [ref=f2e4] [cursor=pointer]:
+    - /url: "#main-content"
+  - banner [ref=f2e5]:
+    - generic [ref=f2e6]:
+      - link "Trio" [ref=f2e7] [cursor=pointer]:
+        - /url: /
+      - navigation "Main navigation" [ref=f2e34]:
+        - link "Dashboard" [ref=f2e35] [cursor=pointer]:
+          - /url: ""
+        - link "My Practice" [ref=f2e36] [cursor=pointer]:
+          - /url: /practice
+        - link "Analytics" [ref=f2e37] [cursor=pointer]:
+          - /url: /analytics
+        - link "Problem Hub" [ref=f2e38] [cursor=pointer]:
+          - /url: /problems
+        - link "My groups" [ref=f2e39] [cursor=pointer]:
+          - /url: /groups
+        - link "Team Builder" [ref=f2e40] [cursor=pointer]:
+          - /url: /team-builder
+      - generic [ref=f2e8]:
+        - generic "Mariam Issue Eight" [ref=f2e41]
+        - button "Log out" [ref=f2e42]
+  - main [ref=f2e11]:
+    - generic [ref=f2e46]:
+      - generic [ref=f2e47]:
+        - heading "Dashboard" [level=1] [ref=f2e48]
+        - paragraph [ref=f2e49]:
+          - text: Verify your handle to enable sync.
+          - link "Verify handle" [ref=f2e50] [cursor=pointer]:
+            - /url: /codeforces
+      - generic [ref=f2e51]:
+        - paragraph [ref=f2e54]: Verify your Codeforces handle to unlock analytics.
+        - link "Verify handle" [ref=f2e55] [cursor=pointer]:
+          - /url: /codeforces
+      - paragraph [ref=f2e56]: Signed in as Mariam Issue Eight (mariam.issue8.20261218@example.com).
+      - region "Next step" [ref=f2e57]:
+        - heading "Next step" [level=2] [ref=f2e58]
+        - generic [ref=f2e59]:
+          - heading "Verify your Codeforces handle" [level=3] [ref=f2e60]
+          - paragraph [ref=f2e61]: Confirm ownership with a one-time compile-error challenge so Trio can use your real submissions.
+          - link "Verify handle" [ref=f2e62] [cursor=pointer]:
+            - /url: /codeforces
+      - region "Assigned to you" [ref=f2e65]:
+        - heading "Assigned to you" [level=2] [ref=f2e66]
+        - paragraph [ref=f2e67]: Open tasks from your training groups.
+        - generic [ref=f2e69]:
+          - paragraph [ref=f2e73]: No open tasks assigned
+          - paragraph [ref=f2e74]: When a coach assigns problems to you, they will appear here.
+          - link "Open Problem Hub" [ref=f2e75] [cursor=pointer]:
+            - /url: /problems
+      - region "All modules" [ref=f2e76]:
+        - heading "All modules" [level=2] [ref=f2e77]
+        - generic [ref=f2e78]:
+          - link "My Practice" [ref=f2e79] [cursor=pointer]:
+            - /url: /practice
+          - link "Analytics" [ref=f2e80] [cursor=pointer]:
+            - /url: /analytics
+          - link "Problem Hub" [ref=f2e81] [cursor=pointer]:
+            - /url: /problems
+          - link "My groups" [ref=f2e82] [cursor=pointer]:
+            - /url: /groups
+          - link "Team Builder" [ref=f2e83] [cursor=pointer]:
+            - /url: /team-builder
+          - link "Codeforces account" [ref=f2e84] [cursor=pointer]:
+            - /url: /codeforces
+          - link "Change password" [ref=f2e85] [cursor=pointer]:
+            - /url: /change-password
+  - contentinfo [ref=f2e32]:
+    - generic [ref=f2e33]: Trio footer placeholder

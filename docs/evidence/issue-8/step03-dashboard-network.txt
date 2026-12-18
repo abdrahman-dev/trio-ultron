@@ -1,0 +1,3 @@
+75. [GET] http://localhost:5173/api/v1/auth/me => [401] Unauthorized
+
+Note: 75 static requests not shown, run with "static" option to see them.

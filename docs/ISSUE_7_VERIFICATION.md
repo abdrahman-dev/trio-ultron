@@ -3,7 +3,7 @@
 Issue: https://github.com/abdrahman-dev/trio-ultron/issues/7
 Checked on 18 December 2026 on a local clone at `e3ffd45`.
 
-I ran all sixteen steps against the local app. Health returned 200 with `{"data":{"status":"ok"}}` at `http://127.0.0.1:3000/api/v1/health`, then I did the browser checks at `http://localhost:5173/`.
+I checked the health endpoint first. `GET http://127.0.0.1:3000/api/v1/health` returned 200 with `{"data":{"status":"ok"}}`, so I went on to the sixteen browser steps at `http://localhost:5173/`.
 
 Environment: Windows 11 Home Single Language (`Microsoft Windows NT 10.0.26300.0`), Node `v24.11.0` from `.nvmrc` (system Node `v26.15.0` gives `EBADENGINE`), npm `11.21.3`, Git `2.56.1.windows.2`, PostgreSQL `18.7` on `localhost:5433` with database `trio`. For step 16 I used a separate browser context with its own cookies.
 
@@ -30,7 +30,11 @@ Environment: Windows 11 Home Single Language (`Microsoft Windows NT 10.0.26300.0
 
 ## The one failure
 
-Step 12: I signed in, opened the dashboard, clicked `Log out`, then pressed the browser Back button. I expected no protected content and to be sent back to the login page. Logout itself put me on `/login`, but Back went to `http://localhost:5173/`, the public landing page, showing `Welcome to Trio` with `Log in` and `Create account`. No dashboard content came back, and `GET /api/v1/auth/me` returned 401 with `{"error":{"code":"UNAUTHORIZED","message":"Authentication required"}}`. The session really was dead; only the final page differs from the issue wording. Login and the post-logout redirect both replace the history entry, so there was no login page left in the Back history.
+Step 12: I signed in, opened the dashboard, clicked `Log out`, then pressed the browser Back button. I expected no protected content and to be sent back to the login page.
+
+The logout itself put me on `http://localhost:5173/login`. Pressing Back went to `http://localhost:5173/`, the public landing page, which showed `Welcome to Trio` with `Log in` and `Create account` in the header. No dashboard content came back. The session was really dead: `GET /api/v1/auth/me` returned 401 with `{"error":{"code":"UNAUTHORIZED","message":"Authentication required"}}`.
+
+So the important part held, even though the final page was the landing page rather than the login page the issue asks for. Login and the post-logout redirect both replace the history entry, so there was no login page left in the Back history.
 
 Priority: low. Nothing was exposed and no raw error reached the screen.
 
@@ -38,7 +42,7 @@ Screenshot: [after logout and Back](evidence/issue-7/step12-back.jpeg).
 
 ## High priority findings
 
-None. Registering an existing email gave the same 201 and the same `Account created. Log in to continue.` message as a new registration, with no hint that the address was taken. Wrong password and unknown email both produced exactly `Invalid email or password.` in the same form-level alert. Every visible error was plain language; the error codes in the Network tab stayed in the API response and never appeared on the page.
+None. I did not find an email-existence leak, a raw error, a stack trace, or internal text on screen. Registering an existing email gave the same 201 and the same `Account created. Log in to continue.` message as a new registration, with no hint that the address was taken. A wrong password and an unknown email both produced exactly `Invalid email or password.` in the same form-level alert. Every visible error was plain language; the error codes in the Network tab stayed in the API response and never appeared on the page.
 
 Useful screenshots: [duplicate registration](evidence/issue-7/step05-duplicate-register.jpeg), [generic login error](evidence/issue-7/step09-unknown-email.jpeg), [wrong current password](evidence/issue-7/step13-wrong-current-password.jpeg), [second session invalidated](evidence/issue-7/step16-second-session-after.png).
 
