@@ -1,0 +1,184 @@
+Keyboard-only run — Edge 159.0.4402.55 (Playwright channel msedge, headless, viewport 1280x800)
+Account: Issue10 Keyboard Edge <issue10.kbd.edge.20261219@trio.test>
+Started: 2026-12-19T16:40:35.854Z
+
+## landing (keyboard): http://localhost:5173/
+  TAB landing #1: a(#main-content) "Skip to content" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=3px shadow=none
+  TAB landing #2: a(/) "Trio home" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=3px shadow=none
+  TAB landing #3: a(#features) "Features" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=3px shadow=none
+  TAB landing #4: a(#how-it-works) "How it works" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=3px shadow=none
+  TAB landing #5: a(#try) "Live demo" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=3px shadow=none
+  TAB landing #6: a(#lab) "Graph lab" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=3px shadow=none
+  TAB landing #7: a(#team-builder) "Team Builder" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=3px shadow=none
+  TAB landing #8: a(/login) "Log in" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=3px shadow=none
+  TAB landing #9: a(/register) "Create account" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=3px shadow=set
+  screenshot: edge-kbd-landing-focus.jpeg
+  Enter on "Create account" -> http://localhost:5173/register
+
+## register (keyboard): http://localhost:5173/register
+  TAB register #1: a(#main-content) "Skip to content" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB register #2: a(/) "Trio home" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB register #3: button "Switch to dark theme" type=button focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB register #4: a(/login) "Log in" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB register #5: a(/register) "Create account" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB register #6: input#register-display-name "Display name" type=text focus=VISIBLE outline="solid 2px rgb(2, 70, 205)" offset=2px shadow=none
+  screenshot: edge-kbd-register-focus-name.jpeg
+  TAB register #7: input#register-email "Email" type=email focus=VISIBLE outline="solid 2px rgb(2, 71, 211)" offset=2px shadow=none
+  TAB register #8: input#register-password "Password" type=password focus=VISIBLE outline="solid 2px rgb(2, 70, 205)" offset=2px shadow=none
+  TAB register #9: button "Show password" type=button focus=VISIBLE outline="solid 2px rgb(11, 79, 215)" offset=2px shadow=none
+  screenshot: edge-kbd-register-focus-toggle.jpeg
+  Enter on Show password -> input type=text; focus stays on: button "Hide password" type=button focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  Enter again -> input type=password
+  TAB register #10: input#register-password "Password" type=password focus=VISIBLE outline="solid 2px rgb(1, 73, 216)" offset=2px shadow=none
+  Shift+Tab -> input#register-password "Password" type=password focus=VISIBLE outline="solid 2px rgb(1, 73, 216)" offset=2px shadow=none
+  Enter in password field -> "Account created. Log in to continue." shown; url=http://localhost:5173/register
+  TAB register #11: button "Continue to log in" type=button focus=VISIBLE outline="solid 2px rgb(39, 105, 238)" offset=2px shadow=set
+  Enter on "Continue to log in" -> http://localhost:5173/login
+
+## login (keyboard): http://localhost:5173/login
+  TAB login #1: input#login-email "Email" type=email focus=VISIBLE outline="solid 2px rgb(2, 70, 208)" offset=2px shadow=none
+  TAB login #2: input#login-password "Password" type=password focus=VISIBLE outline="solid 2px rgb(2, 70, 205)" offset=2px shadow=none
+  TAB login #3: button "Show password" type=button focus=VISIBLE outline="solid 2px rgb(11, 79, 215)" offset=2px shadow=none
+  Enter on Show password (login) -> input type=text
+  screenshot: edge-kbd-login-focus-toggle.jpeg
+  Enter again -> input type=password
+  TAB login #4: input#login-password "Password" type=password focus=VISIBLE outline="solid 2px rgb(2, 69, 204)" offset=2px shadow=none
+  Enter in login password field -> http://localhost:5173/dashboard; display name "Issue10 Keyboard Edge" visible=true
+
+## dashboard (keyboard): http://localhost:5173/dashboard
+  TAB dashboard #1: a(#main-content) "Skip to content" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB dashboard #2: a(/dashboard) "Trio dashboard" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB dashboard #3: a(/dashboard) "Dashboard" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=set
+  TAB dashboard #4: a(/practice) "My Practice" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB dashboard #5: a(/analytics) "Analytics" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB dashboard #6: a(/problems) "Problem Hub" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB dashboard #7: a(/groups) "My groups" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  screenshot: edge-kbd-dashboard-focus.jpeg
+  Enter on "My groups" -> http://localhost:5173/groups
+
+## groups (keyboard): http://localhost:5173/groups
+  TAB groups #1: a(/team-builder) "Team Builder" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB groups #2: a(/codeforces) "Connect Codeforces" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB groups #3: a(/profile) "Profile" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB groups #4: a(/change-password) "Change password" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB groups #5: button "Switch to dark theme" type=button focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB groups #6: a(/profile) "Open your profile" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB groups #7: button "Log out" type=button focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB groups #8: input#group-name "Group name" type=text focus=VISIBLE outline="solid 2px rgb(2, 70, 205)" offset=2px shadow=none
+  Enter in Group name field -> http://localhost:5173/groups/b26c5a1a-3931-450b-9eb1-275400d7bac4; page shows group name: true
+
+## group page (keyboard): http://localhost:5173/groups/b26c5a1a-3931-450b-9eb1-275400d7bac4
+  TAB group-page #1: a(/groups) "My groups" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB group-page #2: button#group-tab-members[tab] "Members" type=button focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=set
+  TAB group-page #3: button#group-tab-plans[tab] "Plans" type=button focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  screenshot: edge-kbd-group-focus-plans-tab.jpeg
+  Enter on Plans tab -> aria-selected=true
+  TAB group-page #4: input#plan-title "Plan title" type=text focus=VISIBLE outline="solid 2px rgb(2, 70, 205)" offset=2px shadow=none
+  Enter in Plan title field -> plan "Issue 10 Kbd Edge Plan" visible in panel=true
+  TAB group-page #5: textarea#plan-description "Description (optional)" focus=VISIBLE outline="solid 2px rgb(2, 72, 214)" offset=2px shadow=none
+  TAB group-page #6: input#plan-deadline "Deadline (optional)" type=date focus=VISIBLE outline="solid 2px rgb(2, 71, 211)" offset=2px shadow=none
+  TAB group-page #7: input#plan-deadline "Deadline (optional)" type=date focus=NONE outline="none 3px rgb(13, 30, 66)" offset=0px shadow=none
+  TAB group-page #8: button "Create plan" type=submit focus=VISIBLE outline="solid 2px rgb(48, 112, 239)" offset=2px shadow=set
+  TAB group-page #9: a(/groups/b26c5a1a-3931-450b-9eb1-275400d7bac4/plans/9717a38a-d02f-4af2-9360-daaff1d1e836) "Open progress" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB group-page #10: BODY
+  TAB group-page #11: a(#main-content) "Skip to content" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB group-page #12: a(/dashboard) "Trio dashboard" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB group-page #13: a(/dashboard) "Dashboard" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB group-page #14: a(/practice) "My Practice" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB group-page #15: a(/analytics) "Analytics" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB group-page #16: a(/problems) "Problem Hub" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB group-page #17: a(/groups) "My groups" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=set
+  TAB group-page #18: a(/team-builder) "Team Builder" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB group-page #19: a(/codeforces) "Connect Codeforces" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB group-page #20: a(/profile) "Profile" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB group-page #21: a(/change-password) "Change password" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB group-page #22: button "Switch to dark theme" type=button focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB group-page #23: a(/profile) "Open your profile" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB group-page #24: button "Log out" type=button focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB group-page #25: a(/groups) "My groups" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB group-page #26: button#group-tab-members[tab] "Members" type=button focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  Enter on Members tab -> aria-selected=true; panel has "Add member by email": true
+  TAB group-page #27: button#group-tab-plans[tab] "Plans" type=button focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  Enter on Plans tab again -> aria-selected=true; plan still listed: true
+  TAB change-password-nav #1: input#plan-title "Plan title" type=text focus=VISIBLE outline="solid 2px rgb(3, 69, 203)" offset=2px shadow=none
+  TAB change-password-nav #2: textarea#plan-description "Description (optional)" focus=VISIBLE outline="solid 2px rgb(3, 68, 198)" offset=2px shadow=none
+  TAB change-password-nav #3: input#plan-deadline "Deadline (optional)" type=date focus=VISIBLE outline="solid 2px rgb(3, 68, 198)" offset=2px shadow=none
+  TAB change-password-nav #4: input#plan-deadline "Deadline (optional)" type=date focus=NONE outline="none 3px rgb(14, 28, 60)" offset=0px shadow=none
+  TAB change-password-nav #5: button "Create plan" type=submit focus=VISIBLE outline="solid 2px rgb(48, 111, 239)" offset=2px shadow=set
+  TAB change-password-nav #6: a(/groups/b26c5a1a-3931-450b-9eb1-275400d7bac4/plans/9717a38a-d02f-4af2-9360-daaff1d1e836) "Open progress" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB change-password-nav #7: BODY
+  TAB change-password-nav #8: a(#main-content) "Skip to content" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB change-password-nav #9: a(/dashboard) "Trio dashboard" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB change-password-nav #10: a(/dashboard) "Dashboard" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB change-password-nav #11: a(/practice) "My Practice" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB change-password-nav #12: a(/analytics) "Analytics" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB change-password-nav #13: a(/problems) "Problem Hub" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB change-password-nav #14: a(/groups) "My groups" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=set
+  TAB change-password-nav #15: a(/team-builder) "Team Builder" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB change-password-nav #16: a(/codeforces) "Connect Codeforces" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB change-password-nav #17: a(/profile) "Profile" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB change-password-nav #18: a(/change-password) "Change password" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+
+## change password (keyboard): http://localhost:5173/change-password
+  TAB change-password #1: button "Switch to dark theme" type=button focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB change-password #2: a(/profile) "Open your profile" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB change-password #3: button "Log out" type=button focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB change-password #4: input#change-current-password "Current password" type=password focus=VISIBLE outline="solid 2px rgb(3, 68, 198)" offset=2px shadow=none
+  TAB change-password #5: button "Show password" type=button focus=VISIBLE outline="solid 2px rgb(11, 79, 215)" offset=2px shadow=none
+  NOTE: after Current password, Tab landed on button "Show password" type=button focus=VISIBLE outline="solid 2px rgb(11, 79, 215)" offset=2px shadow=none (likely its Show password toggle)
+  TAB change-password #6: input#change-new-password "New password" type=password focus=VISIBLE outline="solid 2px rgb(3, 68, 199)" offset=2px shadow=none
+  TAB change-password #7: button "Show password" type=button focus=VISIBLE outline="solid 2px rgb(11, 79, 215)" offset=2px shadow=none
+  screenshot: edge-kbd-change-password-focus-toggle.jpeg
+  Enter on Show password (new password) -> input type=text; focused: button "Hide password" type=button focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  Enter again -> input type=password
+  TAB change-password #8: input#change-confirm-password "Confirm new password" type=password focus=VISIBLE outline="solid 2px rgb(2, 69, 204)" offset=2px shadow=none
+  Enter in Confirm new password field -> http://localhost:5173/dashboard; "Password updated." visible=true
+
+## logout (keyboard): http://localhost:5173/dashboard
+  TAB logout #1: a(/codeforces) "Connect Codeforces" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB logout #2: a(/problems) "Open Problem Hub" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB logout #3: a(/practice) "My Practice" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB logout #4: a(/codeforces) "Connect Codeforces" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB logout #5: a(/analytics) "Analytics See your strong and weak topics" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB logout #6: a(/problems) "Problem Hub Find your next problem" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB logout #7: a(/groups) "My groups Open your training groups" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB logout #8: a(/team-builder) "Team Builder Build a balanced three-person team" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB logout #9: a(/profile) "Open profile" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB logout #10: a(/codeforces) "Codeforces" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB logout #11: BODY
+  TAB logout #12: a(#main-content) "Skip to content" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB logout #13: a(/dashboard) "Trio dashboard" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB logout #14: a(/dashboard) "Dashboard" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=set
+  TAB logout #15: a(/practice) "My Practice" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB logout #16: a(/analytics) "Analytics" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB logout #17: a(/problems) "Problem Hub" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB logout #18: a(/groups) "My groups" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB logout #19: a(/team-builder) "Team Builder" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB logout #20: a(/codeforces) "Connect Codeforces" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB logout #21: a(/profile) "Profile" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB logout #22: a(/change-password) "Change password" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB logout #23: button "Switch to dark theme" type=button focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB logout #24: a(/profile) "Open your profile" focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  TAB logout #25: button "Log out" type=button focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" offset=2px shadow=none
+  screenshot: edge-kbd-logout-focus.jpeg
+  Enter on Log out -> http://localhost:5173/login; login email field present=true
+
+## Keyboard summary
+  total tab stops recorded: 117
+  tab stops without detected outline/shadow: 2
+    [group-page] input#plan-deadline "Deadline (optional)" outline="none 3px rgb(13, 30, 66)"
+    [change-password-nav] input#plan-deadline "Deadline (optional)" outline="none 3px rgb(14, 28, 60)"
+  landing: 9 stops; order: a:Skip to content -> a:Trio home -> a:Features -> a:How it works -> a:Live demo -> a:Graph lab -> a:Team Builder -> a:Log in -> a:Create account
+  register: 11 stops; order: a:Skip to content -> a:Trio home -> button:Switch to dark theme -> a:Log in -> a:Create account -> input#register-display-name:Display name -> input#register-email:Email -> input#register-password:Password -> button:Show password -> input#register-password:Password -> button:Continue to log in
+  login: 4 stops; order: input#login-email:Email -> input#login-password:Password -> button:Show password -> input#login-password:Password
+  dashboard: 7 stops; order: a:Skip to content -> a:Trio dashboard -> a:Dashboard -> a:My Practice -> a:Analytics -> a:Problem Hub -> a:My groups
+  groups: 8 stops; order: a:Team Builder -> a:Connect Codeforces -> a:Profile -> a:Change password -> button:Switch to dark theme -> a:Open your profile -> button:Log out -> input#group-name:Group name
+  group-page: 27 stops; order: a:My groups -> button#group-tab-members[tab]:Members -> button#group-tab-plans[tab]:Plans -> input#plan-title:Plan title -> textarea#plan-description:Description (optional) -> input#plan-deadline:Deadline (optional) -> input#plan-deadline:Deadline (optional) -> button:Create plan -> a:Open progress -> BODY:undefined -> a:Skip to content -> a:Trio dashboard -> a:Dashboard -> a:My Practice -> a:Analytics -> a:Problem Hub -> a:My groups -> a:Team Builder -> a:Connect Codeforces -> a:Profile -> a:Change password -> button:Switch to dark theme -> a:Open your profile -> button:Log out -> a:My groups -> button#group-tab-members[tab]:Members -> button#group-tab-plans[tab]:Plans
+  change-password-nav: 18 stops; order: input#plan-title:Plan title -> textarea#plan-description:Description (optional) -> input#plan-deadline:Deadline (optional) -> input#plan-deadline:Deadline (optional) -> button:Create plan -> a:Open progress -> BODY:undefined -> a:Skip to content -> a:Trio dashboard -> a:Dashboard -> a:My Practice -> a:Analytics -> a:Problem Hub -> a:My groups -> a:Team Builder -> a:Connect Codeforces -> a:Profile -> a:Change password
+  change-password: 8 stops; order: button:Switch to dark theme -> a:Open your profile -> button:Log out -> input#change-current-password:Current password -> button:Show password -> input#change-new-password:New password -> button:Show password -> input#change-confirm-password:Confirm new password
+  logout: 25 stops; order: a:Connect Codeforces -> a:Open Problem Hub -> a:My Practice -> a:Connect Codeforces -> a:Analytics See your strong and weak topics -> a:Problem Hub Find your next problem -> a:My groups Open your training groups -> a:Team Builder Build a balanced three-person team -> a:Open profile -> a:Codeforces -> BODY:undefined -> a:Skip to content -> a:Trio dashboard -> a:Dashboard -> a:My Practice -> a:Analytics -> a:Problem Hub -> a:My groups -> a:Team Builder -> a:Connect Codeforces -> a:Profile -> a:Change password -> button:Switch to dark theme -> a:Open your profile -> button:Log out
+
+## Console errors/warnings during keyboard run
+  [landing] error: Failed to load resource: the server responded with a status of 401 (Unauthorized) @ http://localhost:5173/api/v1/auth/me
+## Page errors
+  (none)

@@ -1,0 +1,226 @@
+Browser: Google Chrome 157.0.8103.79 (Playwright channel chrome, headless)
+OS: Windows 11 Home Single Language (Microsoft Windows NT 10.0.26300.0)
+Date: 2026-12-19T16:33:44.289Z
+Viewports: 360x800, 768x1024, 1280x800
+
+## Step 1 — landing page
+  url: http://localhost:5173/
+  title: Trio — Three strengths. One team.
+  h1: Built for the grind. | Made for your team.
+  text: Skip to content Trio Features How it works Live demo Graph lab Team Builder Log in Create account Built for the grind. Made for your team. Turn your Codeforces journey into focused practice, real progress, and teammates who have your back. Start training See how it works Built by BATU ICPC competitors Real Codeforces insights Practice with a clear reason Teams built to complement ICPC preparation is scattered. Trio p
+  [layout] landing @360: scrollW=360 vw=360 hOverflow=0 overflowEls=0 textOverlapPairs=0 smallTargets=0/7 scrollH=7988
+  [layout] landing @768: scrollW=768 vw=768 hOverflow=0 overflowEls=0 textOverlapPairs=0 smallTargets=0/7 scrollH=7884
+  [layout] landing @1280: scrollW=1280 vw=1280 hOverflow=0 overflowEls=0 textOverlapPairs=0 smallTargets=0/12 scrollH=6792
+  console delta on landing: {"debug":2,"info":1,"error":1}
+
+## Step 2a — register page (empty)
+  url: http://localhost:5173/register
+  title: Create account · Trio
+  text: Skip to content Trio Log in Create account YOUR TRAINING WORKSPACE Create account Join Trio to connect your Codeforces progress with your team. Display name Email Password At least 8 characters. A passphrase works well. Create account Already have an account? Log in Practice, track your progress, and build your team in one place. Trio · BATU ICPC Practice with purpose.
+  [layout] register @360: scrollW=360 vw=360 hOverflow=0 overflowEls=0 textOverlapPairs=0 smallTargets=2/11 scrollH=843
+     small: a.app-skip "Skip to content" (137x43)
+     small: a "Log in" (42x16)
+  [layout] register @768: scrollW=768 vw=768 hOverflow=0 overflowEls=0 textOverlapPairs=0 smallTargets=2/11 scrollH=1024
+     small: a.app-skip "Skip to content" (137x43)
+     small: a "Log in" (42x16)
+  [layout] register @1280: scrollW=1280 vw=1280 hOverflow=0 overflowEls=0 textOverlapPairs=0 smallTargets=2/11 scrollH=839
+     small: a.app-skip "Skip to content" (137x43)
+     small: a "Log in" (42x16)
+  console delta on register page: {}
+
+  [register show/hide] before=password afterShow=text afterHide=password
+
+## Step 2b — after register submit
+  url: http://localhost:5173/register
+  title: Create account · Trio
+  alert/panel text: Account created. Log in to continue. Continue to log in
+  text: Skip to content Trio Log in Create account YOUR TRAINING WORKSPACE Create account Join Trio to connect your Codeforces progress with your team. Account created. Log in to continue. Continue to log in Already have an account? Log in Practice, track your progress, and build your team in one place. Trio · BATU ICPC Practice with purpose.
+  screenshot: chrome-after-register.jpeg
+
+## Step 2c — login page
+  url: http://localhost:5173/login
+  title: Log in · Trio
+  text: Skip to content Trio Log in Create account YOUR TRAINING WORKSPACE Log in Welcome back. Log in to continue to Trio. Email Password Log in New to Trio? Create an account Practice, track your progress, and build your team in one place. Trio · BATU ICPC Practice with purpose.
+  [layout] login @360: scrollW=360 vw=360 hOverflow=0 overflowEls=0 textOverlapPairs=0 smallTargets=2/10 scrollH=800
+     small: a.app-skip "Skip to content" (137x43)
+     small: a "Create an account" (124x16)
+  [layout] login @768: scrollW=768 vw=768 hOverflow=0 overflowEls=0 textOverlapPairs=0 smallTargets=2/10 scrollH=1024
+     small: a.app-skip "Skip to content" (137x43)
+     small: a "Create an account" (124x16)
+  [layout] login @1280: scrollW=1280 vw=1280 hOverflow=0 overflowEls=0 textOverlapPairs=0 smallTargets=2/10 scrollH=800
+     small: a.app-skip "Skip to content" (137x43)
+     small: a "Create an account" (124x16)
+  console delta on login page (after register): {}
+  [login show/hide] before=password afterShow=text afterHide=password
+
+## Step 2d — dashboard after login
+  url: http://localhost:5173/dashboard
+  title: Dashboard · Trio
+  display name "Issue10 Chrome" visible in page text: true
+  text: Skip to content Trio TRAINING Dashboard My Practice Analytics Problem Hub YOUR TEAMS My groups Team Builder Codeforces NOT CONNECTED Connect Codeforces Profile Change password Workspace / Dashboard I Issue10 Chrome Log out Dashboard Your next step, assigned tasks, and every module in one place. Codeforces sync Verify your handle to enable sync. NEXT STEP Connect your Codeforces account Confirm ownership with a one-ti
+  [layout] dashboard @360: scrollW=360 vw=360 hOverflow=0 overflowEls=0 textOverlapPairs=0 smallTargets=1/13 scrollH=1930
+     small: a.app-skip "Skip to content" (137x43)
+  [layout] dashboard @768: scrollW=768 vw=768 hOverflow=0 overflowEls=0 textOverlapPairs=0 smallTargets=1/13 scrollH=1570
+     small: a.app-skip "Skip to content" (137x43)
+  [layout] dashboard @1280: scrollW=1280 vw=1280 hOverflow=0 overflowEls=0 textOverlapPairs=0 smallTargets=2/24 scrollH=1202
+     small: a.app-skip "Skip to content" (137x43)
+     small: a.workspace-cf-link "Connect Codeforces" (133x36)
+  screenshot: chrome-dashboard-1280.jpeg
+
+## Step 3a — groups page (empty)
+  url: http://localhost:5173/groups
+  title: My groups · Trio
+  text: Skip to content Trio TRAINING Dashboard My Practice Analytics Problem Hub YOUR TEAMS My groups Team Builder Codeforces NOT CONNECTED Connect Codeforces Profile Change password Workspace / My groups I Issue10 Chrome Log out My groups Training groups you own or joined. Group owners get the coach workspace. Your groups No groups yet Create a group, then add students by email. Each group holds your training plans, the as
+  [layout] groups-empty @360: scrollW=360 vw=360 hOverflow=0 overflowEls=0 textOverlapPairs=0 smallTargets=1/6 scrollH=960
+     small: a.app-skip "Skip to content" (137x43)
+  [layout] groups-empty @768: scrollW=768 vw=768 hOverflow=0 overflowEls=0 textOverlapPairs=0 smallTargets=1/6 scrollH=1024
+     small: a.app-skip "Skip to content" (137x43)
+  [layout] groups-empty @1280: scrollW=1280 vw=1280 hOverflow=0 overflowEls=0 textOverlapPairs=0 smallTargets=2/17 scrollH=800
+     small: a.app-skip "Skip to content" (137x43)
+     small: a.workspace-cf-link "Connect Codeforces" (133x36)
+
+## Step 3b — group page right after Create group
+  url: http://localhost:5173/groups/f6937ab4-e3e3-4ca4-8ee9-6babdbbe0bf7
+  title: My groups · Trio
+  groupUrl: http://localhost:5173/groups/f6937ab4-e3e3-4ca4-8ee9-6babdbbe0bf7
+  auto-opened group page: true
+  text: Skip to content Trio TRAINING Dashboard My Practice Analytics Problem Hub YOUR TEAMS My groups Team Builder Codeforces NOT CONNECTED Connect Codeforces Profile Change password Workspace / Group workspace I Issue10 Chrome Log out My groups Issue 10 Chrome Group COACH Chrome browser pass group 1 member Members Plans Add member by email Add member Name Handle Rating Last synced Actions Issue10 Chrome Not verified — — Ow
+  [layout] group-members @360: scrollW=360 vw=360 hOverflow=0 overflowEls=0 textOverlapPairs=0 smallTargets=3/8 scrollH=800
+     small: a.app-skip "Skip to content" (137x43)
+     small: button#group-tab-members.tab "Members" (92x40)
+     small: button#group-tab-plans.tab "Plans" (67x40)
+  [layout] group-members @768: scrollW=768 vw=768 hOverflow=0 overflowEls=0 textOverlapPairs=0 smallTargets=3/8 scrollH=1024
+     small: a.app-skip "Skip to content" (137x43)
+     small: button#group-tab-members.tab "Members" (92x40)
+     small: button#group-tab-plans.tab "Plans" (67x40)
+  [layout] group-members @1280: scrollW=1280 vw=1280 hOverflow=0 overflowEls=0 textOverlapPairs=0 smallTargets=4/19 scrollH=800
+     small: a.app-skip "Skip to content" (137x43)
+     small: a.workspace-cf-link "Connect Codeforces" (133x36)
+     small: button#group-tab-members.tab "Members" (92x40)
+     small: button#group-tab-plans.tab "Plans" (67x40)
+  console delta for create group + group page: {}
+
+## Step 3c — groups page with created group card
+  url: http://localhost:5173/groups
+  title: My groups · Trio
+  card has name: true
+  card has Open group: true
+  card text excerpt: Workspace / My groups I Issue10 Chrome Log out My groups Training groups you own or joined. Group owners get the coach workspace. Your groups Issue 10 Chrome Group 1 member · Chrome browser pass group COACH Open group Create a group You become the coach of the groups you create. Group name Descripti
+  text: Skip to content Trio TRAINING Dashboard My Practice Analytics Problem Hub YOUR TEAMS My groups Team Builder Codeforces NOT CONNECTED Connect Codeforces Profile Change password Workspace / My groups I Issue10 Chrome Log out My groups Training groups you own or joined. Group owners get the coach workspace. Your groups Issue 10 Chrome Group 1 member · Chrome browser pass group COACH Open group Create a group You become 
+  [layout] groups @360: scrollW=360 vw=360 hOverflow=0 overflowEls=0 textOverlapPairs=0 smallTargets=1/7 scrollH=873
+     small: a.app-skip "Skip to content" (137x43)
+  [layout] groups @768: scrollW=768 vw=768 hOverflow=0 overflowEls=0 textOverlapPairs=0 smallTargets=1/7 scrollH=1024
+     small: a.app-skip "Skip to content" (137x43)
+  [layout] groups @1280: scrollW=1280 vw=1280 hOverflow=0 overflowEls=0 textOverlapPairs=0 smallTargets=2/18 scrollH=800
+     small: a.app-skip "Skip to content" (137x43)
+     small: a.workspace-cf-link "Connect Codeforces" (133x36)
+
+## Step 3d — group page opened (Members tab)
+  url: http://localhost:5173/groups/f6937ab4-e3e3-4ca4-8ee9-6babdbbe0bf7
+  title: My groups · Trio
+  groupUrl: http://localhost:5173/groups/f6937ab4-e3e3-4ca4-8ee9-6babdbbe0bf7
+  same group id: true
+  text: Skip to content Trio TRAINING Dashboard My Practice Analytics Problem Hub YOUR TEAMS My groups Team Builder Codeforces NOT CONNECTED Connect Codeforces Profile Change password Workspace / Group workspace I Issue10 Chrome Log out My groups Issue 10 Chrome Group COACH Chrome browser pass group 1 member Members Plans Add member by email Add member Name Handle Rating Last synced Actions Issue10 Chrome Not verified — — Ow
+
+## Step 3e — group page (Plans tab, plan created)
+  url: http://localhost:5173/groups/f6937ab4-e3e3-4ca4-8ee9-6babdbbe0bf7
+  title: My groups · Trio
+  plans tab aria-selected=true, members aria-selected=false
+  plan visible: true
+  text: Skip to content Trio TRAINING Dashboard My Practice Analytics Problem Hub YOUR TEAMS My groups Team Builder Codeforces NOT CONNECTED Connect Codeforces Profile Change password Workspace / Group workspace I Issue10 Chrome Log out My groups Issue 10 Chrome Group COACH Chrome browser pass group 1 member Members Plans New plan Plan title Description (optional) Deadline (optional) Create plan Issue 10 Chrome Plan No deadl
+  [layout] group-plans @360: scrollW=360 vw=360 hOverflow=0 overflowEls=0 textOverlapPairs=0 smallTargets=3/11 scrollH=1031
+     small: a.app-skip "Skip to content" (137x43)
+     small: button#group-tab-members.tab "Members" (92x40)
+     small: button#group-tab-plans.tab "Plans" (67x40)
+  [layout] group-plans @768: scrollW=768 vw=768 hOverflow=0 overflowEls=0 textOverlapPairs=0 smallTargets=3/11 scrollH=1024
+     small: a.app-skip "Skip to content" (137x43)
+     small: button#group-tab-members.tab "Members" (92x40)
+     small: button#group-tab-plans.tab "Plans" (67x40)
+  [layout] group-plans @1280: scrollW=1280 vw=1280 hOverflow=0 overflowEls=0 textOverlapPairs=0 smallTargets=4/22 scrollH=1010
+     small: a.app-skip "Skip to content" (137x43)
+     small: a.workspace-cf-link "Connect Codeforces" (133x36)
+     small: button#group-tab-members.tab "Members" (92x40)
+     small: button#group-tab-plans.tab "Plans" (67x40)
+
+  [tabs] back to Members aria-selected=true, panel has Owner=true; back to Plans aria-selected=true
+
+## Step 3f — plan page
+  url: http://localhost:5173/groups/f6937ab4-e3e3-4ca4-8ee9-6babdbbe0bf7/plans/fafb9da6-ab01-4451-b5b5-43f1cb4298a3
+  title: My groups · Trio
+  planUrl: http://localhost:5173/groups/f6937ab4-e3e3-4ca4-8ee9-6babdbbe0bf7/plans/fafb9da6-ab01-4451-b5b5-43f1cb4298a3
+  text: Skip to content Trio TRAINING Dashboard My Practice Analytics Problem Hub YOUR TEAMS My groups Team Builder Codeforces NOT CONNECTED Connect Codeforces Profile Change password Workspace / Training plan I Issue10 Chrome Log out Back to group Issue 10 Chrome Plan In progress Chrome browser pass plan · Deadline: No deadline No group tasks yet. Assign problems Search problems Search the Problem Hub catalogue by name, the
+  [layout] plan @360: scrollW=360 vw=360 hOverflow=0 overflowEls=0 textOverlapPairs=0 smallTargets=1/7 scrollH=821
+     small: a.app-skip "Skip to content" (137x43)
+  [layout] plan @768: scrollW=768 vw=768 hOverflow=0 overflowEls=0 textOverlapPairs=0 smallTargets=1/7 scrollH=1024
+     small: a.app-skip "Skip to content" (137x43)
+  [layout] plan @1280: scrollW=1280 vw=1280 hOverflow=0 overflowEls=0 textOverlapPairs=0 smallTargets=2/18 scrollH=800
+     small: a.app-skip "Skip to content" (137x43)
+     small: a.workspace-cf-link "Connect Codeforces" (133x36)
+  console delta on plan page: {}
+
+## Step 4a — change password page
+  url: http://localhost:5173/change-password
+  title: Change password · Trio
+  text: Skip to content Trio TRAINING Dashboard My Practice Analytics Problem Hub YOUR TEAMS My groups Team Builder Codeforces NOT CONNECTED Connect Codeforces Profile Change password Workspace / Change password I Issue10 Chrome Log out Change password Enter your current password, then choose a new one. Security Choose a long passphrase you do not use anywhere else. Current password New password At least 8 characters. A pass
+  [layout] change-password @360: scrollW=360 vw=360 hOverflow=0 overflowEls=0 textOverlapPairs=0 smallTargets=1/11 scrollH=944
+     small: a.app-skip "Skip to content" (137x43)
+  [layout] change-password @768: scrollW=768 vw=768 hOverflow=0 overflowEls=0 textOverlapPairs=0 smallTargets=1/11 scrollH=1024
+     small: a.app-skip "Skip to content" (137x43)
+  [layout] change-password @1280: scrollW=1280 vw=1280 hOverflow=0 overflowEls=0 textOverlapPairs=0 smallTargets=2/22 scrollH=800
+     small: a.app-skip "Skip to content" (137x43)
+     small: a.workspace-cf-link "Connect Codeforces" (133x36)
+  console delta on change password page: {"verbose":1}
+  change password field ids present: [true,true,true]
+  [change password show/hide toggles=3] #change-current-password: password->text->password; #change-new-password: password->text->password; #change-confirm-password: password->text->password
+
+## Step 4b — after change password submit
+  url: http://localhost:5173/dashboard
+  title: Dashboard · Trio
+  url: http://localhost:5173/dashboard
+  "Password updated." present (true): Skip to content Trio TRAINING Dashboard My Practice Analytics Problem Hub YOUR TEAMS My groups Team Builder Codeforces NOT CONNECTED Connect Codeforces Profile Change password Workspace / Dashboard I Issue10 Chrome Log out Dashboard Your next step, assigned tasks, and every module in one place. Code
+  text: Skip to content Trio TRAINING Dashboard My Practice Analytics Problem Hub YOUR TEAMS My groups Team Builder Codeforces NOT CONNECTED Connect Codeforces Profile Change password Workspace / Dashboard I Issue10 Chrome Log out Dashboard Your next step, assigned tasks, and every module in one place. Codeforces sync Verify your handle to enable sync. Password updated. NEXT STEP Connect your Codeforces account Confirm owner
+  screenshot: chrome-after-change-password.jpeg
+  logout button visible at 1280: true
+
+## Step 4c — after logout
+  url: http://localhost:5173/login
+  title: Log in · Trio
+  url: http://localhost:5173/login
+  login form present: true
+  text: Skip to content Trio Log in Create account YOUR TRAINING WORKSPACE Log in Welcome back. Log in to continue to Trio. Email Password Log in New to Trio? Create an account Practice, track your progress, and build your team in one place. Trio · BATU ICPC Practice with purpose.
+  screenshot: chrome-after-logout.jpeg
+  console delta on logout: {}
+
+## Step 4d — login again with the new password
+  url: http://localhost:5173/dashboard
+  title: Dashboard · Trio
+  url: http://localhost:5173/dashboard
+  display name visible: true
+  text: Skip to content Trio TRAINING Dashboard My Practice Analytics Problem Hub YOUR TEAMS My groups Team Builder Codeforces NOT CONNECTED Connect Codeforces Profile Change password Workspace / Dashboard I Issue10 Chrome Log out Dashboard Your next step, assigned tasks, and every module in one place. Codeforces sync Verify your handle to enable sync. NEXT STEP Connect your Codeforces account Confirm ownership with a one-ti
+
+## Step 4e — logged out again
+  url: http://localhost:5173/login
+  title: Log in · Trio
+  url: http://localhost:5173/login
+  login form present: true
+  text: Skip to content Trio Log in Create account YOUR TRAINING WORKSPACE Log in Welcome back. Log in to continue to Trio. Email Password Log in New to Trio? Create an account Practice, track your progress, and build your team in one place. Trio · BATU ICPC Practice with purpose.
+
+## Console messages (errors/warnings/asserts)
+  [1-landing] error: Failed to load resource: the server responded with a status of 401 (Unauthorized) @ http://localhost:5173/api/v1/auth/me
+
+## Console type totals
+  {"debug":2,"info":1,"error":1,"verbose":1}
+
+## Page errors
+  (none)
+
+## HTTP responses >= 400
+  [1-landing] GET http://localhost:5173/api/v1/auth/me -> 401 body={"error":{"code":"UNAUTHORIZED","message":"Authentication required"}}
+
+## Failed requests
+  (none; aborted navigations: 3)
+
+## Layout violations (all widths/pages)
+  horizontal overflow pages: 0/30
+  pages with >=1 text-overlap pair: 0/30
+  pages with small targets (<44 h or <24 w): 27/30
