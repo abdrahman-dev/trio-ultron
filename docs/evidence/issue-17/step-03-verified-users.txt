@@ -1,0 +1,8 @@
+UPDATE 1
+UPDATE 1
+                email                 |   cf_handle   |       cf_verified_at       | cf_rating | cf_max_rating 
+--------------------------------------+---------------+----------------------------+-----------+---------------
+ issue17.student.a.20261219@trio.test | test-member-a | 2026-12-19 21:59:36.093+02 |      1500 |              
+ issue17.student.u.20261219@trio.test | test-member-u |                            |      1800 |          1900
+(2 rows)
+
