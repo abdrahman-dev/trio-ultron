@@ -1,0 +1,126 @@
+Zoom 200% pass — Edge 159.0.4402.55 (Playwright channel msedge, headless)
+Emulation: 1280x800 window at 200% zoom == viewport 640x400 CSS px, deviceScaleFactor 2, locale en-US, timezone Africa/Cairo
+Account: Issue10 Zoom Edge <issue10.zoom.edge.20261219@trio.test>
+Started: 2026-12-19T16:44:39.006Z
+
+## 1. landing @640x400 (200% zoom): http://localhost:5173/
+  [zoom-layout] landing @640x400: scrollW=640 vw=640 hOverflow=0 overflowEls=0 textOverlapPairs=0 smallTargets=0/7 scrollH=7791 mobileHeader=false
+  console delta on landing: {"debug":2,"info":1,"error":1}
+
+## 2. register @640x400 (reached by clicking Create account): http://localhost:5173/register
+  [zoom-layout] register @640x400: scrollW=640 vw=640 hOverflow=0 overflowEls=0 textOverlapPairs=0 smallTargets=2/11 scrollH=803 mobileHeader=false
+     small: a.app-skip "Skip to content" (137x43)
+     small: a "Log in" (42x16)
+  console delta on register page: {}
+  page h1: Create account
+  [register show/hide at zoom] password -> text -> password
+  after register submit: "Account created" visible=true; url=http://localhost:5173/register
+
+## 3. login @640x400: http://localhost:5173/login
+  [zoom-layout] login @640x400: scrollW=640 vw=640 hOverflow=0 overflowEls=0 textOverlapPairs=0 smallTargets=2/10 scrollH=667 mobileHeader=false
+     small: a.app-skip "Skip to content" (137x43)
+     small: a "Create an account" (124x16)
+  console delta on login page: {}
+  [login show/hide at zoom] password -> text -> password
+
+## 4. dashboard @640x400: http://localhost:5173/dashboard
+  display name "Issue10 Zoom Edge" visible: true
+  [zoom-layout] dashboard @640x400: scrollW=640 vw=640 hOverflow=0 overflowEls=0 textOverlapPairs=0 smallTargets=1/13 scrollH=1793 mobileHeader=true
+     small: a.app-skip "Skip to content" (137x43)
+  console delta on dashboard: {}
+
+## mobile menu (dashboard) @640x400
+  menu rect=0,64,640,336 overflowY=auto scrollH=367 clientH=335 buttons/links=11 bodyOverflow=visible
+  first item: {"label":"Dashboard","top":105,"bottom":149,"h":44}; last item: {"label":"Log out","top":369,"bottom":413,"h":44}
+  items below 400px fold: Switch to dark theme@369-413 ; Log out@369-413
+  screenshot: edge-zoom-640-mobile-menu-dashboard.jpeg
+
+## 5. groups (via mobile menu > My groups) @640x400: http://localhost:5173/groups
+  [zoom-layout] groups-empty @640x400: scrollW=640 vw=640 hOverflow=0 overflowEls=0 textOverlapPairs=0 smallTargets=1/6 scrollH=909 mobileHeader=true
+     small: a.app-skip "Skip to content" (137x43)
+  console delta on groups page: {}
+
+## 6. group page after Create group @640x400: http://localhost:5173/groups/fc9be75e-3a65-4e6b-946f-e6614006f35e
+  group name "Issue 10 Zoom Edge Group" visible: true
+  [zoom-layout] group-members @640x400: scrollW=640 vw=640 hOverflow=0 overflowEls=0 textOverlapPairs=0 smallTargets=3/8 scrollH=664 mobileHeader=true
+     small: a.app-skip "Skip to content" (137x43)
+     small: button#group-tab-members.tab "Members" (92x40)
+     small: button#group-tab-plans.tab "Plans" (67x40)
+  console delta on group page: {}
+
+## 6b. group Plans tab + plan created @640x400:
+  Plans tab aria-selected=true, Members tab aria-selected=false
+  plan "Issue 10 Zoom Edge Plan" visible in tab panel: true
+  [zoom-layout] group-plans @640x400: scrollW=640 vw=640 hOverflow=0 overflowEls=0 textOverlapPairs=0 smallTargets=3/11 scrollH=992 mobileHeader=true
+     small: a.app-skip "Skip to content" (137x43)
+     small: button#group-tab-members.tab "Members" (92x40)
+     small: button#group-tab-plans.tab "Plans" (67x40)
+  console delta on plan creation: {}
+
+## 7. plan page @640x400: http://localhost:5173/groups/fc9be75e-3a65-4e6b-946f-e6614006f35e/plans/66f0fe8d-abad-46ff-9965-6c8da1a34eca
+  page has plan title: true
+  [zoom-layout] plan @640x400: scrollW=640 vw=640 hOverflow=0 overflowEls=0 textOverlapPairs=0 smallTargets=1/7 scrollH=768 mobileHeader=true
+     small: a.app-skip "Skip to content" (137x43)
+  console delta on plan page: {}
+
+## mobile menu (plan) @640x400
+  menu rect=0,64,640,336 overflowY=auto scrollH=367 clientH=335 buttons/links=11 bodyOverflow=visible
+  first item: {"label":"Dashboard","top":105,"bottom":149,"h":44}; last item: {"label":"Log out","top":369,"bottom":413,"h":44}
+  items below 400px fold: Switch to dark theme@369-413 ; Log out@369-413
+  screenshot: edge-zoom-640-mobile-menu-plan.jpeg
+
+## 8. change password @640x400: http://localhost:5173/change-password
+  [zoom-layout] change-password @640x400: scrollW=640 vw=640 hOverflow=0 overflowEls=0 textOverlapPairs=0 smallTargets=1/11 scrollH=882 mobileHeader=true
+     small: a.app-skip "Skip to content" (137x43)
+  console delta on change password page: {"verbose":1}
+  after Update password: url=http://localhost:5173/dashboard; "Password updated." visible=true
+
+## mobile menu (dashboard-after-change) @640x400
+  menu rect=0,64,640,336 overflowY=auto scrollH=367 clientH=335 buttons/links=11 bodyOverflow=visible
+  first item: {"label":"Dashboard","top":105,"bottom":149,"h":44}; last item: {"label":"Log out","top":369,"bottom":413,"h":44}
+  items below 400px fold: Switch to dark theme@369-413 ; Log out@369-413
+  screenshot: edge-zoom-640-mobile-menu-dashboard-after-change.jpeg
+  after scrolling menu to bottom: {"scrollTop":32,"max":32,"rectBottom":400,"lastLogout":{"top":337,"bottom":381,"label":""}}
+
+## 9. after logout @640x400: http://localhost:5173/login; login email field visible=true
+  [zoom-layout] login-after-logout @640x400: scrollW=640 vw=640 hOverflow=0 overflowEls=0 textOverlapPairs=0 smallTargets=2/10 scrollH=667 mobileHeader=false
+     small: a.app-skip "Skip to content" (137x43)
+     small: a "Create an account" (124x16)
+  console delta on logout: {}
+
+## 10. login again with new password @640x400: http://localhost:5173/dashboard; display name visible=true
+
+## mobile menu (dashboard-relogin) @640x400
+  menu rect=0,64,640,336 overflowY=auto scrollH=367 clientH=335 buttons/links=11 bodyOverflow=visible
+  first item: {"label":"Dashboard","top":105,"bottom":149,"h":44}; last item: {"label":"Log out","top":369,"bottom":413,"h":44}
+  items below 400px fold: Switch to dark theme@369-413 ; Log out@369-413
+  screenshot: edge-zoom-640-mobile-menu-dashboard-relogin.jpeg
+  after scrolling menu to bottom: {"scrollTop":32,"max":32,"rectBottom":400,"lastLogout":{"top":337,"bottom":381,"label":""}}
+  logged out again -> http://localhost:5173/login
+
+## Console messages (errors/warnings/asserts)
+  [1-landing] error: Failed to load resource: the server responded with a status of 401 (Unauthorized) @ http://localhost:5173/api/v1/auth/me
+
+## Console type totals
+  {"debug":2,"info":1,"error":1,"verbose":1}
+
+## Page errors
+  (none)
+
+## HTTP responses >= 400
+  [1-landing] GET http://localhost:5173/api/v1/auth/me -> 401 body={"error":{"code":"UNAUTHORIZED","message":"Authentication required"}}
+
+## Failed requests
+  real: 0; aborted navigations: 3
+
+## Zoom layout totals (640x400)
+  edge-zoom-640-landing.jpeg: hOverflow=0 overflowEls=0 overlaps=0 small=0/7 scrollH=7791
+  edge-zoom-640-register.jpeg: hOverflow=0 overflowEls=0 overlaps=0 small=2/11 scrollH=803
+  edge-zoom-640-login.jpeg: hOverflow=0 overflowEls=0 overlaps=0 small=2/10 scrollH=667
+  edge-zoom-640-dashboard.jpeg: hOverflow=0 overflowEls=0 overlaps=0 small=1/13 scrollH=1793
+  edge-zoom-640-groups-empty.jpeg: hOverflow=0 overflowEls=0 overlaps=0 small=1/6 scrollH=909
+  edge-zoom-640-group-members.jpeg: hOverflow=0 overflowEls=0 overlaps=0 small=3/8 scrollH=664
+  edge-zoom-640-group-plans.jpeg: hOverflow=0 overflowEls=0 overlaps=0 small=3/11 scrollH=992
+  edge-zoom-640-plan.jpeg: hOverflow=0 overflowEls=0 overlaps=0 small=1/7 scrollH=768
+  edge-zoom-640-change-password.jpeg: hOverflow=0 overflowEls=0 overlaps=0 small=1/11 scrollH=882
+  edge-zoom-640-login-after-logout.jpeg: hOverflow=0 overflowEls=0 overlaps=0 small=2/10 scrollH=667

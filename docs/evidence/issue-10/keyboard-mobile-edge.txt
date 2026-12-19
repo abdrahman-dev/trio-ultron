@@ -1,0 +1,43 @@
+Keyboard-only mobile navigation — Edge 159.0.4402.55 at 360x800
+
+## dashboard: reach Open navigation
+  TAB dashboard: a "Skip to content" expanded= focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" rect=16,0,137,43
+  TAB dashboard: a "Trio dashboard" expanded= focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" rect=16,2,84,60
+  TAB dashboard: button "Open navigation" expanded=false focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" rect=300,10,44,44
+  screenshot: edge-360-kbd-mobile-menu-button.jpeg
+  Enter on Open navigation -> {"expanded":"true","menuVisible":true,"active":"Close navigation"}
+  screenshot: edge-360-kbd-mobile-menu-open.jpeg
+
+## menu: tab to My groups and open it
+  TAB menu: a "Dashboard" expanded= focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" rect=16,105,157,44
+  TAB menu: a "My Practice" expanded= focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" rect=16,152,157,44
+  TAB menu: a "Analytics" expanded= focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" rect=16,199,157,44
+  TAB menu: a "Problem Hub" expanded= focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" rect=16,246,157,44
+  TAB menu: a "My groups" expanded= focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" rect=187,105,157,44
+  screenshot: edge-360-kbd-mobile-menu-focus-groups.jpeg
+  Enter on My groups -> http://localhost:5173/groups
+
+## groups: open menu again, tab to Log out and use it
+  TAB groups: a "Open group" expanded= focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" rect=217,663,112,44
+  TAB groups: input#group-name "" expanded= focus=VISIBLE outline="solid 2px rgb(1, 73, 216)" rect=33,314,294,44
+  TAB groups: textarea#group-description "" expanded= focus=VISIBLE outline="solid 2px rgb(2, 71, 211)" rect=33,400,294,92
+  TAB groups: button "Create group" expanded= focus=VISIBLE outline="solid 2px rgb(32, 100, 237)" rect=33,514,144,44
+  TAB groups: BODY "" expanded= focus=NONE outline="undefined" rect=
+  TAB groups: a "Skip to content" expanded= focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" rect=16,-4,137,43
+  TAB groups: a "Trio dashboard" expanded= focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" rect=16,2,84,60
+  TAB groups: button "Open navigation" expanded=false focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" rect=300,10,44,44
+  TAB menu-logout: a "Dashboard" expanded= focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" rect=16,105,157,44
+  TAB menu-logout: a "My Practice" expanded= focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" rect=16,152,157,44
+  TAB menu-logout: a "Analytics" expanded= focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" rect=16,199,157,44
+  TAB menu-logout: a "Problem Hub" expanded= focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" rect=16,246,157,44
+  TAB menu-logout: a "My groups" expanded= focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" rect=187,105,157,44
+  TAB menu-logout: a "Team Builder" expanded= focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" rect=187,152,157,44
+  TAB menu-logout: a "Profile" expanded= focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" rect=16,321,84,44
+  TAB menu-logout: a "Codeforces account" expanded= focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" rect=114,321,174,44
+  TAB menu-logout: a "Change password" expanded= focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" rect=16,369,157,44
+  TAB menu-logout: button "Switch to dark theme" expanded= focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" rect=254,369,44,44
+  TAB menu-logout: button "Log out" expanded= focus=VISIBLE outline="solid 2px rgb(0, 78, 235)" rect=16,417,91,44
+  screenshot: edge-360-kbd-mobile-menu-focus-logout.jpeg
+  Enter on Log out -> http://localhost:5173/login; login form visible=true
+
+## Summary: 27 tab stops; without detected ring: 0
