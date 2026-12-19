@@ -1,0 +1,34 @@
+[PASS] Step 0 — register account A: HTTP 201, body {"data":{"message":"Account created. Log in to continue."}}
+[PASS] Step 0 — login account A: HTTP 200, id f8ea1cd5-ef44-4012-b052-74441485a07c, displayName Issue16 Student A, verified false, Set-Cookie present (value omitted)
+[PASS] Step 0 — register account B: HTTP 201, body {"data":{"message":"Account created. Log in to continue."}}
+[PASS] Step 0 — login account B: HTTP 200, id 96084f31-7074-4ad8-bc30-904e3a1cbe48, displayName Issue16 Student B, verified false, Set-Cookie present (value omitted)
+[PASS] Step 0 — register account C: HTTP 201, body {"data":{"message":"Account created. Log in to continue."}}
+[PASS] Step 0 — login account C: HTTP 200, id b13fd0f9-2e6f-4d7f-8bfe-e267e466297f, displayName Issue16 Empty C, verified false, Set-Cookie present (value omitted)
+[PASS] Step 0 — register account D: HTTP 201, body {"data":{"message":"Account created. Log in to continue."}}
+[PASS] Step 0 — login account D: HTTP 200, id 89ddeeb2-b4f3-4217-98a4-1f65b074bc77, displayName Issue16 Optional D, verified false, Set-Cookie present (value omitted)
+[PASS] Step 1 — A with no submissions gets 200 empty shape: HTTP 200, body {"data":{"id":"f8ea1cd5-ef44-4012-b052-74441485a07c","displayName":"Issue16 Student A","verified":false,"topics":[],"weakTags":[],"strongTags":[]}}
+[PASS] Step 2 — seed SQL reports INSERT 0 18: exit 0, output INSERT 0 18 step-2-marker:seed-main-finished
+[PASS] Step 3 — A's topics contain six tags in expected order and omit the untagged problem: HTTP 200, tags ["geometry","strings","math","graphs","implementation","dp"]
+[PASS] Step 4 — graphs values: {"tag":"graphs","attempted":4,"solved":3,"solveRate":0.75,"weakness":0.31000000000000005,"enoughData":true,"verdictShares":{"WA":0.5,"TLE":0.5,"RTE":0,"MLE":0},"verdictCounts":{"WA":1,"TLE":1,"RTE":0,"MLE":0,"CE":0,"OTHER":0},"isWeak":false,"isStrong":true}
+[PASS] Step 5 — dp is unscored and not in either top list: {"tag":"dp","attempted":1,"solved":1,"solveRate":1,"weakness":null,"enoughData":false,"verdictShares":{"WA":0,"TLE":0,"RTE":0,"MLE":0},"verdictCounts":{"WA":0,"TLE":0,"RTE":0,"MLE":0,"CE":0,"OTHER":0},"isWeak":false,"isStrong":false}
+[PASS] Step 6 — strings values: {"tag":"strings","attempted":3,"solved":0,"solveRate":0,"weakness":1,"enoughData":true,"verdictShares":{"WA":1,"TLE":0,"RTE":0,"MLE":0},"verdictCounts":{"WA":3,"TLE":0,"RTE":0,"MLE":0,"CE":0,"OTHER":0},"isWeak":true,"isStrong":false}
+[PASS] Step 7 — implementation values: {"tag":"implementation","attempted":3,"solved":3,"solveRate":1,"weakness":0,"enoughData":true,"verdictShares":{"WA":0,"TLE":0,"RTE":0,"MLE":0},"verdictCounts":{"WA":0,"TLE":0,"RTE":0,"MLE":0,"CE":0,"OTHER":0},"isWeak":false,"isStrong":true}
+[PASS] Step 8 — geometry CE-only values keep shares at zero: {"tag":"geometry","attempted":3,"solved":0,"solveRate":0,"weakness":1,"enoughData":true,"verdictShares":{"WA":0,"TLE":0,"RTE":0,"MLE":0},"verdictCounts":{"WA":0,"TLE":0,"RTE":0,"MLE":0,"CE":3,"OTHER":0},"isWeak":true,"isStrong":false}
+[PASS] Step 9 — math values with MLE chart share and OTHER count: {"tag":"math","attempted":3,"solved":1,"solveRate":0.3333333333333333,"weakness":0.6666666666666667,"enoughData":true,"verdictShares":{"WA":0,"TLE":0,"RTE":0,"MLE":1},"verdictCounts":{"WA":0,"TLE":0,"RTE":0,"MLE":1,"CE":0,"OTHER":1},"isWeak":true,"isStrong":true}
+[PASS] Step 10 — weakTags and strongTags order and contents: weakTags ["geometry","strings","math"]; strongTags ["implementation","graphs","math"] (arrays contain full topic objects)
+[PASS] Step 11 — SQL reports INSERT 0 2: exit 0, output INSERT 0 2
+[PASS] Step 11 — graphs attempted/solved unchanged; counts, shares and weakness update: {"tag":"graphs","attempted":4,"solved":3,"solveRate":0.75,"weakness":0.37857142857142856,"enoughData":true,"verdictShares":{"WA":0.75,"TLE":0.25,"RTE":0,"MLE":0},"verdictCounts":{"WA":3,"TLE":1,"RTE":0,"MLE":0,"CE":0,"OTHER":0},"isWeak":false,"isStrong":true}
+[PASS] Step 12 — SQL reports INSERT 0 1: exit 0, output INSERT 0 1
+[PASS] Step 12 — second accepted submission does not raise solved or solveRate: {"tag":"graphs","attempted":4,"solved":3,"solveRate":0.75,"weakness":0.35,"enoughData":true,"verdictShares":{"WA":0.75,"TLE":0.25,"RTE":0,"MLE":0},"verdictCounts":{"WA":3,"TLE":1,"RTE":0,"MLE":0,"CE":0,"OTHER":0},"isWeak":false,"isStrong":true}
+[PASS] Step 13 — SQL for B reports INSERT 0 1: exit 0, output INSERT 0 1
+[PASS] Step 13 — A has no brute force topic; B has only brute force: A tags ["geometry","strings","math","graphs","implementation","dp"]; B tags ["brute force"]; B brute force {"tag":"brute force","attempted":1,"solved":1,"solveRate":1,"weakness":null,"enoughData":false,"verdictShares":{"WA":0,"TLE":0,"RTE":0,"MLE":0},"verdictCounts":{"WA":0,"TLE":0,"RTE":0,"MLE":0,"CE":0,"OTHER":0},"isWeak":false,"isStrong":false}
+[PASS] Step 14 — no cookie returns 401 UNAUTHORIZED envelope: HTTP 401, body {"error":{"code":"UNAUTHORIZED","message":"Authentication required"}}
+[PASS] Step 15 — empty shape checked on fresh account C instead of deleting seeded rows: HTTP 200, body {"data":{"id":"b13fd0f9-2e6f-4d7f-8bfe-e267e466297f","displayName":"Issue16 Empty C","verified":false,"topics":[],"weakTags":[],"strongTags":[]}}; cleanup SQL intentionally not run
+[PASS] Step optional-1 — GET with session cookie and no X-Requested-With works: HTTP 200, body {"data":{"id":"b13fd0f9-2e6f-4d7f-8bfe-e267e466297f","displayName":"Issue16 Empty C","verified":false,"topics":[],"weakTags":[],"strongTags":[]}}
+[PASS] Step optional-2a — SQL reports INSERT 0 2: exit 0, output INSERT 0 2
+[PASS] Step optional-2b — tag with two attempted problems has weakness null and enoughData false: {"tag":"opt-tag","attempted":2,"solved":1,"solveRate":0.5,"weakness":null,"enoughData":false,"verdictShares":{"WA":1,"TLE":0,"RTE":0,"MLE":0},"verdictCounts":{"WA":1,"TLE":0,"RTE":0,"MLE":0,"CE":0,"OTHER":0},"isWeak":false,"isStrong":false}
+[PASS] Step optional-2c — SQL reports INSERT 0 1: exit 0, output INSERT 0 1
+[PASS] Step optional-2d — third attempted problem makes tag scored: {"tag":"opt-tag","attempted":3,"solved":1,"solveRate":0.3333333333333333,"weakness":0.6666666666666667,"enoughData":true,"verdictShares":{"WA":0.5,"TLE":0,"RTE":0.5,"MLE":0},"verdictCounts":{"WA":1,"TLE":0,"RTE":1,"MLE":0,"CE":0,"OTHER":0},"isWeak":true,"isStrong":true}
+[PASS] Step optional-3a — SQL reports INSERT 0 1: exit 0, output INSERT 0 1
+[PASS] Step optional-3b — raw AC verdict lands under OTHER and does not count as solved: {"tag":"ac-tag","attempted":1,"solved":0,"solveRate":0,"weakness":null,"enoughData":false,"verdictShares":{"WA":0,"TLE":0,"RTE":0,"MLE":0},"verdictCounts":{"WA":0,"TLE":0,"RTE":0,"MLE":0,"CE":0,"OTHER":1},"isWeak":false,"isStrong":false}
+[PASS] Step final — seeded rows and accounts retained (no cleanup deletion): issue16_users 4, seeded_problems 22, seeded_submissions 26

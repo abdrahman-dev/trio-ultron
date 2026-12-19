@@ -1,0 +1,33 @@
+{
+  "id": "96084f31-7074-4ad8-bc30-904e3a1cbe48",
+  "displayName": "Issue16 Student B",
+  "verified": false,
+  "topics": [
+    {
+      "tag": "brute force",
+      "attempted": 1,
+      "solved": 1,
+      "solveRate": 1,
+      "verdictShares": {
+        "WA": 0,
+        "TLE": 0,
+        "RTE": 0,
+        "MLE": 0
+      },
+      "verdictCounts": {
+        "WA": 0,
+        "TLE": 0,
+        "RTE": 0,
+        "MLE": 0,
+        "CE": 0,
+        "OTHER": 0
+      },
+      "weakness": null,
+      "isWeak": false,
+      "isStrong": false,
+      "enoughData": false
+    }
+  ],
+  "weakTags": [],
+  "strongTags": []
+}
