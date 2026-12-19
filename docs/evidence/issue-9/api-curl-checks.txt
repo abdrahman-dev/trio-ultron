@@ -1,0 +1,50 @@
+[B GET group] GET /groups/630bdf69-d850-42dc-9717-c2321b261445 -> 200
+{"data":{"id":"630bdf69-d850-42dc-9717-c2321b261445","name":"Issue 9 Coaching Group","description":"Weekend contest training","role":"STUDENT","memberCount":2,"createdAt":"2026-12-19T15:39:26.345Z"}}
+
+[B GET group plans] GET /groups/630bdf69-d850-42dc-9717-c2321b261445/plans -> 200
+{"data":[{"id":"70c2482f-0beb-46a7-810e-5e5207c3ba76","groupId":"630bdf69-d850-42dc-9717-c2321b261445","title":"Issue 9 Deadline Plan","description":"Deadline check plan","deadline":"2026-12-30T21:59:59.000Z","createdAt":"2026-12-19T15:41:42.321Z","taskCount":0},{"id":"95745b45-3f19-4a39-848c-6a0893df09f0","groupId":"630bdf69-d850-42dc-9717-c2321b261445","title":"Issue 9 Training Plan","description":"Practice tasks for the week","deadline":null,"createdAt":"2026-12-19T15:41:27.452Z","taskCount":0}]}
+
+[B GET plan details] GET /plans/70c2482f-0beb-46a7-810e-5e5207c3ba76 -> 200
+{"data":{"planStatus":"PENDING","tasks":[]}}
+
+[B GET plan progress] GET /plans/70c2482f-0beb-46a7-810e-5e5207c3ba76/progress -> 403
+{"error":{"code":"FORBIDDEN","message":"Only the group owner can view plan progress"}}
+
+[B POST add member] POST /groups/630bdf69-d850-42dc-9717-c2321b261445/members -> 403
+{"error":{"code":"FORBIDDEN","message":"Only the group owner can do that"}}
+
+[B POST create plan] POST /groups/630bdf69-d850-42dc-9717-c2321b261445/plans -> 403
+{"error":{"code":"FORBIDDEN","message":"Only the group owner can do that"}}
+
+[B POST assign tasks] POST /plans/70c2482f-0beb-46a7-810e-5e5207c3ba76/tasks -> 403
+{"error":{"code":"FORBIDDEN","message":"Only the group owner can do that"}}
+
+[B DELETE member (self)] DELETE /groups/630bdf69-d850-42dc-9717-c2321b261445/members/a427d20f-5acf-4c7f-82c9-d437a20e0043 -> 403
+{"error":{"code":"FORBIDDEN","message":"Only the group owner can do that"}}
+
+[C GET group] GET /groups/630bdf69-d850-42dc-9717-c2321b261445 -> 404
+{"error":{"code":"NOT_FOUND","message":"Group not found"}}
+
+[C GET group plans] GET /groups/630bdf69-d850-42dc-9717-c2321b261445/plans -> 404
+{"error":{"code":"NOT_FOUND","message":"Group not found"}}
+
+[C GET plan details] GET /plans/70c2482f-0beb-46a7-810e-5e5207c3ba76 -> 404
+{"error":{"code":"NOT_FOUND","message":"Plan not found"}}
+
+[C GET plan progress] GET /plans/70c2482f-0beb-46a7-810e-5e5207c3ba76/progress -> 404
+{"error":{"code":"NOT_FOUND","message":"Plan not found"}}
+
+[C POST add member] POST /groups/630bdf69-d850-42dc-9717-c2321b261445/members -> 404
+{"error":{"code":"NOT_FOUND","message":"Group not found"}}
+
+[C POST create plan] POST /groups/630bdf69-d850-42dc-9717-c2321b261445/plans -> 404
+{"error":{"code":"NOT_FOUND","message":"Group not found"}}
+
+[C DELETE member] DELETE /groups/630bdf69-d850-42dc-9717-c2321b261445/members/a427d20f-5acf-4c7f-82c9-d437a20e0043 -> 404
+{"error":{"code":"NOT_FOUND","message":"Group not found"}}
+
+[A GET group] GET /groups/630bdf69-d850-42dc-9717-c2321b261445 -> 200
+{"data":{"id":"630bdf69-d850-42dc-9717-c2321b261445","name":"Issue 9 Coaching Group","description":"Weekend contest training","role":"COACH","memberCount":2,"createdAt":"2026-12-19T15:39:26.345Z","members":[{"id":"12abf62b-2718-431b-b6d6-63f3150ebeb1","displayName":"Issue9 Coach","verified":false},{"id":"a427d20f-5acf-4c7f-82c9-d437a20e0043","displayName":"Issue9 Student","verified":false}]}}
+
+[A GET plan progress] GET /plans/70c2482f-0beb-46a7-810e-5e5207c3ba76/progress -> 200
+{"data":{"planStatus":"PENDING","groupProgress":null,"tasks":[]}}

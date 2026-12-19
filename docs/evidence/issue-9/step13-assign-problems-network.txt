@@ -1,0 +1,25 @@
+Step 13 - Assign problems on the plan page as Issue9 Coach
+URL: http://localhost:5173/groups/630bdf69-d850-42dc-9717-c2321b261445/plans/70c2482f-0beb-46a7-810e-5e5207c3ba76
+
+What the page showed:
+  Assign problems
+  Search problems
+  hint: "Search the Problem Hub catalogue by name, then select one or more problems."
+  "No problems match this search."
+  Assign to: dropdown with one option, "Whole group (group task)"
+  "Assign problems" button disabled (no problems can be selected)
+
+The Assign to dropdown listed only "Whole group (group task)" because Issue9 Student
+had been removed in step 11 by this point. Before the removal the dropdown also listed
+"Issue9 Student".
+
+Requests made by the page:
+  GET /api/v1/problems?page=1&pageSize=12 -> 200
+  Body: {"data":[],"page":1,"pageSize":12,"total":0}
+  After typing "graph" in Search problems:
+  GET /api/v1/problems?page=1&pageSize=12&search=graph -> 200
+  Body: {"data":[],"page":1,"pageSize":12,"total":0}
+
+No problems were returned by the catalogue (the local problems table has 0 rows), so no
+problem rows, no Select buttons and no error banner appeared. No console errors and no
+failed requests on this page.

@@ -1,0 +1,19 @@
+[B after removal] GET /api/v1/groups/630bdf69-d850-42dc-9717-c2321b261445
+{"error":{"code":"NOT_FOUND","message":"Group not found"}}
+HTTP_STATUS:404
+
+[B after removal] GET /api/v1/groups/630bdf69-d850-42dc-9717-c2321b261445/plans
+{"error":{"code":"NOT_FOUND","message":"Group not found"}}
+HTTP_STATUS:404
+
+[B after removal] GET /api/v1/plans/70c2482f-0beb-46a7-810e-5e5207c3ba76
+{"error":{"code":"NOT_FOUND","message":"Plan not found"}}
+HTTP_STATUS:404
+
+[B after removal] GET /api/v1/plans/70c2482f-0beb-46a7-810e-5e5207c3ba76/progress
+{"error":{"code":"NOT_FOUND","message":"Plan not found"}}
+HTTP_STATUS:404
+
+[B after removal] GET /api/v1/groups
+{"data":[]}
+HTTP_STATUS:200
