@@ -621,3 +621,12 @@ Running handoff record. The **Current State** section below is rewritten at ever
 - **How to verify (do not run):** open https://github.com/abdrahman-dev/trio-ultron/pull/40 and https://github.com/abdrahman-dev/trio-ultron/issues/9; read `docs/ISSUE_9_VERIFICATION.md` and inspect `docs/evidence/issue-9/`.
 - **Known issues / follow-ups:** PR #40 awaits owner review and is intentionally unmerged. The generic UI error banner, the misleading 404 wording for unregistered emails, `maxLength` truncation, the ~7 s error-page retry delay, the empty local problem catalogue and the setup wording (`localhost:3000` vs `127.0.0.1` bind) are recorded as notes only; no app code changed.
 - **Next:** owner reviews PR #40; continue with the remaining open testing issues. No merge or deletion by the agent. Dev servers on ports 3000, 5173, and 5433 stay running.
+
+### 2026-12-19 02:12 Cairo — Quick-Tunnel monitoring safety net on the VPS
+
+- **Changed (VPS only):** `/opt/trio/scripts/check-tunnel.sh` (executable) and `/opt/trio/logs/current-tunnel-url.txt`; the `trio` user's crontab gained `*/5 * * * * /opt/trio/scripts/check-tunnel.sh >/dev/null 2>&1`. The script checks the cloudflared container and `https://127.0.0.1/api/v1/health`, appends FAIL/ACTION lines to `/opt/trio/logs/tunnel-monitor.log`, restarts only the tunnel once, and records a changed hostname with a NOTICE.
+- **Docs:** `docs/DOMAIN_FALLBACK_PLAN.md` gained a Tunnel monitor section; this log.
+- **Decisions:** cloudflared is a standalone container, not a Compose service, so the script targets it by image instead of `docker compose restart`. It never updates Vercel; a hostname change remains a manual `vercel.json` edit and redeploy.
+- **Access:** the owner granted Docker access to `trio` (`sudo usermod -aG docker trio`, Dec 19, 2026); a fresh SSH session confirms the group and `docker ps` lists `trio-cloudflared`, so the monitor can restart the tunnel.
+- **How to verify (do not run now):** `crontab -l` shows the entry; after a forced tunnel stop, `tail /opt/trio/logs/tunnel-monitor.log` shows the FAIL/ACTION lines and any NOTICE with the new URL.
+- **Next:** none for this monitor; it runs every 5 minutes with Docker access in place.

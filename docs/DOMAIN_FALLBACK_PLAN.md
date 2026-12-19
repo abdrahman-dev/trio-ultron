@@ -12,6 +12,14 @@
 - `FRONTEND_ORIGIN` on the VPS is `https://trio-ultron.vercel.app`.
 - If the `cloudflared` container is recreated, its hostname changes and the proxy target in `vercel.json` must be updated.
 
+### Tunnel monitor - Dec 19, 2026
+
+- `/opt/trio/scripts/check-tunnel.sh` runs every 5 minutes from the `trio` user's crontab (`*/5 * * * * /opt/trio/scripts/check-tunnel.sh >/dev/null 2>&1`). It checks that the `cloudflared` container is running and that `https://127.0.0.1/api/v1/health` returns 200.
+- On a failure it writes a timestamped line to `/opt/trio/logs/tunnel-monitor.log`, restarts only the tunnel container, and greps its recent logs for the trycloudflare hostname. A changed hostname is saved in `/opt/trio/logs/current-tunnel-url.txt` with a `NOTICE` line.
+- If the log reports a new URL: edit the `/api/:path*` destination in `vercel.json`, commit, push, and let Vercel redeploy. This stays manual on purpose; the monitor never updates Vercel.
+- The monitor needs Docker access for the `trio` user. It was granted on Dec 19, 2026 (`sudo usermod -aG docker trio`) and verified; without it the monitor could detect and log failures but not restart the tunnel.
+- This is a stopgap for the ephemeral Quick Tunnel hostname, not a fix for the provider-blocked IPv4 ingress.
+
 ## 1. Goal
 
 Replace the dependency on the pending gen.xyz registration with a public HTTPS URL for the existing Judge Hackathon VPS, without moving the backend, changing the database, or weakening the current session security.
