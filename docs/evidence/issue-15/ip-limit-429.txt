@@ -1,0 +1,133 @@
+# Issue #15 — optional IP-limit check: 60 login attempts per 15 minutes, 429 and recovery
+# Written from Stage C starting (UTC): 2026-12-19T19:15:00.956Z
+API: http://127.0.0.1:3000 — browser: http://localhost:5173 (Vite proxy to 127.0.0.1:3000); same device/IP 127.0.0.1
+Config read from repo .env: AUTH_LOGIN_RATE_LIMIT_MAX=60, AUTH_LOGIN_RATE_LIMIT_WINDOW_SECONDS=900; server/src/modules/auth/rateLimit.ts (RateLimiterMemory, keyed by req.ip)
+Fresh API restart before the burst reset the in-memory limiter: listener PID 34280 -> 28652
+
+## Burst: wrong-password logins with fresh probe emails (direct POST /api/v1/auth/login, no cookies)
+01 | 59 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+02 | 31 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+03 | 28 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+04 | 28 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+05 | 27 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+06 | 28 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+07 | 27 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+08 | 28 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+09 | 27 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+10 | 27 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+11 | 28 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+12 | 31 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+13 | 28 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+14 | 27 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+15 | 27 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+16 | 29 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+17 | 27 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+18 | 27 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+19 | 27 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+20 | 31 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+21 | 27 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+22 | 27 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+23 | 26 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+24 | 27 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+25 | 26 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+26 | 27 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+27 | 27 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+28 | 27 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+29 | 31 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+30 | 31 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+31 | 29 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+32 | 30 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+33 | 31 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+34 | 36 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+35 | 29 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+36 | 28 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+37 | 34 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+38 | 36 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+39 | 30 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+40 | 28 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+41 | 28 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+42 | 34 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+43 | 29 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+44 | 28 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+45 | 29 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+46 | 32 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+47 | 30 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+48 | 28 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+49 | 27 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+50 | 27 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+51 | 26 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+52 | 29 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+53 | 27 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+54 | 27 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+55 | 28 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+56 | 29 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+57 | 28 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+58 | 27 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+59 | 27 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+60 | 27 ms | HTTP 401 | {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+
+## Attempt 61 — first 429
+HTTP 429
+access-control-allow-credentials: true
+access-control-allow-origin: http://localhost:5173
+connection: keep-alive
+content-length: 110
+content-security-policy: default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests
+content-type: application/json; charset=utf-8
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+date: Sat, 19 Dec 2026 19:14:59 GMT
+etag: W/"6e-gxojn5HayunkAVqfYfp/GEaswFE"
+keep-alive: timeout=5
+origin-agent-cluster: ?1
+referrer-policy: no-referrer
+retry-after: 899
+strict-transport-security: max-age=31536000; includeSubDomains
+vary: Origin
+x-content-type-options: nosniff
+x-dns-prefetch-control: off
+x-download-options: noopen
+x-frame-options: SAMEORIGIN
+x-permitted-cross-domain-policies: none
+x-xss-protection: 0
+
+{"error":{"code":"TOO_MANY_REQUESTS","message":"Too many requests. Try again later."},"retryAfterSeconds":899}
+
+## Raw curl.exe -i capture (another attempt while limited; does not consume a point)
+HTTP/1.1 429 Too Many Requests
+Content-Security-Policy: default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests
+Cross-Origin-Opener-Policy: same-origin
+Cross-Origin-Resource-Policy: same-origin
+Origin-Agent-Cluster: ?1
+Referrer-Policy: no-referrer
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+X-Content-Type-Options: nosniff
+X-DNS-Prefetch-Control: off
+X-Download-Options: noopen
+X-Frame-Options: SAMEORIGIN
+X-Permitted-Cross-Domain-Policies: none
+X-XSS-Protection: 0
+Vary: Origin
+Access-Control-Allow-Origin: http://localhost:5173
+Access-Control-Allow-Credentials: true
+Retry-After: 899
+Content-Type: application/json; charset=utf-8
+Content-Length: 110
+ETag: W/"6e-gxojn5HayunkAVqfYfp/GEaswFE"
+Date: Sat, 19 Dec 2026 19:14:59 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"error":{"code":"TOO_MANY_REQUESTS","message":"Too many requests. Try again later."},"retryAfterSeconds":899}
+
+## Browser UI while limited
+POST http://localhost:5173/api/v1/auth/login (correct email/password for A) -> HTTP 429 | body {"error":{"code":"TOO_MANY_REQUESTS","message":"Too many requests. Try again later."},"retryAfterSeconds":897} | form alert "Too many attempts. Try again later." | stayed on /login
+
+## Waiting: retryAfterSeconds=899, Retry-After=899; waiting until retryAfterSeconds + 2.5 s after the first 429 was received (UTC 2026-12-19T19:14:59.347Z)
+
+## Recovery after the wait
+- Wait: retryAfterSeconds=899; Retry-After=899; waited 901.50 s after receiving the first 429 (899 s + 2.5 s buffer).
+- Recovery via browser UI (http://localhost:5173/login) with A's correct password: took 0.08 s | HTTP 200 | reached /dashboard; top bar "I Issue15 Student A"; /api/v1/auth/me -> 200 {"data":{"id":"2418a452-5628-4d43-af73-0ba2faec7d8b","email":"issue15.student.a.v2.20261219@trio.test","displayName":"Issue15 Student A","lookingForTeam":false,"cfHandle":null,"cfVerified":false,"cfRating":null,"cfMaxRating":null,"cfRank":null,"mustChangePassword":false,"lastSyncedAt":null,"createdAt":"2026-12-19T18:57:20.367Z"}}.
+- Lockout wording on the dashboard page: false.
+- Screenshot while limited: docs/evidence/issue-15/chrome-optional-429-message.jpeg; after the wait: docs/evidence/issue-15/chrome-optional-after-wait.jpeg.
+- Cleanup logout after recovery: HTTP 200 {"data":{"loggedOut":true}}.

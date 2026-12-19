@@ -1,0 +1,302 @@
+# Issue #15 verification — Login attempts: delays and no lockout
+Stage A (setup and steps 1–9) run started (UTC): 2026-12-19T19:04:40.651Z
+Machine: Windows_NT 10.0.26300 (Windows 11 Home Single Language)
+Node: v24.11.0
+Client: http://localhost:5173/ (browser API calls go through the Vite /api proxy); direct API: http://127.0.0.1:3000
+Account A: issue15.student.a.v2.20261219@trio.test (display name "Issue15 Student A")
+Account B: issue15.student.b.v2.20261219@trio.test (display name "Issue15 Student B")
+All passwords and session cookie values are omitted from this log on purpose.
+
+Health GET http://127.0.0.1:3000/api/v1/health -> 200 {"data":{"status":"ok"}}
+Config: AUTH_LOGIN_RATE_LIMIT_MAX=60, AUTH_LOGIN_RATE_LIMIT_WINDOW_SECONDS=900, TRUST_PROXY_HOPS=0; delay constants in server/src/modules/auth/rateLimit.ts: base 1000 ms, cap 30000 ms
+Chrome version: 157.0.8103.79
+
+## setup-register-A — Register account A through the app
+POST /api/v1/auth/register (A) -> 201 body: {"data":{"message":"Account created. Log in to continue."}}
+after registering A: success alert "Account created. Log in to continue."; "Continue to log in" button visible: true; path /register; signed in: false
+screenshot: chrome-01-account-created.jpeg
+
+## setup-register-B — Register account B through the app (same browser and device)
+POST /api/v1/auth/register (B) -> 201 body: {"data":{"message":"Account created. Log in to continue."}}
+after registering B: success alert visible: true; path /register; signed in: false
+users rows (email | display_name):
+issue15.student.a.v2.20261219@trio.test | Issue15 Student A
+issue15.student.b.v2.20261219@trio.test | Issue15 Student B
+database columns on users: no lockout, failed-attempt or locked-until column exists (only the regular profile/session fields); failed-attempt state is in the API process memory (server/src/modules/auth/rateLimit.ts).
+
+## step-1 — Create account A (already registered), then log in as A and reach the dashboard
+clicked "Continue to log in" -> path /login
+login A (correct): took 0.11 s | HTTP 200 | body {"data":{"id":"2418a452-5628-4d43-af73-0ba2faec7d8b","email":"issue15.student.a.v2.20261219@trio.test","displayName":"Issue15 Student A","lookingForTeam":false,"cfHandle":null,"cfVerified":false,"cfRating":null,"cfMaxRating":null,"cfRank":null,"mustChangePassword":false,"lastSyncedAt":null,"createdAt":"2026-12-19T18:57:20.367Z"}}
+final path: /dashboard; top bar shows "I Issue15 Student A"; session cookie present: true (value omitted)
+screenshot: chrome-01-dashboard.jpeg
+
+## step-2 — Log out, then 7 wrong-password attempts in a row for A at the login page
+POST /api/v1/auth/logout -> 200 body: {"data":{"loggedOut":true}}; path /login
+step 2 attempt 1: sent email "issue15.student.a.v2.20261219@trio.test" | took 0.06 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}} | form alert "Invalid email or password."
+step 2 attempt 2: sent email "issue15.student.a.v2.20261219@trio.test" | took 1.08 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}} | form alert "Invalid email or password."
+step 2 attempt 3: sent email "issue15.student.a.v2.20261219@trio.test" | took 2.07 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}} | form alert "Invalid email or password."
+step 2 attempt 4: sent email "issue15.student.a.v2.20261219@trio.test" | took 4.07 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}} | form alert "Invalid email or password."
+step 2 attempt 5: sent email "issue15.student.a.v2.20261219@trio.test" | took 8.07 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}} | form alert "Invalid email or password."
+step 2 attempt 6: sent email "issue15.student.a.v2.20261219@trio.test" | took 16.06 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}} | form alert "Invalid email or password."
+screenshot: chrome-02-during-delay.jpeg
+step 2 attempt 7: sent email "issue15.student.a.v2.20261219@trio.test" | took 30.06 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}} | form alert "Invalid email or password." | during wait at 3030 ms: button "Logging in...", disabled=true, aria-busy=true, error shown=false
+step 2 total elapsed: 61.48 s; statuses: 401, 401, 401, 401, 401, 401, 401
+step 2 bodies all identical: true; all form alerts: ["Invalid email or password."]
+
+## step-3 — After the 7 failures, log in with the correct password for A
+login A (correct after 7 failures): took 30.09 s | HTTP 200 | body {"data":{"id":"2418a452-5628-4d43-af73-0ba2faec7d8b","email":"issue15.student.a.v2.20261219@trio.test","displayName":"Issue15 Student A","lookingForTeam":false,"cfHandle":null,"cfVerified":false,"cfRating":null,"cfMaxRating":null,"cfRank":null,"mustChangePassword":false,"lastSyncedAt":null,"createdAt":"2026-12-19T18:57:20.367Z"}}
+final path: /dashboard; top bar shows "I Issue15 Student A"
+screenshot: chrome-03-correct-after-failures.jpeg
+session counts (email | sessions):
+issue15.student.a.v2.20261219@trio.test | 1
+issue15.student.b.v2.20261219@trio.test | 0
+
+## step-4 — Log out and try one wrong password for A
+POST /api/v1/auth/logout -> 200 body: {"data":{"loggedOut":true}}; path /login
+step 4 attempt 1: sent email "issue15.student.a.v2.20261219@trio.test" | took 0.06 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}} | form alert "Invalid email or password."
+
+## step-5 — Make 4 wrong-password attempts in a row on A without a successful login
+step 5 attempt 1: sent email "issue15.student.a.v2.20261219@trio.test" | took 1.05 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}} | form alert "Invalid email or password."
+step 5 attempt 2: sent email "issue15.student.a.v2.20261219@trio.test" | took 2.06 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}} | form alert "Invalid email or password."
+step 5 attempt 3: sent email "issue15.student.a.v2.20261219@trio.test" | took 4.05 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}} | form alert "Invalid email or password."
+step 5 attempt 4: sent email "issue15.student.a.v2.20261219@trio.test" | took 8.07 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}} | form alert "Invalid email or password."
+step 5 statuses: 401, 401, 401, 401; lockout wording anywhere: false
+
+## step-6 — Log in with account B in the same browser and device, then try a wrong password for B 3 times
+login B (correct, while A is throttled): took 0.06 s | HTTP 200 | body {"data":{"id":"8d5e4730-9117-4ac5-9306-67451255c8ff","email":"issue15.student.b.v2.20261219@trio.test","displayName":"Issue15 Student B","lookingForTeam":false,"cfHandle":null,"cfVerified":false,"cfRating":null,"cfMaxRating":null,"cfRank":null,"mustChangePassword":false,"lastSyncedAt":null,"createdAt":"2026-12-19T18:57:20.813Z"}}
+B dashboard path: /dashboard; top bar shows "I Issue15 Student B"
+screenshot: chrome-06-b-dashboard.jpeg
+POST /api/v1/auth/logout (B) -> 200 body: {"data":{"loggedOut":true}}; path /login
+step 6 B wrong attempt 1: sent email "issue15.student.b.v2.20261219@trio.test" | took 0.09 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}} | form alert "Invalid email or password."
+step 6 B wrong attempt 2: sent email "issue15.student.b.v2.20261219@trio.test" | took 1.06 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}} | form alert "Invalid email or password."
+step 6 B wrong attempt 3: sent email "issue15.student.b.v2.20261219@trio.test" | took 2.06 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}} | form alert "Invalid email or password."
+
+## step-7 — With A at 5 failures, try a wrong password for A with capital letters and a trailing space in the email
+step 7 UI attempt (typed email "··ISSUE15.STUDENT.A.V2.20261219@TRIO.TEST·"): sent email "issue15.student.a.v2.20261219@trio.test" | took 16.08 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}} | form alert "Invalid email or password."
+screenshot: chrome-07-capitalized-email-rejected.jpeg
+step 7 extra direct API attempt (raw JSON email "··ISSUE15.STUDENT.A.V2.20261219@TRIO.TEST··"): took 30.04 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}} | Retry-After header present: false
+
+## step-8 — Wrong password 5 times for a nonexistent email
+users rows with email nobody.here@example.com: 0
+step 8 nonexistent attempt 1: sent email "nobody.here@example.com" | took 0.06 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}} | form alert "Invalid email or password."
+screenshot: chrome-08-nonexistent-email-rejected.jpeg
+step 8 nonexistent attempt 2: sent email "nobody.here@example.com" | took 1.07 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}} | form alert "Invalid email or password."
+step 8 nonexistent attempt 3: sent email "nobody.here@example.com" | took 2.06 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}} | form alert "Invalid email or password."
+step 8 nonexistent attempt 4: sent email "nobody.here@example.com" | took 4.07 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}} | form alert "Invalid email or password."
+step 8 nonexistent attempt 5: sent email "nobody.here@example.com" | took 8.06 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}} | form alert "Invalid email or password."
+
+## step-9 — Capture the full response of one failed login from the browser network
+step 9 captured failed attempt (B): sent email "issue15.student.b.v2.20261219@trio.test" | took 4.05 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}} | form alert "Invalid email or password."
+step 9 network response headers:
+etag: W/"48-dLc64oeOm1Pydp7k5AX71H1dIog"
+x-permitted-cross-domain-policies: none
+x-content-type-options: nosniff
+date: Sat, 19 Dec 2026 19:07:42 GMT
+content-type: application/json; charset=utf-8
+vary: Origin
+x-frame-options: SAMEORIGIN
+strict-transport-security: max-age=31536000; includeSubDomains
+content-security-policy: default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests
+x-dns-prefetch-control: off
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+access-control-allow-credentials: true
+referrer-policy: no-referrer
+x-download-options: noopen
+connection: close
+access-control-allow-origin: http://localhost:5173
+content-length: 72
+x-xss-protection: 0
+origin-agent-cluster: ?1
+step 9 Retry-After header present: false
+step 9 body identical to A's step 2 body: true; identical to nonexistent body: true
+saved login-401-response.txt (status, headers, body of the failed login response; no credentials or cookies)
+
+## Browser console and network summary for stage A
+Console totals: {"debug":4,"info":2,"error":24}
+Page errors: 0
+Failed requests: 3
+  requestfailed [step-1] GET http://localhost:5173/api/v1/analytics/me/activity?limit=8 net::ERR_ABORTED
+  requestfailed [step-3] GET http://localhost:5173/api/v1/analytics/me/activity?limit=8 net::ERR_ABORTED
+  requestfailed [step-6] GET http://localhost:5173/api/v1/analytics/me/activity?limit=8 net::ERR_ABORTED
+Console error entries: 24
+  x2 [steps setup-register-A,setup-register-B] Failed to load resource: the server responded with a status of 401 (Unauthorized) || http://localhost:5173/api/v1/auth/me
+  x22 [steps step-2,step-4,step-5,step-6,step-7,step-8,step-9] Failed to load resource: the server responded with a status of 401 (Unauthorized) || http://localhost:5173/api/v1/auth/login
+API responses with status >= 400 seen on tracked pages: 24 {"401":24}
+API responses with status < 400: 14 (POST /api/v1/auth/register -> 201; POST /api/v1/auth/login -> 200; GET /api/v1/groups -> 200; GET /api/v1/analytics/me/activity?limit=8 -> 200; POST /api/v1/auth/logout -> 200)
+
+## Timing table data (attempt label | elapsed | status)
+step 2 attempt 1 | 0.06 s | 401
+step 2 attempt 2 | 1.08 s | 401
+step 2 attempt 3 | 2.07 s | 401
+step 2 attempt 4 | 4.07 s | 401
+step 2 attempt 5 | 8.07 s | 401
+step 2 attempt 6 | 16.06 s | 401
+step 2 attempt 7 | 30.06 s | 401
+step 4 attempt 1 | 0.06 s | 401
+step 5 attempt 1 | 1.05 s | 401
+step 5 attempt 2 | 2.06 s | 401
+step 5 attempt 3 | 4.05 s | 401
+step 5 attempt 4 | 8.07 s | 401
+step 6 B wrong attempt 1 | 0.09 s | 401
+step 6 B wrong attempt 2 | 1.06 s | 401
+step 6 B wrong attempt 3 | 2.06 s | 401
+step 7 UI attempt (typed email "··ISSUE15.STUDENT.A.V2.20261219@TRIO.TEST·") | 16.08 s | 401
+step 8 nonexistent attempt 1 | 0.06 s | 401
+step 8 nonexistent attempt 2 | 1.07 s | 401
+step 8 nonexistent attempt 3 | 2.06 s | 401
+step 8 nonexistent attempt 4 | 4.07 s | 401
+step 8 nonexistent attempt 5 | 8.06 s | 401
+step 9 captured failed attempt (B) | 4.05 s | 401
+
+
+# ===== Stage B — optional step 10 (restart the API) and step 11 (wait 5 minutes) =====
+Stage B run started (UTC): 2026-12-19T19:09:12.471Z
+Health before restart: 200 {"data":{"status":"ok"}}
+State entering Stage B: from stage A, account A had 7 recorded failed attempts (steps 4, 5, 7 UI and 7 direct). Without a restart its next wrong attempt would wait 30 s (the cap).
+
+## step-10 — Restart the server, then try a wrong password for A (which was being throttled)
+[step 10] API listener PID before restart: 34404
+[step 10] touched server/src/server.ts mtime (file content unchanged) -> tsx watch restarted the API; listener PID 34404 -> 34280; health 200 after 3.66 s
+step 10: wrong password for A right after restart: took 0.13 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}} | form alert "Invalid email or password."
+step 10 comparison: the same attempt would have waited 30 s before the restart (A had 7 recorded failures); after the restart it returned immediately, so the in-memory failure counter started over.
+
+## step-11 — Wait 5 minutes, then try the correct password for A
+waiting 5 minutes (300 s) with no login requests, starting 2026-12-19T19:09:21.588Z...
+wait finished after 300.15 s at 2026-12-19T19:14:21.738Z
+step 11: correct password for A after the 5-minute wait: took 1.08 s | HTTP 200 | body {"data":{"id":"2418a452-5628-4d43-af73-0ba2faec7d8b","email":"issue15.student.a.v2.20261219@trio.test","displayName":"Issue15 Student A","lookingForTeam":false,"cfHandle":null,"cfVerified":false,"cfRating":null,"cfMaxRating":null,"cfRank":null,"mustChangePassword":false,"lastSyncedAt":null,"createdAt":"2026-12-19T18:57:20.367Z"}}
+final path: /dashboard; top bar shows "I Issue15 Student A"; "account locked" or lockout wording on the page: false; session cookie present: true (value omitted)
+GET /api/v1/auth/me -> 200 {"data":{"id":"2418a452-5628-4d43-af73-0ba2faec7d8b","email":"issue15.student.a.v2.20261219@trio.test","displayName":"Issue15 Student A","lookingForTeam":false,"cfHandle":null,"cfVerified":false,"cfRating":null,"cfMaxRating":null,"cfRank":null,"mustChangePassword":false,"lastSyncedAt":null,"createdAt":"2026-12-19T18:57:20.367Z"}}
+screenshot: chrome-11-after-5-minutes.jpeg
+POST /api/v1/auth/logout -> 200 body: {"data":{"loggedOut":true}}; path /login; session cookie present: false
+
+## Stage B browser console and network summary
+Console totals: {"debug":2,"info":1,"error":2}
+Page errors: 0
+Failed requests: 1
+  requestfailed [step-11] GET http://localhost:5173/api/v1/analytics/me/activity?limit=8 net::ERR_ABORTED
+Console error entries: 2
+  x1 Failed to load resource: the server responded with a status of 401 (Unauthorized) || http://localhost:5173/api/v1/auth/me
+  x1 Failed to load resource: the server responded with a status of 401 (Unauthorized) || http://localhost:5173/api/v1/auth/login
+API responses with status >= 400 seen on tracked pages: {"401":2}
+Classifying console errors: an error for POST /api/v1/auth/login (401) is the intentional failed attempt; an error for GET /api/v1/auth/me (401) on /login is the known signed-out check from issue #10; any aborted analytics request on the dashboard is the known development duplicate.
+
+
+# ===== Stage C — optional IP limit: 60 login attempts, 429, and recovery after the stated wait =====
+Stage C run started (UTC): 2026-12-19T19:14:49.820Z
+Health: 200 {"data":{"status":"ok"}}
+Config: AUTH_LOGIN_RATE_LIMIT_MAX=60, AUTH_LOGIN_RATE_LIMIT_WINDOW_SECONDS=900 (so 60 login requests per 15 minutes per IP; server/src/modules/auth/rateLimit.ts)
+
+## Optional — 60 wrong-password logins in a row from the same device, then the 429
+[stage C] restarted API (touched server/src/server.ts mtime; content unchanged): listener PID 34280 -> 28652; health 200 after 3.60 s
+IP-limit burst 1: took 0.06 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 2: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 3: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 4: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 5: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 6: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 7: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 8: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 9: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 10: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 11: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 12: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 13: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 14: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 15: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 16: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 17: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 18: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 19: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 20: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 21: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 22: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 23: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 24: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 25: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 26: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 27: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 28: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 29: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 30: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 31: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 32: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 33: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 34: took 0.04 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 35: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 36: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 37: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 38: took 0.04 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 39: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 40: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 41: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 42: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 43: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 44: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 45: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 46: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 47: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 48: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 49: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 50: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 51: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 52: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 53: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 54: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 55: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 56: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 57: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 58: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 59: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+IP-limit burst 60: took 0.03 s | HTTP 401 | body {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+Burst summary: 60 of 60 returned 401; slowest 0.06 s; sum 1.75 s; bodies all identical: true
+Attempt 61 (first over the limit): took 0.00 s | HTTP 429 | Retry-After header: 899 | retryAfterSeconds: 899 | body {"error":{"code":"TOO_MANY_REQUESTS","message":"Too many requests. Try again later."},"retryAfterSeconds":899}
+429 checks: status 429=true; retryAfterSeconds present=true; Retry-After header present=true; header equals body value=true
+Raw curl.exe -i for another attempt while limited:
+  HTTP/1.1 429 Too Many Requests
+  Content-Security-Policy: default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+  Origin-Agent-Cluster: ?1
+  Referrer-Policy: no-referrer
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  X-DNS-Prefetch-Control: off
+  X-Download-Options: noopen
+  X-Frame-Options: SAMEORIGIN
+  X-Permitted-Cross-Domain-Policies: none
+  X-XSS-Protection: 0
+  Vary: Origin
+  Access-Control-Allow-Origin: http://localhost:5173
+  Access-Control-Allow-Credentials: true
+  Retry-After: 899
+  Content-Type: application/json; charset=utf-8
+  Content-Length: 110
+  ETag: W/"6e-gxojn5HayunkAVqfYfp/GEaswFE"
+  Date: Sat, 19 Dec 2026 19:14:59 GMT
+  Connection: keep-alive
+  Keep-Alive: timeout=5
+  
+  {"error":{"code":"TOO_MANY_REQUESTS","message":"Too many requests. Try again later."},"retryAfterSeconds":899}
+browser login while the IP is limited (correct password for A): took 0.06 s | HTTP 429 | body {"error":{"code":"TOO_MANY_REQUESTS","message":"Too many requests. Try again later."},"retryAfterSeconds":897} | form alert "Too many attempts. Try again later."
+browser stayed on path /login; screenshot follows
+screenshot: chrome-optional-429-message.jpeg
+wrote initial ip-limit-429.txt (429 values: retryAfterSeconds=899, Retry-After=899)
+waiting 899 s + 2.5 s buffer from the first 429 (until 2026-12-19T19:30:00.847Z); this also exceeds the 5-minute settle time...
+wait finished: waited 901.50 s after the first 429 (retryAfterSeconds was 899); current UTC 2026-12-19T19:30:00.851Z
+Health after wait: 200 {"data":{"status":"ok"}}
+recovery login with the correct password for A after the stated wait: took 0.08 s | HTTP 200 | body {"data":{"id":"2418a452-5628-4d43-af73-0ba2faec7d8b","email":"issue15.student.a.v2.20261219@trio.test","displayName":"Issue15 Student A","lookingForTeam":false,"cfHandle":null,"cfVerified":false,"cfRating":null,"cfMaxRating":null,"cfRank":null,"mustChangePassword":false,"lastSyncedAt":null,"createdAt":"2026-12-19T18:57:20.367Z"}}
+recovery result: path /dashboard; top bar shows "I Issue15 Student A"; "locked"/"lockout" wording on the page: false; session cookie present: true (value omitted); GET /api/v1/auth/me -> 200 {"data":{"id":"2418a452-5628-4d43-af73-0ba2faec7d8b","email":"issue15.student.a.v2.20261219@trio.test","displayName":"Issue15 Student A","lookingForTeam":false,"cfHandle":null,"cfVerified":false,"cfRating":null,"cfMaxRating":null,"cfRank":null,"mustChangePassword":false,"lastSyncedAt":null,"createdAt":"2026-12-19T18:57:20.367Z"}}
+screenshot: chrome-optional-after-wait.jpeg
+cleanup logout -> 200 {"data":{"loggedOut":true}}; path /login; cookie present: false
+
+## Stage C browser console and network summary
+Console totals: {"debug":2,"info":1,"error":2}
+Page errors: 0
+Failed requests: 1
+  requestfailed [recovery-after-wait] GET http://localhost:5173/api/v1/analytics/me/activity?limit=8 net::ERR_ABORTED
+Console error entries: 2
+  x1 Failed to load resource: the server responded with a status of 401 (Unauthorized) || http://localhost:5173/api/v1/auth/me
+  x1 Failed to load resource: the server responded with a status of 429 (Too Many Requests) || http://localhost:5173/api/v1/auth/login
+API responses with status >= 400 seen on tracked pages: {"401":1,"429":1}
+Classifying console errors: the 401 on GET /api/v1/auth/me is the known signed-out check on a fresh /login load (issue #10); the 429 on POST /api/v1/auth/login is the intentional rate-limit response; any aborted analytics request on the dashboard is the known development duplicate.
