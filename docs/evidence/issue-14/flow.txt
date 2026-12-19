@@ -1,0 +1,252 @@
+# Issue #14 verification — temporary-password accounts: forced password change and API lock
+Run started (UTC): 2026-12-19T18:36:42.888Z
+Machine: Windows_NT 10.0.26300 — Windows 11 Home Single Language
+Node: v24.11.0
+Client: http://localhost:5173/ (API through the Vite /api proxy); direct API: http://127.0.0.1:3000
+Account A: issue14.student.a.20261219@trio.test (display name "Issue14 Student A")
+Account B: issue14.student.b.20261219@trio.test (display name "Issue14 Student B")
+All passwords and session cookie values are omitted from this log on purpose.
+Health GET http://127.0.0.1:3000/api/v1/health -> 200 {"data":{"status":"ok"}}
+Chrome version: 157.0.8103.79
+
+## setup-register-A — Register account A in Chrome through the app
+POST /api/v1/auth/register (A) -> 201 body: {"data":{"message":"Account created. Log in to continue."}}
+registration success message visible; "Continue to log in" button visible: true
+
+## setup-register-B — Register account B in Edge through the app
+Edge version: 159.0.4402.55
+POST /api/v1/auth/register (B) -> 201 body: {"data":{"message":"Account created. Log in to continue."}}
+registration success message visible for B: true
+
+## db-initial — Row state after registration
+rows (email | display_name | must_change_password | expiry_is_null):
+issue14.student.a.20261219@trio.test | Issue14 Student A | f | t
+issue14.student.b.20261219@trio.test | Issue14 Student B | f | t
+
+## step-1 — Control case: log in as A normally and open the dashboard
+clicked "Continue to log in" -> path /login
+POST /api/v1/auth/login -> 200 body: {"data":{"id":"3da59983-24f7-4d2b-9cb4-7a7fdbda0162","email":"issue14.student.a.20261219@trio.test","displayName":"Issue14 Student A","lookingForTeam":false,"cfHandle":null,"cfVerified":false,"cfRating":null,"cfMaxRating":null,"cfRank":null,"mustChangePassword":false,"lastSyncedAt":null,"createdAt":"2026-12-19T18:36:44.437Z"}}
+Set-Cookie header present: false (value omitted)
+final path: /dashboard; top bar profile text: "I Issue14 Student A"
+forced-change wording visible: false; session cookie present: true
+direct GET /api/v1/auth/me -> 200 mustChangePassword=false
+screenshot: chrome-01-control-dashboard.jpeg
+
+## step-2 — Give A a temporary password in psql
+psql UPDATE users ... -> UPDATE 1
+row after UPDATE (must_change_password | expiry_set | expiry_in_future | expires_in_seconds): t | t | t | 3600
+
+## step-3 — Log out of A in the browser, then log in again with the same password
+POST /api/v1/auth/logout -> 200 body: {"data":{"loggedOut":true}}
+after logout: path /login; login form visible; session cookie present: false
+POST /api/v1/auth/login -> 200 body: {"data":{"id":"3da59983-24f7-4d2b-9cb4-7a7fdbda0162","email":"issue14.student.a.20261219@trio.test","displayName":"Issue14 Student A","lookingForTeam":false,"cfHandle":null,"cfVerified":false,"cfRating":null,"cfMaxRating":null,"cfRank":null,"mustChangePassword":true,"lastSyncedAt":null,"createdAt":"2026-12-19T18:36:44.437Z"}}
+Set-Cookie header present: false (value omitted)
+final path: /change-password; h1: "Change password"
+exact lede wording: "Your account uses a temporary password. Choose a new password before continuing."
+panel notes: ["Choose a long passphrase you do not use anywhere else.","Changing your password signs out your other sessions. You stay signed in here."]
+"Back to profile" link present on forced screen: false
+session cookie present: true; direct GET /api/v1/auth/me -> 200 mustChangePassword=true
+screenshot: chrome-03-forced-change-password.jpeg
+
+## step-4 — Try to reach the dashboard and other app screens while locked
+address-bar load /dashboard -> doc 200; final path /change-password; forced wording visible: true; main starts: "Change password Your account uses a temporary password. Choose a new password be"
+screenshot: chrome-04-redirect-dashboard.jpeg
+address-bar load /practice -> doc 200; final path /change-password; forced wording visible: true; main starts: "Change password Your account uses a temporary password. Choose a new password be"
+address-bar load /analytics -> doc 200; final path /change-password; forced wording visible: true; main starts: "Change password Your account uses a temporary password. Choose a new password be"
+address-bar load /problems -> doc 200; final path /change-password; forced wording visible: true; main starts: "Change password Your account uses a temporary password. Choose a new password be"
+address-bar load /groups -> doc 200; final path /change-password; forced wording visible: true; main starts: "Change password Your account uses a temporary password. Choose a new password be"
+address-bar load /team-builder -> doc 200; final path /change-password; forced wording visible: true; main starts: "Change password Your account uses a temporary password. Choose a new password be"
+address-bar load /profile -> doc 200; final path /change-password; forced wording visible: true; main starts: "Change password Your account uses a temporary password. Choose a new password be"
+address-bar load /codeforces -> doc 200; final path /change-password; forced wording visible: true; main starts: "Change password Your account uses a temporary password. Choose a new password be"
+address-bar load /groups/00000000-0000-4000-8000-000000000001 -> doc 200; final path /change-password; forced wording visible: true; main starts: "Change password Your account uses a temporary password. Choose a new password be"
+address-bar load /groups/00000000-0000-4000-8000-000000000001/plans/00000000-0000-4000-8000-000000000002 -> doc 200; final path /change-password; forced wording visible: true; main starts: "Change password Your account uses a temporary password. Choose a new password be"
+all 10 direct app-route loads ended on /change-password with forced wording: true
+visible workspace links on the forced screen (excluding /change-password and hash links): /dashboard, /practice, /analytics, /problems, /groups, /team-builder, /codeforces, /profile
+clicked link /dashboard [Trio / Dashboard] -> final path /change-password; forced wording visible: true
+clicked link /practice [My Practice] -> final path /change-password; forced wording visible: true
+clicked link /analytics [Analytics] -> final path /change-password; forced wording visible: true
+clicked link /problems [Problem Hub] -> final path /change-password; forced wording visible: true
+clicked link /groups [My groups] -> final path /change-password; forced wording visible: true
+clicked link /team-builder [Team Builder] -> final path /change-password; forced wording visible: true
+clicked link /codeforces [Connect Codeforces] -> final path /change-password; forced wording visible: true
+clicked link /profile [Profile / I Issue14 Student A] -> final path /change-password; forced wording visible: true
+all visible non-change-password workspace links bounced back to /change-password: true
+dead-end note: no blank or 404 screen; every link leads back to the forced change-password screen.
+
+## step-5 — Direct API calls with the locked session cookie
+direct GET /api/v1/auth/me -> 200 body: {"data":{"id":"3da59983-24f7-4d2b-9cb4-7a7fdbda0162","email":"issue14.student.a.20261219@trio.test","displayName":"Issue14 Student A","lookingForTeam":false,"cfHandle":null,"cfVerified":false,"cfRating":null,"cfMaxRating":null,"cfRank":null,"mustChangePassword":true,"lastSyncedAt":null,"createdAt":"2026-12-19T18:36:44.437Z"}}
+curl GET /api/v1/groups (locked cookie) -> HTTP/1.1 403 Forbidden; body: {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+side-effect counts before locked calls (sync_jobs | handle_verifications | owned_groups | sessions): 0 | 0 | 0 | 1
+PATCH  /api/v1/users/me -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+POST   /api/v1/users/me/codeforces/challenge -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+POST   /api/v1/users/me/codeforces/verify -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+POST   /api/v1/users/me/sync -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+GET    /api/v1/users/me/sync/status -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+GET    /api/v1/analytics/me -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+GET    /api/v1/analytics/me/activity -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+GET    /api/v1/analytics/me/rating-history -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+GET    /api/v1/analytics/users/00000000-0000-4000-8000-000000000003 -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+GET    /api/v1/problems -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+GET    /api/v1/problems/recommended -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+GET    /api/v1/problems/tags -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+GET    /api/v1/problems/00000000-0000-4000-8000-000000000003 -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+POST   /api/v1/groups -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+GET    /api/v1/groups -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+GET    /api/v1/groups/00000000-0000-4000-8000-000000000001 -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+POST   /api/v1/groups/00000000-0000-4000-8000-000000000001/members -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+DELETE /api/v1/groups/00000000-0000-4000-8000-000000000001/members/00000000-0000-4000-8000-000000000003 -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+POST   /api/v1/groups/00000000-0000-4000-8000-000000000001/plans -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+GET    /api/v1/groups/00000000-0000-4000-8000-000000000001/plans -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+POST   /api/v1/groups/00000000-0000-4000-8000-000000000001/tasks -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+GET    /api/v1/groups/00000000-0000-4000-8000-000000000001/progress -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+GET    /api/v1/groups/00000000-0000-4000-8000-000000000001/team-candidates -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+POST   /api/v1/groups/00000000-0000-4000-8000-000000000001/team-score -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+GET    /api/v1/groups/00000000-0000-4000-8000-000000000001/team-suggestion -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+GET    /api/v1/plans/00000000-0000-4000-8000-000000000002 -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+POST   /api/v1/plans/00000000-0000-4000-8000-000000000002/tasks -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+GET    /api/v1/plans/00000000-0000-4000-8000-000000000002/progress -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+locked protected-route matrix: 28/28 returned 403 PASSWORD_CHANGE_REQUIRED; failures: none
+optional Codeforces routes: POST /api/v1/users/me/sync -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+optional Codeforces routes: GET /api/v1/users/me/sync/status -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+side-effect counts after locked calls (sync_jobs | handle_verifications | owned_groups | sessions): 0 | 0 | 0 | 1
+browser address http://localhost:5173/api/v1/groups with locked session cookie -> HTTP 403; page text: {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+screenshot: chrome-05-403-groups-response.jpeg
+
+## step-6 — Call the protected route with no cookie
+GET /api/v1/groups no cookie -> 401 {"error":{"code":"UNAUTHORIZED","message":"Authentication required"}}
+GET /api/v1/auth/me no cookie -> 401 {"error":{"code":"UNAUTHORIZED","message":"Authentication required"}}
+POST /api/v1/users/me/sync no cookie -> 401 {"error":{"code":"UNAUTHORIZED","message":"Authentication required"}}
+browser address http://localhost:5173/api/v1/groups without cookie -> HTTP 401; page text: {"error":{"code":"UNAUTHORIZED","message":"Authentication required"}}
+screenshot: chrome-06-401-no-cookie-response.jpeg
+
+## optional-B — Optional: B (normal account) signs in on Edge while A is locked
+Edge version: 159.0.4402.55
+[B Edge] POST /api/v1/auth/login -> 200 body mustChangePassword=false; displayName=Issue14 Student B
+[B Edge] final path /dashboard; display name "I Issue14 Student B"; forced wording visible: false
+[B Edge] direct GET /api/v1/auth/me -> 200 mustChangePassword=false; GET /api/v1/groups -> 200 body: {"data":[]}
+[simultaneous] A locked in Chrome: GET /api/v1/groups -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+screenshot: edge-b-unaffected-dashboard.jpeg
+[B Edge] opened /groups -> path /groups; forced wording visible: false
+[optional B] B used the dashboard and /groups normally while A was locked; B is unaffected by A's lock.
+
+## optional-A2 — Optional: A opens a second browser session in Edge while still locked
+[A Edge] POST /api/v1/auth/login -> 200 body mustChangePassword=true
+[A Edge] final path /change-password; forced wording visible: true; session cookie present: true; different token from Chrome: true
+[A sessions] session rows for A while signed in on Chrome and Edge: 2
+
+## step-7 — Log out from the UI while A is still locked
+POST /api/v1/auth/logout -> 200 body: {"data":{"loggedOut":true}}
+final path: /login; login form visible: true; browser session cookie present: false
+GET /api/v1/groups with the pre-logout cookie -> 401 {"error":{"code":"UNAUTHORIZED","message":"Authentication required"}}
+GET /api/v1/auth/me with the pre-logout cookie -> 401 {"error":{"code":"UNAUTHORIZED","message":"Authentication required"}}
+session rows for A after Chrome logout (Edge A2 still signed in): 1
+screenshot: chrome-07-logged-out-login.jpeg
+
+## step-8 — Log in as A again and submit a wrong current password once
+POST /api/v1/auth/login -> 200 body mustChangePassword=true
+POST /api/v1/auth/change-password (wrong current password) -> 400 body: {"error":{"code":"CURRENT_PASSWORD_INCORRECT","message":"Current password is incorrect."}}
+inline field error "Current password is incorrect."; focused element: #change-current-password; final path: /change-password; forced wording still visible: true
+GET /api/v1/auth/me after rejected change -> 200 mustChangePassword=true
+screenshot: chrome-08-wrong-current-password.jpeg
+
+## step-9 — Submit the temporary password as current and a valid new password
+POST /api/v1/auth/change-password (temporary password as current + new valid password) -> 200 body: {"data":{"id":"3da59983-24f7-4d2b-9cb4-7a7fdbda0162","email":"issue14.student.a.20261219@trio.test","displayName":"Issue14 Student A","lookingForTeam":false,"cfHandle":null,"cfVerified":false,"cfRating":null,"cfMaxRating":null,"cfRank":null,"mustChangePassword":false,"lastSyncedAt":null,"createdAt":"2026-12-19T18:36:44.437Z"}}
+Set-Cookie header present: false (value omitted)
+final path: /dashboard; "Password updated." visible: true; display name "I Issue14 Student A"
+session cookie rotated: true; new cookie present: true
+GET /api/v1/auth/me with the new cookie -> 200 mustChangePassword=false; with the pre-change cookie -> 401 {"error":{"code":"UNAUTHORIZED","message":"Authentication required"}}
+GET /api/v1/groups with the new cookie -> 200; with the pre-change cookie -> 401
+DB row after change (must_change_password | expiry_is_null | sessions): f | t | 1
+screenshot: chrome-09-password-updated.jpeg
+[A Edge, second browser] after Chrome changed the password, reload landed on /login; login form visible: true
+screenshot: edge-a2-signed-out.jpeg
+[B Edge] after A's password change, reload stayed at /groups; signed in as "I Issue14 Student B"; forced wording visible: false
+
+## step-10 — Reload the dashboard, then open another app screen
+reload dashboard -> final path /dashboard; display name "I Issue14 Student A"; forced wording visible: false
+API calls on dashboard reload: GET /api/v1/auth/me -> 200; GET /api/v1/groups -> 200; GET /api/v1/analytics/me/activity?limit=8 -> 200
+screenshot: chrome-10-dashboard-reloaded.jpeg
+clicked My groups -> final path /groups; forced wording visible: false; main starts: "My groups Training groups you own or joined. Group owners get the coach workspace. Your groups No groups yet Create a group, then add students by email. Each group holds your train"
+API calls on /groups: GET /api/v1/groups -> 200
+4xx/5xx API responses in step 10: 0
+screenshot: chrome-10-groups.jpeg
+
+## step-11 — Log out, try the temporary password, then log in with the new password
+POST /api/v1/auth/logout -> 200 body: {"data":{"loggedOut":true}}
+POST /api/v1/auth/login with the temporary password -> 401 body: {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+form error visible: "Invalid email or password."; final path: /login
+screenshot: chrome-11-old-password-rejected.jpeg
+POST /api/v1/auth/login with the new password -> 200 body: {"data":{"id":"3da59983-24f7-4d2b-9cb4-7a7fdbda0162","email":"issue14.student.a.20261219@trio.test","displayName":"Issue14 Student A","lookingForTeam":false,"cfHandle":null,"cfVerified":false,"cfRating":null,"cfMaxRating":null,"cfRank":null,"mustChangePassword":false,"lastSyncedAt":null,"createdAt":"2026-12-19T18:36:44.437Z"}}
+final path: /dashboard; display name "I Issue14 Student A"; forced wording visible: false; direct /auth/me -> 200 mustChangePassword=false
+screenshot: chrome-11-new-password-dashboard.jpeg
+
+## step-12 — Expired temporary password: set the flag with expiry in the past, then log in with the current password
+POST /api/v1/auth/logout -> 200 body: {"data":{"loggedOut":true}}
+psql UPDATE users ... -> UPDATE 1
+DB row before login (must_change_password | expiry_in_past | offset_seconds): t | t | -3600
+POST /api/v1/auth/login with must_change_password=true and expiry one hour in the past -> 200 body: {"data":{"id":"3da59983-24f7-4d2b-9cb4-7a7fdbda0162","email":"issue14.student.a.20261219@trio.test","displayName":"Issue14 Student A","lookingForTeam":false,"cfHandle":null,"cfVerified":false,"cfRating":null,"cfMaxRating":null,"cfRank":null,"mustChangePassword":true,"lastSyncedAt":null,"createdAt":"2026-12-19T18:36:44.437Z"}}
+login response has tempPasswordExpiresAt field: false; Set-Cookie header present: false (value omitted)
+after login attempt: final path /change-password; forced wording visible: true
+GET /api/v1/auth/me with this session -> 200 body: {"data":{"id":"3da59983-24f7-4d2b-9cb4-7a7fdbda0162","email":"issue14.student.a.20261219@trio.test","displayName":"Issue14 Student A","lookingForTeam":false,"cfHandle":null,"cfVerified":false,"cfRating":null,"cfMaxRating":null,"cfRank":null,"mustChangePassword":true,"lastSyncedAt":null,"createdAt":"2026-12-19T18:36:44.437Z"}}
+GET /api/v1/groups with this session -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+DB row after login (must_change_password | expiry_in_past | offset_seconds | sessions): t | t | -3601 | 1
+screenshot: chrome-12-expired-temp-forced.jpeg
+
+## step-13 — Clear the flag and expiry, then log in again and check the dashboard
+psql UPDATE users ... -> UPDATE 1
+DB row after clearing (must_change_password | expiry_is_null): f | t
+POST /api/v1/auth/logout -> 200 body: {"data":{"loggedOut":true}}
+POST /api/v1/auth/login -> 200 body: {"data":{"id":"3da59983-24f7-4d2b-9cb4-7a7fdbda0162","email":"issue14.student.a.20261219@trio.test","displayName":"Issue14 Student A","lookingForTeam":false,"cfHandle":null,"cfVerified":false,"cfRating":null,"cfMaxRating":null,"cfRank":null,"mustChangePassword":false,"lastSyncedAt":null,"createdAt":"2026-12-19T18:36:44.437Z"}}
+after login: final path /dashboard; display name "I Issue14 Student A"; forced wording visible: false
+GET /api/v1/auth/me -> 200 mustChangePassword=false; GET /api/v1/groups -> 200
+screenshot: chrome-13-cleared-dashboard.jpeg
+cleanup logout -> 200 body: {"data":{"loggedOut":true}}; final path: /login; browser session cookie present: false
+final DB rows (email | must_change_password | expiry_is_null | sessions):
+issue14.student.a.20261219@trio.test | f | t | 0
+issue14.student.b.20261219@trio.test | f | t | 1
+
+## Step results summary
+Step 1: Pass — Control: normal login reached /dashboard with the display name visible; /auth/me returned 200 mustChangePassword=false; no forced change.
+Step 2: Pass — UPDATE 1 on users; rows use must_change_password and temp_password_expires_at; expiry set about one hour ahead.
+Step 3: Pass — Login 200 with a new session, then the app redirected /dashboard -> /change-password and showed the temporary-password notice; /auth/me 200 with mustChangePassword=true.
+Step 4: Pass — All 10 direct app-route loads and all 8 visible workspace link targets bounced back to /change-password; only the change-password screen rendered.
+Step 5: Pass — /auth/me 200 with mustChangePassword=true; 28/28 other protected routes returned 403 PASSWORD_CHANGE_REQUIRED; POST sync and GET sync status both 403 with no sync/verification/group rows created.
+Step 6: Pass — Requests without a cookie returned 401 UNAUTHORIZED 'Authentication required', not 403, and did not mention the password lock.
+Step 7: Pass — UI logout returned 200 {"data":{"loggedOut":true}} and landed on /login; the browser cookie was cleared, and the old cookie then got 401 on /groups and /auth/me rather than 403.
+Step 8: Pass — Wrong current password returned 400 CURRENT_PASSWORD_INCORRECT 'Current password is incorrect.'; the inline error appeared under Current password, focus moved to that field, and the app stayed on /change-password.
+Step 9: Pass — Change returned 200, rotated the session cookie, cleared mustChangePassword (and expiry in DB), landed on /dashboard with 'Password updated.'; the pre-change cookie got 401; A's second Edge session was signed out and B stayed signed in.
+Step 10: Pass — Dashboard reload stayed on /dashboard; clicking My groups opened /groups; every API call returned 2xx with no 403 and no redirect to /change-password.
+Step 11: Pass — The temporary password now returned 401 UNAUTHORIZED 'Invalid email or password.'; the new password returned 200 and reached /dashboard with the display name visible.
+Step 12: Pass (finding recorded) — Expired timestamp ignored: login returned 200 with mustChangePassword=true, the app landed on /change-password, and /auth/me reported mustChangePassword=true. Recorded as a finding, not a test failure.
+Step 13: Pass — Flag and expiry cleared (UPDATE 1); after logging out and back in, the app landed directly on /dashboard with no forced change; /auth/me returned mustChangePassword=false and /groups returned 200.
+Totals: 13 steps recorded; 13 pass/pass-with-finding; 0 fail.
+
+## Console and network summary
+Console type totals: {"debug":38,"info":19,"error":9,"verbose":23}
+Console errors: 9; console warnings: 0; page errors: 0; failed requests: 6
+console.error [chrome @ setup-register-A] Failed to load resource: the server responded with a status of 401 (Unauthorized) (page http://localhost:5173/register)
+console.error [edge-setup @ setup-register-B] Failed to load resource: the server responded with a status of 401 (Unauthorized) (page http://localhost:5173/register)
+console.error [chrome-403-page @ step-5] Failed to load resource: the server responded with a status of 403 (Forbidden) (page http://localhost:5173/api/v1/groups)
+console.error [chrome-no-cookie-page @ step-6] Failed to load resource: the server responded with a status of 401 (Unauthorized) (page http://localhost:5173/api/v1/groups)
+console.error [edge-B @ optional-B] Failed to load resource: the server responded with a status of 401 (Unauthorized) (page http://localhost:5173/login)
+console.error [edge-A2 @ optional-A2] Failed to load resource: the server responded with a status of 401 (Unauthorized) (page http://localhost:5173/login)
+console.error [chrome @ step-8] Failed to load resource: the server responded with a status of 400 (Bad Request) (page http://localhost:5173/change-password)
+console.error [edge-A2 @ step-9] Failed to load resource: the server responded with a status of 401 (Unauthorized) (page http://localhost:5173/change-password)
+console.error [chrome @ step-11] Failed to load resource: the server responded with a status of 401 (Unauthorized) (page http://localhost:5173/login)
+requestfailed [chrome @ step-1] GET http://localhost:5173/api/v1/analytics/me/activity?limit=8 net::ERR_ABORTED
+requestfailed [edge-B @ optional-B] GET http://localhost:5173/api/v1/analytics/me/activity?limit=8 net::ERR_ABORTED
+requestfailed [chrome @ step-9] GET http://localhost:5173/api/v1/analytics/me/activity?limit=8 net::ERR_ABORTED
+requestfailed [chrome @ step-10] GET http://localhost:5173/api/v1/analytics/me/activity?limit=8 net::ERR_ABORTED
+requestfailed [chrome @ step-11] GET http://localhost:5173/api/v1/analytics/me/activity?limit=8 net::ERR_ABORTED
+requestfailed [chrome @ step-13] GET http://localhost:5173/api/v1/analytics/me/activity?limit=8 net::ERR_ABORTED
+API responses with status >= 400 observed in tracked pages: 9
+API >=400 [chrome @ setup-register-A] GET /api/v1/auth/me -> 401 {"error":{"code":"UNAUTHORIZED","message":"Authentication required"}}
+API >=400 [edge-setup @ setup-register-B] GET /api/v1/auth/me -> 401 {"error":{"code":"UNAUTHORIZED","message":"Authentication required"}}
+API >=400 [chrome-403-page @ step-5] GET /api/v1/groups -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+API >=400 [chrome-no-cookie-page @ step-6] GET /api/v1/groups -> 401 {"error":{"code":"UNAUTHORIZED","message":"Authentication required"}}
+API >=400 [edge-B @ optional-B] GET /api/v1/auth/me -> 401 {"error":{"code":"UNAUTHORIZED","message":"Authentication required"}}
+API >=400 [edge-A2 @ optional-A2] GET /api/v1/auth/me -> 401 {"error":{"code":"UNAUTHORIZED","message":"Authentication required"}}
+API >=400 [chrome @ step-8] POST /api/v1/auth/change-password -> 400 {"error":{"code":"CURRENT_PASSWORD_INCORRECT","message":"Current password is incorrect."}}
+API >=400 [edge-A2 @ step-9] GET /api/v1/auth/me -> 401 {"error":{"code":"UNAUTHORIZED","message":"Authentication required"}}
+API >=400 [chrome @ step-11] POST /api/v1/auth/login -> 401 {"error":{"code":"UNAUTHORIZED","message":"Invalid email or password."}}
+Non-debug/info/verbose console entries: 9

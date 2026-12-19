@@ -1,0 +1,24 @@
+# Dashboard activity request probe — Issue #14 (context for the aborted /analytics/me/activity requests)
+Run started (UTC): 2026-12-19T18:39:30.203Z
+Client: http://localhost:5173/ ; browser: Chrome 157.0.8103.79 (headless via Playwright)
+Account: issue14.student.a.20261219@trio.test (normal account after step 13; password omitted)
+
+POST /api/v1/auth/login -> 200; landed on /dashboard
+## Fresh dashboard load (after in-app login, page already on /dashboard) — capture starts on reload
+path: /dashboard; events for GET /api/v1/analytics/me/activity?limit=8:
+  289ms request  GET /api/v1/analytics/me/activity?limit=8
+  289ms request  GET /api/v1/analytics/me/activity?limit=8
+  364ms FAILED   GET /api/v1/analytics/me/activity?limit=8 -> net::ERR_ABORTED
+  364ms response GET /api/v1/analytics/me/activity?limit=8 -> 200
+console errors during this window: 0
+
+## Second dashboard reload
+path: /dashboard; events for GET /api/v1/analytics/me/activity?limit=8:
+  217ms request  GET /api/v1/analytics/me/activity?limit=8
+  217ms request  GET /api/v1/analytics/me/activity?limit=8
+  219ms FAILED   GET /api/v1/analytics/me/activity?limit=8 -> net::ERR_ABORTED
+  339ms response GET /api/v1/analytics/me/activity?limit=8 -> 200
+console errors during this window: 0
+
+## Logout
+POST /api/v1/auth/logout -> 200 body: {"data":{"loggedOut":true}}; final path /login

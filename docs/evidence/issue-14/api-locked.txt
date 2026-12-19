@@ -1,0 +1,156 @@
+[step 1] GET /api/v1/auth/me -> 200 body: {"data":{"id":"3da59983-24f7-4d2b-9cb4-7a7fdbda0162","email":"issue14.student.a.20261219@trio.test","displayName":"Issue14 Student A","lookingForTeam":false,"cfHandle":null,"cfVerified":false,"cfRating":null,"cfMaxRating":null,"cfRank":null,"mustChangePassword":false,"lastSyncedAt":null,"createdAt":"2026-12-19T18:36:44.437Z"}}
+[step 3] GET /api/v1/auth/me (locked session) -> 200 body: {"data":{"id":"3da59983-24f7-4d2b-9cb4-7a7fdbda0162","email":"issue14.student.a.20261219@trio.test","displayName":"Issue14 Student A","lookingForTeam":false,"cfHandle":null,"cfVerified":false,"cfRating":null,"cfMaxRating":null,"cfRank":null,"mustChangePassword":true,"lastSyncedAt":null,"createdAt":"2026-12-19T18:36:44.437Z"}}
+# Direct API probes — Issue #14 steps 5 and 6
+Run (UTC): 2026-12-19T18:36:56.081Z; direct API http://127.0.0.1:3000; account A issue14.student.a.20261219@trio.test; request cookie values omitted.
+CSRF headers on direct non-GET calls: X-Requested-With: XMLHttpRequest; Content-Type: application/json; Origin: http://localhost:5173
+
+### GET /api/v1/auth/me with the locked session cookie (direct API)
+HTTP 200
+{"data":{"id":"3da59983-24f7-4d2b-9cb4-7a7fdbda0162","email":"issue14.student.a.20261219@trio.test","displayName":"Issue14 Student A","lookingForTeam":false,"cfHandle":null,"cfVerified":false,"cfRating":null,"cfMaxRating":null,"cfRank":null,"mustChangePassword":true,"lastSyncedAt":null,"createdAt":"2026-12-19T18:36:44.437Z"}}
+
+### curl.exe -sS -i GET /api/v1/auth/me with the locked cookie (request cookie omitted)
+HTTP/1.1 200 OK
+Content-Security-Policy: default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests
+Cross-Origin-Opener-Policy: same-origin
+Cross-Origin-Resource-Policy: same-origin
+Origin-Agent-Cluster: ?1
+Referrer-Policy: no-referrer
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+X-Content-Type-Options: nosniff
+X-DNS-Prefetch-Control: off
+X-Download-Options: noopen
+X-Frame-Options: SAMEORIGIN
+X-Permitted-Cross-Domain-Policies: none
+X-XSS-Protection: 0
+Vary: Origin
+Cache-Control: no-store
+Content-Type: application/json; charset=utf-8
+Content-Length: 327
+ETag: W/"147-eeUwyMDkRxJnuvDCiT4iCoetYUk"
+Date: Sat, 19 Dec 2026 18:36:56 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"data":{"id":"3da59983-24f7-4d2b-9cb4-7a7fdbda0162","email":"issue14.student.a.20261219@trio.test","displayName":"Issue14 Student A","lookingForTeam":false,"cfHandle":null,"cfVerified":false,"cfRating":null,"cfMaxRating":null,"cfRank":null,"mustChangePassword":true,"lastSyncedAt":null,"createdAt":"2026-12-19T18:36:44.437Z"}}
+
+### curl.exe -sS -i GET /api/v1/groups with the locked cookie (request cookie omitted)
+HTTP/1.1 403 Forbidden
+Content-Security-Policy: default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests
+Cross-Origin-Opener-Policy: same-origin
+Cross-Origin-Resource-Policy: same-origin
+Origin-Agent-Cluster: ?1
+Referrer-Policy: no-referrer
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+X-Content-Type-Options: nosniff
+X-DNS-Prefetch-Control: off
+X-Download-Options: noopen
+X-Frame-Options: SAMEORIGIN
+X-Permitted-Cross-Domain-Policies: none
+X-XSS-Protection: 0
+Vary: Origin
+Content-Type: application/json; charset=utf-8
+Content-Length: 97
+ETag: W/"61-JAeJXx4RtsmS8IVIxfKyVHG8zTI"
+Date: Sat, 19 Dec 2026 18:36:56 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+
+### Protected-route matrix with the locked session cookie
+PATCH  /api/v1/users/me -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+POST   /api/v1/users/me/codeforces/challenge -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+POST   /api/v1/users/me/codeforces/verify -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+POST   /api/v1/users/me/sync -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+GET    /api/v1/users/me/sync/status -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+GET    /api/v1/analytics/me -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+GET    /api/v1/analytics/me/activity -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+GET    /api/v1/analytics/me/rating-history -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+GET    /api/v1/analytics/users/00000000-0000-4000-8000-000000000003 -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+GET    /api/v1/problems -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+GET    /api/v1/problems/recommended -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+GET    /api/v1/problems/tags -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+GET    /api/v1/problems/00000000-0000-4000-8000-000000000003 -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+POST   /api/v1/groups -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+GET    /api/v1/groups -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+GET    /api/v1/groups/00000000-0000-4000-8000-000000000001 -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+POST   /api/v1/groups/00000000-0000-4000-8000-000000000001/members -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+DELETE /api/v1/groups/00000000-0000-4000-8000-000000000001/members/00000000-0000-4000-8000-000000000003 -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+POST   /api/v1/groups/00000000-0000-4000-8000-000000000001/plans -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+GET    /api/v1/groups/00000000-0000-4000-8000-000000000001/plans -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+POST   /api/v1/groups/00000000-0000-4000-8000-000000000001/tasks -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+GET    /api/v1/groups/00000000-0000-4000-8000-000000000001/progress -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+GET    /api/v1/groups/00000000-0000-4000-8000-000000000001/team-candidates -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+POST   /api/v1/groups/00000000-0000-4000-8000-000000000001/team-score -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+GET    /api/v1/groups/00000000-0000-4000-8000-000000000001/team-suggestion -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+GET    /api/v1/plans/00000000-0000-4000-8000-000000000002 -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+POST   /api/v1/plans/00000000-0000-4000-8000-000000000002/tasks -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+GET    /api/v1/plans/00000000-0000-4000-8000-000000000002/progress -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+
+### curl.exe -sS -i POST /api/v1/users/me/sync with the locked cookie (request cookie omitted)
+HTTP/1.1 403 Forbidden
+Content-Security-Policy: default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests
+Cross-Origin-Opener-Policy: same-origin
+Cross-Origin-Resource-Policy: same-origin
+Origin-Agent-Cluster: ?1
+Referrer-Policy: no-referrer
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+X-Content-Type-Options: nosniff
+X-DNS-Prefetch-Control: off
+X-Download-Options: noopen
+X-Frame-Options: SAMEORIGIN
+X-Permitted-Cross-Domain-Policies: none
+X-XSS-Protection: 0
+Vary: Origin
+Access-Control-Allow-Origin: http://localhost:5173
+Access-Control-Allow-Credentials: true
+Content-Type: application/json; charset=utf-8
+Content-Length: 97
+ETag: W/"61-JAeJXx4RtsmS8IVIxfKyVHG8zTI"
+Date: Sat, 19 Dec 2026 18:36:56 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+### Optional Codeforces sync routes summary
+POST /api/v1/users/me/sync -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+GET /api/v1/users/me/sync/status -> 403 {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
+
+### No-cookie probes
+GET /api/v1/groups (no cookie) -> 401 {"error":{"code":"UNAUTHORIZED","message":"Authentication required"}}
+curl.exe -sS -i GET /api/v1/groups (no cookie)
+HTTP/1.1 401 Unauthorized
+Content-Security-Policy: default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests
+Cross-Origin-Opener-Policy: same-origin
+Cross-Origin-Resource-Policy: same-origin
+Origin-Agent-Cluster: ?1
+Referrer-Policy: no-referrer
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+X-Content-Type-Options: nosniff
+X-DNS-Prefetch-Control: off
+X-Download-Options: noopen
+X-Frame-Options: SAMEORIGIN
+X-Permitted-Cross-Domain-Policies: none
+X-XSS-Protection: 0
+Vary: Origin
+Content-Type: application/json; charset=utf-8
+Content-Length: 69
+ETag: W/"45-JP7DVE0hDQzX+mcXoyobRGQOx68"
+Date: Sat, 19 Dec 2026 18:36:56 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"error":{"code":"UNAUTHORIZED","message":"Authentication required"}}
+GET /api/v1/auth/me (no cookie) -> 401 {"error":{"code":"UNAUTHORIZED","message":"Authentication required"}}
+POST /api/v1/users/me/sync (no cookie, CSRF headers) -> 401 {"error":{"code":"UNAUTHORIZED","message":"Authentication required"}}
+
+### After step 9 password change
+GET /api/v1/auth/me with new cookie -> 200 body: {"data":{"id":"3da59983-24f7-4d2b-9cb4-7a7fdbda0162","email":"issue14.student.a.20261219@trio.test","displayName":"Issue14 Student A","lookingForTeam":false,"cfHandle":null,"cfVerified":false,"cfRating":null,"cfMaxRating":null,"cfRank":null,"mustChangePassword":false,"lastSyncedAt":null,"createdAt":"2026-12-19T18:36:44.437Z"}}
+GET /api/v1/auth/me with pre-change cookie -> 401 body: {"error":{"code":"UNAUTHORIZED","message":"Authentication required"}}
+GET /api/v1/groups with new cookie -> 200 body: {"data":[]}
+GET /api/v1/groups with pre-change cookie -> 401 body: {"error":{"code":"UNAUTHORIZED","message":"Authentication required"}}
+
+### Step 12 expired temporary-password login
+POST /api/v1/auth/login -> 200 body: {"data":{"id":"3da59983-24f7-4d2b-9cb4-7a7fdbda0162","email":"issue14.student.a.20261219@trio.test","displayName":"Issue14 Student A","lookingForTeam":false,"cfHandle":null,"cfVerified":false,"cfRating":null,"cfMaxRating":null,"cfRank":null,"mustChangePassword":true,"lastSyncedAt":null,"createdAt":"2026-12-19T18:36:44.437Z"}}
+GET /api/v1/auth/me -> 200 body: {"data":{"id":"3da59983-24f7-4d2b-9cb4-7a7fdbda0162","email":"issue14.student.a.20261219@trio.test","displayName":"Issue14 Student A","lookingForTeam":false,"cfHandle":null,"cfVerified":false,"cfRating":null,"cfMaxRating":null,"cfRank":null,"mustChangePassword":true,"lastSyncedAt":null,"createdAt":"2026-12-19T18:36:44.437Z"}}
+GET /api/v1/groups with this session -> 403 body: {"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Change your password before continuing."}}
