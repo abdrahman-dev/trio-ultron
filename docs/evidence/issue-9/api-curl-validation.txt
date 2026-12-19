@@ -1,0 +1,23 @@
+[Step 2: group name 101 characters] POST /api/v1/groups -> 400
+{"error":{"code":"VALIDATION_ERROR","message":"Invalid request body: name: Group name must be at most 100 characters"}}
+
+[Step 2: group description 501 characters] POST /api/v1/groups -> 400
+{"error":{"code":"VALIDATION_ERROR","message":"Invalid request body: description: Description must be at most 500 characters"}}
+
+[Step 5: duplicate member (coach email, already a member)] POST /api/v1/groups/630bdf69-d850-42dc-9717-c2321b261445/members -> 409
+{"error":{"code":"CONFLICT","message":"That user is already a member of this group"}}
+
+[Step 5: unregistered email] POST /api/v1/groups/630bdf69-d850-42dc-9717-c2321b261445/members -> 404
+{"error":{"code":"NOT_FOUND","message":"No registered user with that email"}}
+
+[Step 5: not an email] POST /api/v1/groups/630bdf69-d850-42dc-9717-c2321b261445/members -> 400
+{"error":{"code":"VALIDATION_ERROR","message":"Invalid request body: email: Enter a valid email address"}}
+
+[Step 7: plan title 151 characters] POST /api/v1/groups/630bdf69-d850-42dc-9717-c2321b261445/plans -> 400
+{"error":{"code":"VALIDATION_ERROR","message":"Invalid request body: title: Plan title must be at most 150 characters"}}
+
+[Step 13: catalogue page, as the page loads it] GET /api/v1/problems?page=1&pageSize=12
+{"data":[],"page":1,"pageSize":12,"total":0} HTTP_STATUS:200
+
+[Step 13: search 'graph'] GET /api/v1/problems?page=1&pageSize=12&search=graph
+{"data":[],"page":1,"pageSize":12,"total":0} HTTP_STATUS:200

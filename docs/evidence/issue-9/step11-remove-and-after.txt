@@ -1,0 +1,33 @@
+Step 11 - after removing Issue9 Student as coach
+
+Remove dialog:
+  Title: Remove member
+  Text: Remove Issue9 Student from this group? Their submissions stay on their account.
+  Buttons: Cancel, Remove member
+  Confirmed with Remove member.
+
+Request:
+  DELETE /api/v1/groups/630bdf69-d850-42dc-9717-c2321b261445/members/a427d20f-5acf-4c7f-82c9-d437a20e0043 -> 200
+  Body: {"data":{"removed":true}}
+  No console errors.
+
+Coach members tab after removal:
+  Issue 9 Coaching Group / COACH
+  1 member
+  Members: Issue9 Coach, Not verified, —, —, Owner
+  Issue9 Student is no longer in the list.
+
+Student B with the same session after removal:
+  GET /api/v1/groups -> 200 {"data":[]}
+  GET /api/v1/groups/630bdf69-d850-42dc-9717-c2321b261445 -> 404 {"error":{"code":"NOT_FOUND","message":"Group not found"}}
+  GET /api/v1/groups/630bdf69-d850-42dc-9717-c2321b261445/plans -> 404 {"error":{"code":"NOT_FOUND","message":"Group not found"}}
+  GET /api/v1/plans/70c2482f-0beb-46a7-810e-5e5207c3ba76 -> 404 {"error":{"code":"NOT_FOUND","message":"Plan not found"}}
+  GET /api/v1/plans/70c2482f-0beb-46a7-810e-5e5207c3ba76/progress -> 404 {"error":{"code":"NOT_FOUND","message":"Plan not found"}}
+
+Student B in the browser:
+  /groups shows "No groups yet".
+  /groups/630bdf69-d850-42dc-9717-c2321b261445 shows after the retries:
+    "This group couldn't be loaded. It may not exist, or you may not have access."
+    Try again
+  The page made the group request 4 times, all 404 with {"error":{"code":"NOT_FOUND","message":"Group not found"}}.
+  No group name or description appeared. Console had only the matching 404 lines.

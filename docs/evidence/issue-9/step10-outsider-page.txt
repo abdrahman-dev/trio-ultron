@@ -1,0 +1,37 @@
+Step 10 - signed in as Issue9 Outsider (issue9.outsider.20261218@trio.test, not a member)
+
+Group URL opened directly:
+  URL: http://localhost:5173/groups/630bdf69-d850-42dc-9717-c2321b261445
+  Page text:
+    This group couldn't be loaded. It may not exist, or you may not have access.
+    Try again
+  No group name, description, member count, members, plan or progress appeared.
+  The first load showed skeleton placeholders for about 7.3 seconds while TanStack Query
+  retried the failed request 3 times, then showed the message above.
+
+  API calls (via the Vite proxy, all ended after 4 attempts):
+    GET /api/v1/auth/me -> 200
+    GET /api/v1/groups/630bdf69-d850-42dc-9717-c2321b261445 -> 404 {"error":{"code":"NOT_FOUND","message":"Group not found"}}
+    GET /api/v1/groups/630bdf69-d850-42dc-9717-c2321b261445 -> 404 (retry 1)
+    GET /api/v1/groups/630bdf69-d850-42dc-9717-c2321b261445 -> 404 (retry 2)
+    GET /api/v1/groups/630bdf69-d850-42dc-9717-c2321b261445 -> 404 (retry 3)
+  Console error (4): Failed to load resource: the server responded with a status of 404 (Not Found)
+
+Plan URL opened directly:
+  URL: http://localhost:5173/groups/630bdf69-d850-42dc-9717-c2321b261445/plans/70c2482f-0beb-46a7-810e-5e5207c3ba76
+  Page text:
+    Back to group
+    This plan couldn't be loaded. It may not exist, or you may not have access.
+    Try again
+  No plan title, description, deadline, status, progress, problem or member appeared.
+  This also showed the skeleton for about 7 seconds while retrying, then the message above.
+
+  API calls (via the Vite proxy, each repeated 4 times):
+    GET /api/v1/auth/me -> 200
+    GET /api/v1/groups/630bdf69-d850-42dc-9717-c2321b261445 -> 404 {"error":{"code":"NOT_FOUND","message":"Group not found"}}
+    GET /api/v1/groups/630bdf69-d850-42dc-9717-c2321b261445/plans -> 404 {"error":{"code":"NOT_FOUND","message":"Group not found"}}
+    (the group call repeated 4 times; the plans call repeated 4 times)
+  Console errors (8): Failed to load resource: the server responded with a status of 404 (Not Found)
+
+After reloading both URLs as the outsider, the same text stayed on screen and no
+group, plan, member or progress data appeared. See step12-reload-results.txt.

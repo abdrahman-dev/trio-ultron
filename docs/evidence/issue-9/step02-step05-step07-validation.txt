@@ -1,0 +1,47 @@
+Issue #9 - validation messages seen in the browser (local app, 19 Dec 2026)
+
+Group form (/groups, signed in as Issue9 Coach)
+- Empty group name
+  UI: "Group name is required" (inline under Group name)
+  Request: none
+- Name over 100 characters
+  The input has maxLength=100. Typing or filling 101 characters leaves 100 and submits
+  a valid 100-character group, so no validation message appears through normal typing.
+  With 101 characters set through the page's input setter:
+  Request: POST /api/v1/groups -> 400
+  API body: {"error":{"code":"VALIDATION_ERROR","message":"Invalid request body: name: Group name must be at most 100 characters"}}
+  UI banner: "Check the form and try again."
+- Description over 500 characters
+  The textarea has maxLength=500. With 501 characters set through the page's textarea setter:
+  Request: POST /api/v1/groups -> 400
+  API body: {"error":{"code":"VALIDATION_ERROR","message":"Invalid request body: description: Description must be at most 500 characters"}}
+  UI banner: "Check the form and try again."
+
+Members area (group 630bdf69-d850-42dc-9717-c2321b261445)
+- Duplicate email (issue9.student.20261218@trio.test)
+  Request: POST /api/v1/groups/630bdf69-d850-42dc-9717-c2321b261445/members -> 409
+  API body: {"error":{"code":"CONFLICT","message":"That user is already a member of this group"}}
+  UI banner: "That user is already a member of this group"
+  Members list stayed at 2 rows (Issue9 Coach, Issue9 Student).
+- Unregistered email (nobody.registered.20261218@trio.test)
+  Request: POST /api/v1/groups/630bdf69-d850-42dc-9717-c2321b261445/members -> 404
+  API body: {"error":{"code":"NOT_FOUND","message":"No registered user with that email"}}
+  UI banner: "That item was not found, or you don't have access to it."
+  Members list stayed at 2 rows.
+- Not an email (not-an-email)
+  Request: POST /api/v1/groups/630bdf69-d850-42dc-9717-c2321b261445/members -> 400
+  API body: {"error":{"code":"VALIDATION_ERROR","message":"Invalid request body: email: Enter a valid email address"}}
+  UI banner: "Check the form and try again."
+  Members list stayed at 2 rows.
+
+Plan form (Plans tab of the same group)
+- Empty plan title
+  UI: "Plan title is required" (inline under Plan title)
+  Request: none
+- Title over 150 characters
+  The input has maxLength=150. With 151 characters set through the page's input setter:
+  Request: POST /api/v1/groups/630bdf69-d850-42dc-9717-c2321b261445/plans -> 400
+  API body: {"error":{"code":"VALIDATION_ERROR","message":"Invalid request body: title: Plan title must be at most 150 characters"}}
+  UI banner: "Check the form and try again."
+
+No console errors other than the browser's "Failed to load resource: the server responded with a status of 409/404/400" lines for those rejected requests.

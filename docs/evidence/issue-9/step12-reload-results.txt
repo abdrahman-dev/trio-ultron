@@ -1,0 +1,30 @@
+Step 12 - reload checks (19 Dec 2026)
+
+Each page was loaded, its main text recorded, reloaded in the browser, and the main text
+compared. A match means the same content came back with no crash or blank screen.
+
+Coach A:
+  /groups -> same text (416 chars), includes Issue 9 Coaching Group, 1 member, COACH,
+    Open group, and the 100-character test group
+  /groups/630bdf69-d850-42dc-9717-c2321b261445 Members tab -> same text (197 chars),
+    1 member, only Issue9 Coach with Owner badge
+  /groups/630bdf69-d850-42dc-9717-c2321b261445 Plans tab -> same text (287 chars),
+    New plan form, Issue 9 Deadline Plan, Issue 9 Training Plan
+  /groups/630bdf69-.../plans/70c2482f-0beb-46a7-810e-5e5207c3ba76 -> same text (308 chars),
+    In progress, Deadline check plan · Deadline: Dec 30, 2026, No group tasks yet.,
+    Assign problems section
+  No console errors on these reloads.
+
+Student B (after removal in step 11):
+  /groups -> same text before and after reload, "No groups yet"
+  /groups/630bdf69-d850-42dc-9717-c2321b261445 -> same error text before and after reload:
+    "This group couldn't be loaded. It may not exist, or you may not have access."
+  /groups/630bdf69-.../plans/70c2482f-... -> same error text before and after reload:
+    "Back to group / This plan couldn't be loaded. It may not exist, or you may not have access. / Try again"
+  The error pages each repeated their 404 request 4 times; console showed only the matching
+  "Failed to load resource: the server responded with a status of 404 (Not Found)" lines.
+
+Outsider C:
+  /groups/630bdf69-d850-42dc-9717-c2321b261445 -> same error text before and after reload
+  /groups/630bdf69-.../plans/70c2482f-... -> same error text before and after reload
+  Console showed only the 404 "Failed to load resource" lines.

@@ -1,0 +1,60 @@
+Step 9 - signed in as Issue9 Student (issue9.student.20261218@trio.test), member of
+Issue 9 Coaching Group (group 630bdf69-d850-42dc-9717-c2321b261445) before step 11.
+
+My groups page (/groups):
+  Main text:
+    My groups
+    Training groups you own or joined. Group owners get the coach workspace.
+    Your groups
+    Issue 9 Coaching Group
+    2 members · Weekend contest training
+    STUDENT
+    Open group
+    Create a group
+    You become the coach of the groups you create.
+    Group name / Description (optional) / Create group
+  Controls:
+    Open group (works, goes to /groups/630bdf69-...)
+    Create a group form (same form every signed-in user gets; it creates a new group
+    owned by the student, it does not touch A's group)
+
+Group page (/groups/630bdf69-d850-42dc-9717-c2321b261445):
+  Main text, Members tab:
+    Issue 9 Coaching Group
+    STUDENT
+    Weekend contest training
+    2 members
+    Members | Plans
+    Members are managed by the group owner. You can still see your plans below.
+  Controls:
+    Members tab, Plans tab (both switch panels)
+    No Add member form, no email box, no Remove button, no member rows or member names
+  Plans tab:
+    Issue 9 Deadline Plan / Dec 30, 2026 · 0 tasks / View tasks
+    Issue 9 Training Plan / No deadline · 0 tasks / View tasks
+  Controls:
+    View tasks links (open the plan page)
+    No New plan form, no title/description/deadline fields, no Create plan button
+
+Plan page (/groups/630bdf69-d850-42dc-9717-c2321b261445/plans/70c2482f-0beb-46a7-810e-5e5207c3ba76):
+  Main text:
+    Back to group
+    Issue 9 Deadline Plan
+    In progress
+    Deadline check plan · Deadline: Dec 30, 2026
+    Your tasks
+    No tasks are assigned to you yet.
+  Controls:
+    Back to group (works)
+    No progress bar, no group progress number, no Assign problems form,
+    no member list, no coach controls.
+
+API checks with the student's session (see api-curl-checks.txt):
+  GET /api/v1/groups/630bdf69-... -> 200, role STUDENT, no members array returned
+  GET /api/v1/groups/630bdf69-.../plans -> 200, plan list
+  GET /api/v1/plans/70c2482f-... -> 200 {"data":{"planStatus":"PENDING","tasks":[]}}
+  GET /api/v1/plans/70c2482f-.../progress -> 403 {"error":{"code":"FORBIDDEN","message":"Only the group owner can view plan progress"}}
+  POST /api/v1/groups/630bdf69-.../members -> 403 {"error":{"code":"FORBIDDEN","message":"Only the group owner can do that"}}
+  POST /api/v1/groups/630bdf69-.../plans -> 403 {"error":{"code":"FORBIDDEN","message":"Only the group owner can do that"}}
+  POST /api/v1/plans/70c2482f-.../tasks -> 403 {"error":{"code":"FORBIDDEN","message":"Only the group owner can do that"}}
+  DELETE /api/v1/groups/630bdf69-.../members/a427d20f-5acf-4c7f-82c9-d437a20e0043 -> 403 {"error":{"code":"FORBIDDEN","message":"Only the group owner can do that"}}
