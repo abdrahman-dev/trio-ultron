@@ -526,6 +526,25 @@ describe("POST /api/v1/auth/change-password", () => {
     expect(newPasswordLogin.status).toBe(200);
   });
 
+  it("refuses an expired temporary credential with the generic login error", async () => {
+    const email = testEmail("expired-temp");
+    await registerTestUser(email);
+    const user = await prisma.user.findUniqueOrThrow({ where: { email } });
+    await prisma.user.update({
+      where: { id: user.id },
+      data: {
+        mustChangePassword: true,
+        tempPasswordExpiresAt: new Date(Date.now() - 60_000),
+      },
+    });
+
+    const login = await loginTestUser(email);
+
+    expect(login.status).toBe(401);
+    expect(login.body.error.message).toBe("Invalid email or password.");
+    expect(await prisma.session.count({ where: { userId: user.id } })).toBe(0);
+  });
+
   it("locks a temporary-password account to the password-change routes", async () => {
     const email = testEmail("temp-lock");
     await registerTestUser(email);

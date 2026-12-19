@@ -129,6 +129,15 @@ export async function loginUser(
     throw new UnauthorizedError(GENERIC_LOGIN_ERROR);
   }
 
+  // SEC-2.3: a temporary credential is short-lived; an expired one is refused generically.
+  if (
+    user.mustChangePassword &&
+    user.tempPasswordExpiresAt !== null &&
+    user.tempPasswordExpiresAt.getTime() <= now.getTime()
+  ) {
+    throw new UnauthorizedError(GENERIC_LOGIN_ERROR);
+  }
+
   const token = generateSessionToken();
   const tokenHash = hashSessionToken(token);
   const existingTokenHash = existingSessionToken ? hashSessionToken(existingSessionToken) : null;

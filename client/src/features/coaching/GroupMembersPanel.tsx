@@ -92,7 +92,12 @@ export function GroupMembersPanel({ groupId, role, ownerId, members }: GroupMemb
         </div>
       </form>
 
-      <div className="overflow-x-auto">
+      <div
+        className="overflow-x-auto"
+        role="region"
+        aria-label="Members table"
+        tabIndex={0}
+      >
         <table className="data-table">
           <thead>
             <tr className="text-left">
