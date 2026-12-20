@@ -191,7 +191,12 @@ export function PlanPage() {
       {role === "COACH" && progressQuery.data ? (
         <section className="panel">
           {progressQuery.data.groupProgress === null ? (
-            <p className="text-sm text-muted">No group tasks yet.</p>
+            <p className="text-sm text-muted">
+              Group progress: — No group-wide tasks yet.
+              {progressQuery.data.tasks.length > 0
+                ? " Individual assignments are listed below."
+                : ""}
+            </p>
           ) : (
             <ProgressBar label="Group progress" value={progressQuery.data.groupProgress} max={1} />
           )}
