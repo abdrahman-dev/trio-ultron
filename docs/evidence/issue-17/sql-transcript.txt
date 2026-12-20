@@ -1,0 +1,98 @@
+### step-03-verify-users
+-- psql -f step-03-verify.sql (connection details omitted)
+UPDATE 1
+UPDATE 1
+                email                 |   cf_handle   |       cf_verified_at       | cf_rating | cf_max_rating 
+--------------------------------------+---------------+----------------------------+-----------+---------------
+ issue17.student.a.20261219@trio.test | test-member-a | 2026-12-19 21:59:36.093+02 |      1500 |              
+ issue17.student.u.20261219@trio.test | test-member-u |                            |      1800 |          1900
+(2 rows)
+
+### step-06-seed-a
+-- psql -f step-06-seed.sql (connection details omitted)
+INSERT 0 3
+
+### step-10-missing-uuid
+-- psql -f step-10-missing-uuid.sql (connection details omitted)
+== step 10 missing uuid ==
+              missing_id              
+--------------------------------------
+ 697399e2-8478-47fc-84d1-bb4ab5838a39
+(1 row)
+
+### step-14-verify-coach-c
+-- psql -f step-14-verify-c.sql (connection details omitted)
+UPDATE 1
+               email                |  cf_handle   |       cf_verified_at       | cf_rating 
+------------------------------------+--------------+----------------------------+-----------
+ issue17.coach.c.20261219@trio.test | test-coach-c | 2026-12-19 21:59:36.768+02 |          
+(1 row)
+
+### final-state
+-- psql -f final-state.sql (connection details omitted)
+== retained counts at end (step 15 cleanup deliberately not run) ==
+ seeded_problems | seeded_submissions | run_groups | c_group_members 
+-----------------+--------------------+------------+-----------------
+               3 |                  3 |          2 |               3
+(1 row)
+
+== seeded problems in reserved range 901001..901099 ==
+ cf_contest_id | cf_index |       name        |   tags   
+---------------+----------+-------------------+----------
+        901001 | A        | Coach Graph One   | {graphs}
+        901002 | A        | Coach Graph Two   | {graphs}
+        901003 | A        | Coach Graph Three | {graphs}
+(3 rows)
+
+== seeded submissions 911001..911099 ==
+ cf_submission_id |       verdict       | language  
+------------------+---------------------+-----------
+           911001 | OK                  | GNU C++20
+           911002 | WRONG_ANSWER        | GNU C++20
+           911003 | TIME_LIMIT_EXCEEDED | GNU C++20
+(3 rows)
+
+== users in this run ==
+                email                 |   display_name    | must_change_password |   cf_handle   |       cf_verified_at       | cf_rating | cf_max_rating 
+--------------------------------------+-------------------+----------------------+---------------+----------------------------+-----------+---------------
+ issue17.coach.c.20261219@trio.test   | Issue17 Coach C   | f                    | test-coach-c  | 2026-12-19 21:59:36.768+02 |           |              
+ issue17.coach.d.20261219@trio.test   | Issue17 Coach D   | f                    |               |                            |           |              
+ issue17.student.a.20261219@trio.test | Issue17 Student A | f                    | test-member-a | 2026-12-19 21:59:36.093+02 |      1500 |              
+ issue17.student.n.20261219@trio.test | Issue17 Student N | f                    |               |                            |           |              
+ issue17.student.u.20261219@trio.test | Issue17 Student U | f                    | test-member-u |                            |      1800 |          1900
+(5 rows)
+
+== groups and members for this run ==
+   group_name    |            owner_email             |             member_email             |  role   
+-----------------+------------------------------------+--------------------------------------+---------
+ Analytics group | issue17.coach.c.20261219@trio.test | issue17.coach.c.20261219@trio.test   | COACH
+ Analytics group | issue17.coach.c.20261219@trio.test | issue17.student.n.20261219@trio.test | STUDENT
+ Analytics group | issue17.coach.c.20261219@trio.test | issue17.student.u.20261219@trio.test | STUDENT
+ Other group     | issue17.coach.d.20261219@trio.test | issue17.coach.d.20261219@trio.test   | COACH
+(4 rows)
+
+== totals ==
+ users_count 
+-------------
+          34
+(1 row)
+
+ problems_count 
+----------------
+             25
+(1 row)
+
+ submissions_count 
+-------------------
+                29
+(1 row)
+
+ groups_count 
+--------------
+           15
+(1 row)
+
+ group_members_count 
+---------------------
+                  17
+(1 row)

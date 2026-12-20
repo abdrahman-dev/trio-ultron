@@ -1,0 +1,19 @@
+DELETE /api/v1/groups/7cd6644a-2e88-41bf-854f-1bbf3366aa86/members/eb26af18-6960-46ef-a73d-8b5f0cc6740d
+Called as C with X-Requested-With: XMLHttpRequest and Content-Type: application/json; session cookie sent (value omitted)
+HTTP 200
+content-type: application/json; charset=utf-8
+content-length: 25
+etag: W/"19-I/mxhPAoeiPoTz5c+mFWTzxO5gs"
+cache-control: no-store
+
+{"data":{"removed":true}}
+
+GET /api/v1/analytics/users/eb26af18-6960-46ef-a73d-8b5f0cc6740d
+Called as C after removing A again, session cookie sent (value omitted); X-Requested-With omitted
+HTTP 404
+content-type: application/json; charset=utf-8
+content-length: 57
+etag: W/"39-VW4Ysuyqb3py7lo2sG2YaFmBazk"
+cache-control: no-store
+
+{"error":{"code":"NOT_FOUND","message":"User not found"}}

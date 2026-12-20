@@ -1,0 +1,9 @@
+GET /api/v1/analytics/users/697399e2-8478-47fc-84d1-bb4ab5838a39
+Random UUID from select gen_random_uuid(); called as C, session cookie sent (value omitted); X-Requested-With omitted
+HTTP 404
+content-type: application/json; charset=utf-8
+content-length: 57
+etag: W/"39-VW4Ysuyqb3py7lo2sG2YaFmBazk"
+cache-control: no-store
+
+{"error":{"code":"NOT_FOUND","message":"User not found"}}
