@@ -81,7 +81,7 @@ export function DashboardPage() {
       nextStep = {
         title: "Sync your Codeforces submissions",
         description:
-          "Your handle is verified. Sync your submissions to unlock analytics, recommendations, and task progress.",
+          "Your handle is verified. Sync your submissions to update analytics, recommendations, and task progress.",
         to: "/codeforces",
         cta: "Sync submissions",
       };

@@ -48,8 +48,8 @@ function ProfileCard({ profile }: { profile: CodeforcesProfile }) {
         </div>
         <p className="try-focus">
           {focus
-            ? `Next focus: ${formatTopic(focus[0])} — your strongest practice signal from recent submissions.`
-            : "Solve a few more problems to reveal your next practice focus."}
+            ? `Next focus: ${formatTopic(focus[0])} (your weakest recent topic).`
+            : "Solve a few more problems to see your next focus."}
         </p>
       </div>
       <div className="try-bars" aria-label="Top topics by solved problems">

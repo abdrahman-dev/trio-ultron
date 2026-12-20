@@ -75,7 +75,7 @@ export function SyncIndicator({ focusVerification = false, showAction = true }: 
               <RefreshCw aria-hidden="true" size={16} strokeWidth={1.65} />
               Sync now
             </Button>
-            <p className="text-xs text-muted">Sync unlocks after your handle is verified.</p>
+            <p className="text-xs text-muted">Sync is available after your handle is verified.</p>
           </>
         ) : (
           <>

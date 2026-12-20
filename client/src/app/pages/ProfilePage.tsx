@@ -260,7 +260,7 @@ function ProfileContent({ user }: { user: AuthUser }) {
               </>
             ) : (
               <p className="mt-3 text-sm leading-relaxed text-muted">
-                Connect and verify your handle to unlock analytics, recommendations, and team
+                Connect and verify your handle to get analytics, recommendations, and team
                 matching.
               </p>
             )}

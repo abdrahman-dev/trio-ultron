@@ -214,7 +214,7 @@ export function LandingPage() {
                 <span className="headline-accent">Made for your team.</span>
               </h1>
               <p className="hero-description">
-                Turn your Codeforces journey into focused practice, real progress, and teammates
+                Turn your Codeforces history into focused practice, real progress, and teammates
                 who have your back.
               </p>
               <div className="hero-actions">
@@ -294,8 +294,8 @@ export function LandingPage() {
                 <span className="heading-accent">Nothing it doesn’t.</span>
               </h2>
               <p>
-                From your latest submission to your next teammate, {PRODUCT_NAME} keeps the whole
-                journey connected.
+                From your latest submission to your next teammate, {PRODUCT_NAME} keeps everything
+                in one place.
               </p>
             </div>
 
