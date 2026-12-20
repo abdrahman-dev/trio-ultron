@@ -1,0 +1,9 @@
+GET /api/v1/analytics/users/123
+Called as C, session cookie sent (value omitted); X-Requested-With omitted
+HTTP 400
+content-type: application/json; charset=utf-8
+content-length: 106
+etag: W/"6a-C043PfWdTHxImHhNWWU7cGHMm/c"
+cache-control: no-store
+
+{"error":{"code":"VALIDATION_ERROR","message":"Invalid route parameters: id: User id must be a valid id"}}

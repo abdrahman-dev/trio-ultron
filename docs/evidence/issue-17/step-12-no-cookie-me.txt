@@ -1,0 +1,8 @@
+GET /api/v1/analytics/me
+No Cookie header; X-Requested-With omitted
+HTTP 401
+content-type: application/json; charset=utf-8
+content-length: 69
+etag: W/"45-JP7DVE0hDQzX+mcXoyobRGQOx68"
+
+{"error":{"code":"UNAUTHORIZED","message":"Authentication required"}}
