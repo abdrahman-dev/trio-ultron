@@ -1,0 +1,24 @@
+{
+  "tag": "opt-tag",
+  "attempted": 2,
+  "solved": 1,
+  "solveRate": 0.5,
+  "verdictShares": {
+    "WA": 1,
+    "TLE": 0,
+    "RTE": 0,
+    "MLE": 0
+  },
+  "verdictCounts": {
+    "WA": 1,
+    "TLE": 0,
+    "RTE": 0,
+    "MLE": 0,
+    "CE": 0,
+    "OTHER": 0
+  },
+  "weakness": null,
+  "isWeak": false,
+  "isStrong": false,
+  "enoughData": false
+}

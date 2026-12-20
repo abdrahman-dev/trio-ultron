@@ -1,0 +1,24 @@
+{
+  "tag": "graphs",
+  "attempted": 4,
+  "solved": 3,
+  "solveRate": 0.75,
+  "verdictShares": {
+    "WA": 0.75,
+    "TLE": 0.25,
+    "RTE": 0,
+    "MLE": 0
+  },
+  "verdictCounts": {
+    "WA": 3,
+    "TLE": 1,
+    "RTE": 0,
+    "MLE": 0,
+    "CE": 0,
+    "OTHER": 0
+  },
+  "weakness": 0.35,
+  "isWeak": false,
+  "isStrong": true,
+  "enoughData": true
+}

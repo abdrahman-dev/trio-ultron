@@ -1,0 +1,24 @@
+{
+  "tag": "ac-tag",
+  "attempted": 1,
+  "solved": 0,
+  "solveRate": 0,
+  "verdictShares": {
+    "WA": 0,
+    "TLE": 0,
+    "RTE": 0,
+    "MLE": 0
+  },
+  "verdictCounts": {
+    "WA": 0,
+    "TLE": 0,
+    "RTE": 0,
+    "MLE": 0,
+    "CE": 0,
+    "OTHER": 1
+  },
+  "weakness": null,
+  "isWeak": false,
+  "isStrong": false,
+  "enoughData": false
+}

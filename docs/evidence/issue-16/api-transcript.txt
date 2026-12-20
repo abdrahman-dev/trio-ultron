@@ -1,0 +1,222 @@
+### setup-register-A
+POST /api/v1/auth/register
+Auth: no cookie
+CSRF: X-Requested-With: XMLHttpRequest present
+Response: HTTP 201
+content-type: application/json; charset=utf-8
+content-length: 59
+etag: W/"3b-169uhtfV2KyorO2US9wKWJ7nhME"
+cache-control: no-store
+body: {"data":{"message":"Account created. Log in to continue."}}
+
+### setup-login-A
+POST /api/v1/auth/login
+Auth: no cookie
+CSRF: X-Requested-With: XMLHttpRequest present
+Response: HTTP 200
+set-cookie: <omitted>
+content-type: application/json; charset=utf-8
+content-length: 328
+etag: W/"148-b4v2MJyZUIbKnhYc3Uj+ghREKdo"
+cache-control: no-store
+body: {"data":{"id":"f8ea1cd5-ef44-4012-b052-74441485a07c","email":"issue16.student.a.20261219@trio.test","displayName":"Issue16 Student A","lookingForTeam":false,"cfHandle":null,"cfVerified":false,"cfRating":null,"cfMaxRating":null,"cfRank":null,"mustChangePassword":false,"lastSyncedAt":null,"createdAt":"2026-12-19T19:44:49.280Z"}}
+
+### setup-register-B
+POST /api/v1/auth/register
+Auth: no cookie
+CSRF: X-Requested-With: XMLHttpRequest present
+Response: HTTP 201
+content-type: application/json; charset=utf-8
+content-length: 59
+etag: W/"3b-169uhtfV2KyorO2US9wKWJ7nhME"
+cache-control: no-store
+body: {"data":{"message":"Account created. Log in to continue."}}
+
+### setup-login-B
+POST /api/v1/auth/login
+Auth: no cookie
+CSRF: X-Requested-With: XMLHttpRequest present
+Response: HTTP 200
+set-cookie: <omitted>
+content-type: application/json; charset=utf-8
+content-length: 328
+etag: W/"148-MjPBl3YBz5bWap2UJx7v8ub6czo"
+cache-control: no-store
+body: {"data":{"id":"96084f31-7074-4ad8-bc30-904e3a1cbe48","email":"issue16.student.b.20261219@trio.test","displayName":"Issue16 Student B","lookingForTeam":false,"cfHandle":null,"cfVerified":false,"cfRating":null,"cfMaxRating":null,"cfRank":null,"mustChangePassword":false,"lastSyncedAt":null,"createdAt":"2026-12-19T19:44:49.386Z"}}
+
+### setup-register-C
+POST /api/v1/auth/register
+Auth: no cookie
+CSRF: X-Requested-With: XMLHttpRequest present
+Response: HTTP 201
+content-type: application/json; charset=utf-8
+content-length: 59
+etag: W/"3b-169uhtfV2KyorO2US9wKWJ7nhME"
+cache-control: no-store
+body: {"data":{"message":"Account created. Log in to continue."}}
+
+### setup-login-C
+POST /api/v1/auth/login
+Auth: no cookie
+CSRF: X-Requested-With: XMLHttpRequest present
+Response: HTTP 200
+set-cookie: <omitted>
+content-type: application/json; charset=utf-8
+content-length: 324
+etag: W/"144-XzajYVY77zHjC0LB1VLCC3XqoQ4"
+cache-control: no-store
+body: {"data":{"id":"b13fd0f9-2e6f-4d7f-8bfe-e267e466297f","email":"issue16.empty.c.20261219@trio.test","displayName":"Issue16 Empty C","lookingForTeam":false,"cfHandle":null,"cfVerified":false,"cfRating":null,"cfMaxRating":null,"cfRank":null,"mustChangePassword":false,"lastSyncedAt":null,"createdAt":"2026-12-19T19:44:49.446Z"}}
+
+### setup-register-D
+POST /api/v1/auth/register
+Auth: no cookie
+CSRF: X-Requested-With: XMLHttpRequest present
+Response: HTTP 201
+content-type: application/json; charset=utf-8
+content-length: 59
+etag: W/"3b-169uhtfV2KyorO2US9wKWJ7nhME"
+cache-control: no-store
+body: {"data":{"message":"Account created. Log in to continue."}}
+
+### setup-login-D
+POST /api/v1/auth/login
+Auth: no cookie
+CSRF: X-Requested-With: XMLHttpRequest present
+Response: HTTP 200
+set-cookie: <omitted>
+content-type: application/json; charset=utf-8
+content-length: 329
+etag: W/"149-5CFh4yddU+P5T1/BI7A0UDNAZJk"
+cache-control: no-store
+body: {"data":{"id":"89ddeeb2-b4f3-4217-98a4-1f65b074bc77","email":"issue16.student.d.20261219@trio.test","displayName":"Issue16 Optional D","lookingForTeam":false,"cfHandle":null,"cfVerified":false,"cfRating":null,"cfMaxRating":null,"cfRank":null,"mustChangePassword":false,"lastSyncedAt":null,"createdAt":"2026-12-19T19:44:49.507Z"}}
+
+### step-01-empty-a
+GET /api/v1/analytics/me
+Auth: A session cookie (value omitted)
+CSRF: X-Requested-With omitted
+Response: HTTP 200
+content-type: application/json; charset=utf-8
+content-length: 147
+etag: W/"93-smQqgT6n8yKfVRq6iZcB6XRdQp0"
+cache-control: no-store
+body: {"data":{"id":"f8ea1cd5-ef44-4012-b052-74441485a07c","displayName":"Issue16 Student A","verified":false,"topics":[],"weakTags":[],"strongTags":[]}}
+
+### step-03-topics-main
+GET /api/v1/analytics/me
+Auth: A session cookie (value omitted)
+CSRF: X-Requested-With omitted
+Response: HTTP 200
+content-type: application/json; charset=utf-8
+content-length: 3106
+etag: W/"c22-5a+3F1xW7lklmntELX4bJP/rqCc"
+cache-control: no-store
+body: {"data":{"id":"f8ea1cd5-ef44-4012-b052-74441485a07c","displayName":"Issue16 Student A","verified":false,"topics":[{"tag":"geometry","attempted":3,"solved":0,"solveRate":0,"verdictShares":{"WA":0,"TLE":0,"RTE":0,"MLE":0},"verdictCounts":{"WA":0,"TLE":0,"RTE":0,"MLE":0,"CE":3,"OTHER":0},"weakness":1,"isWeak":true,"isStrong":false,"enoughData":true},{"tag":"strings","attempted":3,"solved":0,"solveRate":0,"verdictShares":{"WA":1,"TLE":0,"RTE":0,"MLE":0},"verdictCounts":{"WA":3,"TLE":0,"RTE":0,"MLE":0,"CE":0,"OTHER":0},"weakness":1,"isWeak":true,"isStrong":false,"enoughData":true},{"tag":"math","attempted":3,"solved":1,"solveRate":0.3333333333333333,"verdictShares":{"WA":0,"TLE":0,"RTE":0,"MLE":1},"verdictCounts":{"WA":0,"TLE":0,"RTE":0,"MLE":1,"CE":0,"OTHER":1},"weakness":0.6666666666666667,"isWeak":true,"isStrong":true,"enoughData":true},{"tag":"graphs","attempted":4,"solved":3,"solveRate":0.75,"verdictShares":{"WA":0.5,"TLE":0.5,"RTE":0,"MLE":0},"verdictCounts":{"WA":1,"TLE":1,"RTE":0,"MLE":0,"CE":0,"OTHER":0},"weakness":0.31000000000000005,"isWeak":false,"isStrong":true,"enoughData":true},{"tag":"implementation","attempted":3,"solved":3,"solveRate":1,"verdictShares":{"WA":0,"TLE":0,"RTE":0,"MLE":0},"verdictCounts":{"WA":0,"TLE":0,"RTE":0,"MLE":0,"CE":0,"OTHER":0},"weakness":0,"isWeak":false,"isStrong":true,"enoughData":true},{"tag":"dp","attempted":1,"solved":1,"solveRate":1,"verdictShares":{"WA":0,"TLE":0,"RTE":0,"MLE":0},"verdictCounts":{"WA":0,"TLE":0,"RTE":0,"MLE":0,"CE":0,"OTHER":0},"weakness":null,"isWeak":false,"isStrong":false,"enoughData":false}],"weakTags":[{"tag":"geometry","attempted":3,"solved":0,"solveRate":0,"verdictShares":{"WA":0,"TLE":0,"RTE":0,"MLE":0},"verdictCounts":{"WA":0,"TLE":0,"RTE":0,"MLE":0,"CE":3,"OTHER":0},"weakness":1,"isWeak":true,"isStrong":false,"enoughData":true},{"tag":"strings","attempted":3,"solved":0,"solveRate":0,"verdictShares":{"WA":1,"TLE":0,"RTE":0,"MLE":0},"verdictCounts":{"WA":3,"TLE":0,"RTE":0,"MLE":0,"CE":0,"OTHER":0},"weakness":1,"isWeak":true,"isStrong":false,"enoughData":true},{"tag":"math","attempted":3,"solved":1,"solveRate":0.3333333333333333,"verdictShares":{"WA":0,"TLE":0,"RTE":0,"MLE":1},"verdictCounts":{"WA":0,"TLE":0,"RTE":0,"MLE":1,"CE":0,"OTHER":1},"weakness":0.6666666666666667,"isWeak":true,"isStrong":true,"enoughData":true}],"strongTags":[{"tag":"implementation","attempted":3,"solved":3,"solveRate":1,"verdictShares":{"WA":0,"TLE":0,"RTE":0,"MLE":0},"verdictCounts":{"WA":0,"TLE":0,"RTE":0,"MLE":0,"CE":0,"OTHER":0},"weakness":0,"isWeak":false,"isStrong":true,"enoughData":true},{"tag":"graphs","attempted":4,"solved":3,"solveRate":0.75,"verdictShares":{"WA":0.5,"TLE":0.5,"RTE":0,"MLE":0},"verdictCounts":{"WA":1,"TLE":1,"RTE":0,"MLE":0,"CE":0,"OTHER":0},"weakness":0.31000000000000005,"isWeak":false,"isStrong":true,"enoughData":true},{"tag":"math","attempted":3,"solved":1,"solveRate":0.3333333333333333,"verdictShares":{"WA":0,"TLE":0,"RTE":0,"MLE":1},"verdictCounts":{"WA":0,"TLE":0,"RTE":0,"MLE":1,"CE":0,"OTHER":1},"weakness":0.6666666666666667,"isWeak":true,"isStrong":true,"enoughData":true}]}}
+
+### step-11-after-two-more-wrong-answers
+GET /api/v1/analytics/me
+Auth: A session cookie (value omitted)
+CSRF: X-Requested-With omitted
+Response: HTTP 200
+content-type: application/json; charset=utf-8
+content-length: 3110
+etag: W/"c26-cBH6V0imUVuq0asJuLbiifAS98M"
+cache-control: no-store
+body: {"data":{"id":"f8ea1cd5-ef44-4012-b052-74441485a07c","displayName":"Issue16 Student A","verified":false,"topics":[{"tag":"geometry","attempted":3,"solved":0,"solveRate":0,"verdictShares":{"WA":0,"TLE":0,"RTE":0,"MLE":0},"verdictCounts":{"WA":0,"TLE":0,"RTE":0,"MLE":0,"CE":3,"OTHER":0},"weakness":1,"isWeak":true,"isStrong":false,"enoughData":true},{"tag":"strings","attempted":3,"solved":0,"solveRate":0,"verdictShares":{"WA":1,"TLE":0,"RTE":0,"MLE":0},"verdictCounts":{"WA":3,"TLE":0,"RTE":0,"MLE":0,"CE":0,"OTHER":0},"weakness":1,"isWeak":true,"isStrong":false,"enoughData":true},{"tag":"math","attempted":3,"solved":1,"solveRate":0.3333333333333333,"verdictShares":{"WA":0,"TLE":0,"RTE":0,"MLE":1},"verdictCounts":{"WA":0,"TLE":0,"RTE":0,"MLE":1,"CE":0,"OTHER":1},"weakness":0.6666666666666667,"isWeak":true,"isStrong":true,"enoughData":true},{"tag":"graphs","attempted":4,"solved":3,"solveRate":0.75,"verdictShares":{"WA":0.75,"TLE":0.25,"RTE":0,"MLE":0},"verdictCounts":{"WA":3,"TLE":1,"RTE":0,"MLE":0,"CE":0,"OTHER":0},"weakness":0.37857142857142856,"isWeak":false,"isStrong":true,"enoughData":true},{"tag":"implementation","attempted":3,"solved":3,"solveRate":1,"verdictShares":{"WA":0,"TLE":0,"RTE":0,"MLE":0},"verdictCounts":{"WA":0,"TLE":0,"RTE":0,"MLE":0,"CE":0,"OTHER":0},"weakness":0,"isWeak":false,"isStrong":true,"enoughData":true},{"tag":"dp","attempted":1,"solved":1,"solveRate":1,"verdictShares":{"WA":1,"TLE":0,"RTE":0,"MLE":0},"verdictCounts":{"WA":2,"TLE":0,"RTE":0,"MLE":0,"CE":0,"OTHER":0},"weakness":null,"isWeak":false,"isStrong":false,"enoughData":false}],"weakTags":[{"tag":"geometry","attempted":3,"solved":0,"solveRate":0,"verdictShares":{"WA":0,"TLE":0,"RTE":0,"MLE":0},"verdictCounts":{"WA":0,"TLE":0,"RTE":0,"MLE":0,"CE":3,"OTHER":0},"weakness":1,"isWeak":true,"isStrong":false,"enoughData":true},{"tag":"strings","attempted":3,"solved":0,"solveRate":0,"verdictShares":{"WA":1,"TLE":0,"RTE":0,"MLE":0},"verdictCounts":{"WA":3,"TLE":0,"RTE":0,"MLE":0,"CE":0,"OTHER":0},"weakness":1,"isWeak":true,"isStrong":false,"enoughData":true},{"tag":"math","attempted":3,"solved":1,"solveRate":0.3333333333333333,"verdictShares":{"WA":0,"TLE":0,"RTE":0,"MLE":1},"verdictCounts":{"WA":0,"TLE":0,"RTE":0,"MLE":1,"CE":0,"OTHER":1},"weakness":0.6666666666666667,"isWeak":true,"isStrong":true,"enoughData":true}],"strongTags":[{"tag":"implementation","attempted":3,"solved":3,"solveRate":1,"verdictShares":{"WA":0,"TLE":0,"RTE":0,"MLE":0},"verdictCounts":{"WA":0,"TLE":0,"RTE":0,"MLE":0,"CE":0,"OTHER":0},"weakness":0,"isWeak":false,"isStrong":true,"enoughData":true},{"tag":"graphs","attempted":4,"solved":3,"solveRate":0.75,"verdictShares":{"WA":0.75,"TLE":0.25,"RTE":0,"MLE":0},"verdictCounts":{"WA":3,"TLE":1,"RTE":0,"MLE":0,"CE":0,"OTHER":0},"weakness":0.37857142857142856,"isWeak":false,"isStrong":true,"enoughData":true},{"tag":"math","attempted":3,"solved":1,"solveRate":0.3333333333333333,"verdictShares":{"WA":0,"TLE":0,"RTE":0,"MLE":1},"verdictCounts":{"WA":0,"TLE":0,"RTE":0,"MLE":1,"CE":0,"OTHER":1},"weakness":0.6666666666666667,"isWeak":true,"isStrong":true,"enoughData":true}]}}
+
+### step-12-after-second-accepted
+GET /api/v1/analytics/me
+Auth: A session cookie (value omitted)
+CSRF: X-Requested-With omitted
+Response: HTTP 200
+content-type: application/json; charset=utf-8
+content-length: 3080
+etag: W/"c08-fHCZXixUtxjHAd8omnIqXovSCVs"
+cache-control: no-store
+body: {"data":{"id":"f8ea1cd5-ef44-4012-b052-74441485a07c","displayName":"Issue16 Student A","verified":false,"topics":[{"tag":"geometry","attempted":3,"solved":0,"solveRate":0,"verdictShares":{"WA":0,"TLE":0,"RTE":0,"MLE":0},"verdictCounts":{"WA":0,"TLE":0,"RTE":0,"MLE":0,"CE":3,"OTHER":0},"weakness":1,"isWeak":true,"isStrong":false,"enoughData":true},{"tag":"strings","attempted":3,"solved":0,"solveRate":0,"verdictShares":{"WA":1,"TLE":0,"RTE":0,"MLE":0},"verdictCounts":{"WA":3,"TLE":0,"RTE":0,"MLE":0,"CE":0,"OTHER":0},"weakness":1,"isWeak":true,"isStrong":false,"enoughData":true},{"tag":"math","attempted":3,"solved":1,"solveRate":0.3333333333333333,"verdictShares":{"WA":0,"TLE":0,"RTE":0,"MLE":1},"verdictCounts":{"WA":0,"TLE":0,"RTE":0,"MLE":1,"CE":0,"OTHER":1},"weakness":0.6666666666666667,"isWeak":true,"isStrong":true,"enoughData":true},{"tag":"graphs","attempted":4,"solved":3,"solveRate":0.75,"verdictShares":{"WA":0.75,"TLE":0.25,"RTE":0,"MLE":0},"verdictCounts":{"WA":3,"TLE":1,"RTE":0,"MLE":0,"CE":0,"OTHER":0},"weakness":0.35,"isWeak":false,"isStrong":true,"enoughData":true},{"tag":"implementation","attempted":3,"solved":3,"solveRate":1,"verdictShares":{"WA":0,"TLE":0,"RTE":0,"MLE":0},"verdictCounts":{"WA":0,"TLE":0,"RTE":0,"MLE":0,"CE":0,"OTHER":0},"weakness":0,"isWeak":false,"isStrong":true,"enoughData":true},{"tag":"dp","attempted":1,"solved":1,"solveRate":1,"verdictShares":{"WA":1,"TLE":0,"RTE":0,"MLE":0},"verdictCounts":{"WA":2,"TLE":0,"RTE":0,"MLE":0,"CE":0,"OTHER":0},"weakness":null,"isWeak":false,"isStrong":false,"enoughData":false}],"weakTags":[{"tag":"geometry","attempted":3,"solved":0,"solveRate":0,"verdictShares":{"WA":0,"TLE":0,"RTE":0,"MLE":0},"verdictCounts":{"WA":0,"TLE":0,"RTE":0,"MLE":0,"CE":3,"OTHER":0},"weakness":1,"isWeak":true,"isStrong":false,"enoughData":true},{"tag":"strings","attempted":3,"solved":0,"solveRate":0,"verdictShares":{"WA":1,"TLE":0,"RTE":0,"MLE":0},"verdictCounts":{"WA":3,"TLE":0,"RTE":0,"MLE":0,"CE":0,"OTHER":0},"weakness":1,"isWeak":true,"isStrong":false,"enoughData":true},{"tag":"math","attempted":3,"solved":1,"solveRate":0.3333333333333333,"verdictShares":{"WA":0,"TLE":0,"RTE":0,"MLE":1},"verdictCounts":{"WA":0,"TLE":0,"RTE":0,"MLE":1,"CE":0,"OTHER":1},"weakness":0.6666666666666667,"isWeak":true,"isStrong":true,"enoughData":true}],"strongTags":[{"tag":"implementation","attempted":3,"solved":3,"solveRate":1,"verdictShares":{"WA":0,"TLE":0,"RTE":0,"MLE":0},"verdictCounts":{"WA":0,"TLE":0,"RTE":0,"MLE":0,"CE":0,"OTHER":0},"weakness":0,"isWeak":false,"isStrong":true,"enoughData":true},{"tag":"graphs","attempted":4,"solved":3,"solveRate":0.75,"verdictShares":{"WA":0.75,"TLE":0.25,"RTE":0,"MLE":0},"verdictCounts":{"WA":3,"TLE":1,"RTE":0,"MLE":0,"CE":0,"OTHER":0},"weakness":0.35,"isWeak":false,"isStrong":true,"enoughData":true},{"tag":"math","attempted":3,"solved":1,"solveRate":0.3333333333333333,"verdictShares":{"WA":0,"TLE":0,"RTE":0,"MLE":1},"verdictCounts":{"WA":0,"TLE":0,"RTE":0,"MLE":1,"CE":0,"OTHER":1},"weakness":0.6666666666666667,"isWeak":true,"isStrong":true,"enoughData":true}]}}
+
+### step-13-a-after-b-seeded
+GET /api/v1/analytics/me
+Auth: A session cookie (value omitted)
+CSRF: X-Requested-With omitted
+Response: HTTP 200
+content-type: application/json; charset=utf-8
+content-length: 3080
+etag: W/"c08-fHCZXixUtxjHAd8omnIqXovSCVs"
+cache-control: no-store
+body: {"data":{"id":"f8ea1cd5-ef44-4012-b052-74441485a07c","displayName":"Issue16 Student A","verified":false,"topics":[{"tag":"geometry","attempted":3,"solved":0,"solveRate":0,"verdictShares":{"WA":0,"TLE":0,"RTE":0,"MLE":0},"verdictCounts":{"WA":0,"TLE":0,"RTE":0,"MLE":0,"CE":3,"OTHER":0},"weakness":1,"isWeak":true,"isStrong":false,"enoughData":true},{"tag":"strings","attempted":3,"solved":0,"solveRate":0,"verdictShares":{"WA":1,"TLE":0,"RTE":0,"MLE":0},"verdictCounts":{"WA":3,"TLE":0,"RTE":0,"MLE":0,"CE":0,"OTHER":0},"weakness":1,"isWeak":true,"isStrong":false,"enoughData":true},{"tag":"math","attempted":3,"solved":1,"solveRate":0.3333333333333333,"verdictShares":{"WA":0,"TLE":0,"RTE":0,"MLE":1},"verdictCounts":{"WA":0,"TLE":0,"RTE":0,"MLE":1,"CE":0,"OTHER":1},"weakness":0.6666666666666667,"isWeak":true,"isStrong":true,"enoughData":true},{"tag":"graphs","attempted":4,"solved":3,"solveRate":0.75,"verdictShares":{"WA":0.75,"TLE":0.25,"RTE":0,"MLE":0},"verdictCounts":{"WA":3,"TLE":1,"RTE":0,"MLE":0,"CE":0,"OTHER":0},"weakness":0.35,"isWeak":false,"isStrong":true,"enoughData":true},{"tag":"implementation","attempted":3,"solved":3,"solveRate":1,"verdictShares":{"WA":0,"TLE":0,"RTE":0,"MLE":0},"verdictCounts":{"WA":0,"TLE":0,"RTE":0,"MLE":0,"CE":0,"OTHER":0},"weakness":0,"isWeak":false,"isStrong":true,"enoughData":true},{"tag":"dp","attempted":1,"solved":1,"solveRate":1,"verdictShares":{"WA":1,"TLE":0,"RTE":0,"MLE":0},"verdictCounts":{"WA":2,"TLE":0,"RTE":0,"MLE":0,"CE":0,"OTHER":0},"weakness":null,"isWeak":false,"isStrong":false,"enoughData":false}],"weakTags":[{"tag":"geometry","attempted":3,"solved":0,"solveRate":0,"verdictShares":{"WA":0,"TLE":0,"RTE":0,"MLE":0},"verdictCounts":{"WA":0,"TLE":0,"RTE":0,"MLE":0,"CE":3,"OTHER":0},"weakness":1,"isWeak":true,"isStrong":false,"enoughData":true},{"tag":"strings","attempted":3,"solved":0,"solveRate":0,"verdictShares":{"WA":1,"TLE":0,"RTE":0,"MLE":0},"verdictCounts":{"WA":3,"TLE":0,"RTE":0,"MLE":0,"CE":0,"OTHER":0},"weakness":1,"isWeak":true,"isStrong":false,"enoughData":true},{"tag":"math","attempted":3,"solved":1,"solveRate":0.3333333333333333,"verdictShares":{"WA":0,"TLE":0,"RTE":0,"MLE":1},"verdictCounts":{"WA":0,"TLE":0,"RTE":0,"MLE":1,"CE":0,"OTHER":1},"weakness":0.6666666666666667,"isWeak":true,"isStrong":true,"enoughData":true}],"strongTags":[{"tag":"implementation","attempted":3,"solved":3,"solveRate":1,"verdictShares":{"WA":0,"TLE":0,"RTE":0,"MLE":0},"verdictCounts":{"WA":0,"TLE":0,"RTE":0,"MLE":0,"CE":0,"OTHER":0},"weakness":0,"isWeak":false,"isStrong":true,"enoughData":true},{"tag":"graphs","attempted":4,"solved":3,"solveRate":0.75,"verdictShares":{"WA":0.75,"TLE":0.25,"RTE":0,"MLE":0},"verdictCounts":{"WA":3,"TLE":1,"RTE":0,"MLE":0,"CE":0,"OTHER":0},"weakness":0.35,"isWeak":false,"isStrong":true,"enoughData":true},{"tag":"math","attempted":3,"solved":1,"solveRate":0.3333333333333333,"verdictShares":{"WA":0,"TLE":0,"RTE":0,"MLE":1},"verdictCounts":{"WA":0,"TLE":0,"RTE":0,"MLE":1,"CE":0,"OTHER":1},"weakness":0.6666666666666667,"isWeak":true,"isStrong":true,"enoughData":true}]}}
+
+### step-13-b
+GET /api/v1/analytics/me
+Auth: B session cookie (value omitted)
+CSRF: X-Requested-With omitted
+Response: HTTP 200
+content-type: application/json; charset=utf-8
+content-length: 389
+etag: W/"185-XtyiLsvFow3cDKQLNK9WfJcxDJ8"
+cache-control: no-store
+body: {"data":{"id":"96084f31-7074-4ad8-bc30-904e3a1cbe48","displayName":"Issue16 Student B","verified":false,"topics":[{"tag":"brute force","attempted":1,"solved":1,"solveRate":1,"verdictShares":{"WA":0,"TLE":0,"RTE":0,"MLE":0},"verdictCounts":{"WA":0,"TLE":0,"RTE":0,"MLE":0,"CE":0,"OTHER":0},"weakness":null,"isWeak":false,"isStrong":false,"enoughData":false}],"weakTags":[],"strongTags":[]}}
+
+### step-14-no-cookie
+GET /api/v1/analytics/me
+Auth: no cookie
+CSRF: X-Requested-With omitted
+Response: HTTP 401
+content-type: application/json; charset=utf-8
+content-length: 69
+etag: W/"45-JP7DVE0hDQzX+mcXoyobRGQOx68"
+body: {"error":{"code":"UNAUTHORIZED","message":"Authentication required"}}
+
+### step-15-alternative-fresh-account-c-empty
+GET /api/v1/analytics/me
+Auth: C session cookie (value omitted)
+CSRF: X-Requested-With omitted
+Response: HTTP 200
+content-type: application/json; charset=utf-8
+content-length: 145
+etag: W/"91-FFjazgqpxz2rA3p7NY0USYSxowY"
+cache-control: no-store
+body: {"data":{"id":"b13fd0f9-2e6f-4d7f-8bfe-e267e466297f","displayName":"Issue16 Empty C","verified":false,"topics":[],"weakTags":[],"strongTags":[]}}
+
+### optional-1-get-with-session-without-x-requested-with
+GET /api/v1/analytics/me
+Auth: C session cookie (value omitted)
+CSRF: X-Requested-With omitted
+Response: HTTP 200
+content-type: application/json; charset=utf-8
+content-length: 145
+etag: W/"91-FFjazgqpxz2rA3p7NY0USYSxowY"
+cache-control: no-store
+body: {"data":{"id":"b13fd0f9-2e6f-4d7f-8bfe-e267e466297f","displayName":"Issue16 Empty C","verified":false,"topics":[],"weakTags":[],"strongTags":[]}}
+
+### optional-2a-tag-two-problems
+GET /api/v1/analytics/me
+Auth: D session cookie (value omitted)
+CSRF: X-Requested-With omitted
+Response: HTTP 200
+content-type: application/json; charset=utf-8
+content-length: 388
+etag: W/"184-qyx/RcXQcu+HerD+zJEIFdhsrcs"
+cache-control: no-store
+body: {"data":{"id":"89ddeeb2-b4f3-4217-98a4-1f65b074bc77","displayName":"Issue16 Optional D","verified":false,"topics":[{"tag":"opt-tag","attempted":2,"solved":1,"solveRate":0.5,"verdictShares":{"WA":1,"TLE":0,"RTE":0,"MLE":0},"verdictCounts":{"WA":1,"TLE":0,"RTE":0,"MLE":0,"CE":0,"OTHER":0},"weakness":null,"isWeak":false,"isStrong":false,"enoughData":false}],"weakTags":[],"strongTags":[]}}
+
+### optional-2b-tag-three-problems
+GET /api/v1/analytics/me
+Auth: D session cookie (value omitted)
+CSRF: X-Requested-With omitted
+Response: HTTP 200
+content-type: application/json; charset=utf-8
+content-length: 958
+etag: W/"3be-4fRlWxp/S5HUZ9zkGfPvHBtihlQ"
+cache-control: no-store
+body: {"data":{"id":"89ddeeb2-b4f3-4217-98a4-1f65b074bc77","displayName":"Issue16 Optional D","verified":false,"topics":[{"tag":"opt-tag","attempted":3,"solved":1,"solveRate":0.3333333333333333,"verdictShares":{"WA":0.5,"TLE":0,"RTE":0.5,"MLE":0},"verdictCounts":{"WA":1,"TLE":0,"RTE":1,"MLE":0,"CE":0,"OTHER":0},"weakness":0.6666666666666667,"isWeak":true,"isStrong":true,"enoughData":true}],"weakTags":[{"tag":"opt-tag","attempted":3,"solved":1,"solveRate":0.3333333333333333,"verdictShares":{"WA":0.5,"TLE":0,"RTE":0.5,"MLE":0},"verdictCounts":{"WA":1,"TLE":0,"RTE":1,"MLE":0,"CE":0,"OTHER":0},"weakness":0.6666666666666667,"isWeak":true,"isStrong":true,"enoughData":true}],"strongTags":[{"tag":"opt-tag","attempted":3,"solved":1,"solveRate":0.3333333333333333,"verdictShares":{"WA":0.5,"TLE":0,"RTE":0.5,"MLE":0},"verdictCounts":{"WA":1,"TLE":0,"RTE":1,"MLE":0,"CE":0,"OTHER":0},"weakness":0.6666666666666667,"isWeak":true,"isStrong":true,"enoughData":true}]}}
+
+### optional-3-raw-ac-verdict-topic
+GET /api/v1/analytics/me
+Auth: D session cookie (value omitted)
+CSRF: X-Requested-With omitted
+Response: HTTP 200
+content-type: application/json; charset=utf-8
+content-length: 1196
+etag: W/"4ac-ZJ98m1t90LuYNeHgF2m6TOuWhgs"
+cache-control: no-store
+body: {"data":{"id":"89ddeeb2-b4f3-4217-98a4-1f65b074bc77","displayName":"Issue16 Optional D","verified":false,"topics":[{"tag":"opt-tag","attempted":3,"solved":1,"solveRate":0.3333333333333333,"verdictShares":{"WA":0.5,"TLE":0,"RTE":0.5,"MLE":0},"verdictCounts":{"WA":1,"TLE":0,"RTE":1,"MLE":0,"CE":0,"OTHER":0},"weakness":0.6666666666666667,"isWeak":true,"isStrong":true,"enoughData":true},{"tag":"ac-tag","attempted":1,"solved":0,"solveRate":0,"verdictShares":{"WA":0,"TLE":0,"RTE":0,"MLE":0},"verdictCounts":{"WA":0,"TLE":0,"RTE":0,"MLE":0,"CE":0,"OTHER":1},"weakness":null,"isWeak":false,"isStrong":false,"enoughData":false}],"weakTags":[{"tag":"opt-tag","attempted":3,"solved":1,"solveRate":0.3333333333333333,"verdictShares":{"WA":0.5,"TLE":0,"RTE":0.5,"MLE":0},"verdictCounts":{"WA":1,"TLE":0,"RTE":1,"MLE":0,"CE":0,"OTHER":0},"weakness":0.6666666666666667,"isWeak":true,"isStrong":true,"enoughData":true}],"strongTags":[{"tag":"opt-tag","attempted":3,"solved":1,"solveRate":0.3333333333333333,"verdictShares":{"WA":0.5,"TLE":0,"RTE":0.5,"MLE":0},"verdictCounts":{"WA":1,"TLE":0,"RTE":1,"MLE":0,"CE":0,"OTHER":0},"weakness":0.6666666666666667,"isWeak":true,"isStrong":true,"enoughData":true}]}}
